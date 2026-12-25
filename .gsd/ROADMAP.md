@@ -1,19 +1,19 @@
 ---
 milestone: MVP-Prototype-v1.0
 version: 1.0.0
-updated: 2026-12-26T01:12:00+05:30
+updated: 2026-12-26T01:36:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** Phase 7 - Blockchain Event Indexer
+> **Current Phase:** Phase 8 - Project Management and Budget Allocation
 > **Status:** planning
 > **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.1)
 
 ## Must-Haves (from SPEC)
 
 - [x] Phase 0–4: Monorepo scaffold, Client shell, Server foundation, PostgreSQL 11-table Alembic schema, and JWT + live-DB RBAC
-- [ ] Phase 5–7: `PublicFundTracker.sol` (10 events, 10 methods), Server Relayer + MetaMask wallet integration, and in-process Blockchain Indexer
+- [x] Phase 5–7: `PublicFundTracker.sol` (10 events, 10 methods), Server Relayer + MetaMask wallet integration, and in-process Blockchain Indexer
 - [ ] Phase 8–12: Project management, milestones & physical progress, IPFS evidence upload, fund release lifecycle, notifications, and APScheduler overdue detection
 - [ ] Phase 13–15: Hybrid AI anomaly detection (`IsolationForest` + rules), Auditor MetaMask finding & Gov Admin escalation workflows, and Public Citizen portal
 - [ ] Phase 16–19: UI/UX charts & dark-mode polish, test suites, 23-step viva demo seed scenario, and final hardening
@@ -57,7 +57,7 @@ updated: 2026-12-26T01:12:00+05:30
 **Objective:** Implement Server `web3.py` Relayer (Account #0), on-chain receipt verifier for wallet-signed transactions, and Client `ethers.js` v6 MetaMask `WalletContext` (`chainId: 31337` enforcement).
 
 ### Phase 7: Blockchain Event Indexer
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 3, Phase 6
 **Objective:** Implement in-process async `indexer_service` polling confirmed contract logs, resolving `on_chain_id -> UUID`, writing idempotently (`(tx_hash, log_index)` unique), and serving `GET /api/v1/projects/{id}/audit-trail`.
 

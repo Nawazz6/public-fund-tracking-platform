@@ -4,6 +4,12 @@ from app.blockchain.contract import (
     load_contract_manifest,
     normalize_tx_hash,
 )
+from app.blockchain.indexer import (
+    FROZEN_EVENT_NAMES,
+    LAST_INDEXED_BLOCK_KEY,
+    BlockchainEventIndexer,
+    IndexerSyncStats,
+)
 from app.blockchain.relayer import (
     BlockchainRelayer,
     RelayReceipt,
@@ -18,8 +24,12 @@ from app.blockchain.verifier import (
 )
 
 __all__ = [
+    "FROZEN_EVENT_NAMES",
+    "LAST_INDEXED_BLOCK_KEY",
     "BlockchainContractClient",
+    "BlockchainEventIndexer",
     "BlockchainRelayer",
+    "IndexerSyncStats",
     "RelayReceipt",
     "VerifiedAuditFindingTx",
     "VerifiedFundReleaseTx",

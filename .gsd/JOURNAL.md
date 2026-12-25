@@ -203,3 +203,27 @@ Execute **Phase 6 (`Task 6`) — Server Relayer, On-Chain Receipt Verifier, and 
 
 ### Handoff Notes
 - Ready to execute **Phase 7 (`Task 7`) — In-Process Blockchain Event Indexer and Audit Trail API**.
+
+
+---
+
+## Session: 2026-12-26 01:25–01:36
+
+### Objective
+Execute **Phase 7 (`Task 7`) — In-Process Blockchain Event Indexer and Audit Trail API** across `server/` and `client/`.
+
+### Accomplished
+- ✅ Implemented `server/app/blockchain/indexer.py` (`BlockchainEventIndexer`): topic0 decoder map for all 10 frozen `PublicFundTracker` events, reverse `on_chain_id -> PostgreSQL UUID` resolution (`projects`, `milestones`, `ai_flags`, `audit_findings`), JSONB-safe serialization of `bytes32` hashes, idempotent `ON CONFLICT (tx_hash, log_index) DO NOTHING` persistence, `system_state.last_indexed_block` watermark tracking with local Hardhat chain-reset detection, and non-crashing handling of unknown/malformed logs and offline RPC.
+- ✅ Attached `BlockchainEventIndexer` startup/shutdown cleanly inside FastAPI `lifespan` in `server/app/main.py` (automatically skipped in `ENVIRONMENT=test`).
+- ✅ Added `server/app/schemas/audit_trail.py` and `server/app/api/v1/audit_trail.py` exposing `GET /api/v1/projects/{project_id}/audit-trail` (chronological pagination, `event_type` filter, PDQ-07 RBAC blocking `PLATFORM_ADMIN`).
+- ✅ Added 3 Server pytest tests in `server/tests/test_indexer_audit_trail.py` verifying UUID resolution, duplicate-log idempotency, watermark resumption after simulated restart, unknown/malformed/offline resilience, and audit-trail endpoint RBAC.
+- ✅ Built Client `client/src/types/auditTrail.ts`, `client/src/services/auditTrailService.ts`, reusable `<AuditTrailTimeline />` (`client/src/components/shared/AuditTrailTimeline.tsx` with progressive disclosure, copyable tx hashes, loading/empty/error states), and 3 Vitest tests (`AuditTrailTimeline.test.tsx`).
+
+### Verification (Empirical Evidence)
+- [x] `npm run typecheck`: exited `0` (`Client: tsc --noEmit`).
+- [x] `npm run lint`: exited `0` (`Server: Ruff All checks passed!`, `Client: eslint .`).
+- [x] `npm run build`: exited `0` (`Hardhat compile`, `Python compileall`, `Client: tsc -b && vite build -> 1924 modules`).
+- [x] `npm run test`: exited `0` (`Contracts: 12 passing`, `Server: 27 passed`, `Client: 26 passed across 5 test files`).
+
+### Handoff Notes
+- Ready to execute **Phase 8 (`Task 8`) — Government Project Management and Budget Allocation** (brings live Projects UI + live `<AuditTrailTimeline />`).

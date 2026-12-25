@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-26T01:12:00+05:30
+updated: 2026-12-26T01:36:00+05:30
 ---
 
 # Project State
@@ -7,18 +7,18 @@ updated: 2026-12-26T01:12:00+05:30
 ## Current Position
 
 **Milestone:** MVP-Prototype-v1.0
-**Phase:** Phase 7 - Blockchain Event Indexer (ready to start; Phases 0–6 ✅ Complete)
+**Phase:** Phase 8 - Project Management and Budget Allocation (ready to start; Phases 0–7 ✅ Complete)
 **Status:** planning
-**Plan:** Ready for Phase 7 (`Task 7` in `TASKS.md`)
+**Plan:** Ready for Phase 8 (`Task 8` in `TASKS.md`)
 
 ## Last Action
 
-Completed **Phase 6 (Server Relayer, On-Chain Receipt Verifier, and Client MetaMask Context)** across `server/` and `client/`: implemented `server/app/blockchain/{contract,relayer,verifier}.py` (web3.py 7.x ABI/contract client, Account #0 `BlockchainRelayer` covering all 8 `onlyOwner` methods with async nonce lock + `execute_with_blockchain_rollback` helper, and `WalletTransactionVerifier` independently verifying Contractor `requestFundRelease` & Auditor `recordAuditFinding` receipts/calldata/events + wallet ownership), implemented Client `client/src/wallet/{types,contract,wallet-context,WalletContext,useWallet}` (`ethers.js` v6 + EIP-1193 `chainId: 31337` check/switch + `requestFundRelease` / `recordAuditFinding` wrappers), live `WalletStatusControl` in `TopNav` (Contractor & Auditor roles), and blocking `WalletSigningModal` in `AppShell`. Verified all 4 root validators (`Contracts: 12 passing`, `Server: 24 passed`, `Client: 23 passed`).
+Completed **Phase 7 (In-Process Blockchain Event Indexer and Audit Trail API)** across `server/` and `client/`: implemented `BlockchainEventIndexer` (`server/app/blockchain/indexer.py`) polling all 10 frozen `PublicFundTracker` events in `(blockNumber, logIndex)` order, resolving numeric `on_chain_id -> PostgreSQL UUID`, inserting idempotently (`ON CONFLICT (tx_hash, log_index) DO NOTHING`), persisting `system_state.last_indexed_block` with local chain-reset recovery, and running cleanly inside FastAPI `lifespan` (`server/app/main.py`, skipped in `ENVIRONMENT=test`); added `GET /api/v1/projects/{project_id}/audit-trail` (`server/app/api/v1/audit_trail.py`, PDQ-07 RBAC enforced); built Client `auditTrailService` + reusable `<AuditTrailTimeline />` with progressive disclosure and copyable tx hashes. Verified all 4 root validators (`Contracts: 12 passing`, `Server: 27 passed`, `Client: 26 passed`).
 
 ## Next Steps
 
-1. Execute **Phase 7 / Task 7** (`In-Process Blockchain Event Indexer and Audit Trail API` in `server/` and `client/`): poll confirmed `PublicFundTracker` logs, resolve `on_chain_id -> UUID`, upsert idempotently into `blockchain_events` (`ON CONFLICT (tx_hash, log_index) DO NOTHING`), persist `system_state.last_indexed_block`, wire into FastAPI `lifespan`, expose `GET /api/v1/projects/{id}/audit-trail`, and build reusable Client `<AuditTrailTimeline />`.
-2. Execute **Phase 8 / Task 8** (`Government Project Management and Budget Allocation`).
+1. Execute **Phase 8 / Task 8** (`Government Project Management and Budget Allocation` in `server/` and `client/`): implement `POST /api/v1/projects` (`Draft` + `ProjectCreated`), `POST /api/v1/projects/{id}/budget` (`BudgetAllocated`), `POST /api/v1/projects/{id}/assign-officer` (`Draft -> Active` auto-transition once budget allocated & officer assigned), `POST /api/v1/projects/{id}/complete` (`ProjectCompleted`), `GET /api/v1/projects` & `GET /api/v1/projects/{id}`, plus live Client project list, Create Project form, Budget & Officer assignment modal, and Project Detail view with live `<AuditTrailTimeline />`.
+2. Execute **Phase 9 / Task 9** (`Milestone Definition and Physical Progress Tracking`).
 
 ## Active Decisions
 
@@ -41,4 +41,4 @@ None — PostgreSQL 16 is already live and verified on `127.0.0.1:5432/public_fu
 
 ## Session Context
 
-Phases 0, 1, 2, 3, 4, 5, and 6 are verified and complete. User has MetaMask configured with `Hardhat Local` (`31337`) and Hardhat Accounts #1 (Contractor) & #2 (Auditor) imported; Server Relayer + Receipt Verifier and Client `WalletContext` + live TopNav wallet control are operational and tested. Ready to proceed into **Phase 7 (`Task 7`)**.
+Phases 0 through 7 (entire foundation, database, auth/RBAC, smart contract, hybrid signing, and in-process blockchain indexer + audit trail) are verified and complete. Ready to begin core operational domain workflows in **Phase 8 (`Task 8`)**.
