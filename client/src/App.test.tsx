@@ -141,6 +141,13 @@ describe('App routing and authentication guards', () => {
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
   });
 
+  it('shows clean breadcrumbs without dead namespace prefixes on admin pages', () => {
+    renderAt('/admin/settings', makeUser('PLATFORM_ADMIN'));
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(within(breadcrumb).getByText('System settings')).toBeInTheDocument();
+    expect(within(breadcrumb).queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
+  });
+
   it('shows a not-found page for unknown routes', () => {
     renderAt('/no-such-page', null);
     expect(screen.getByText('Page not found')).toBeInTheDocument();
