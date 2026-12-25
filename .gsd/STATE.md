@@ -17,8 +17,8 @@ Completed **Phase 0 (Repository and Environment Readiness)** with empirical veri
 
 ## Next Steps
 
-1. Execute **Phase 1 / Task 1** (`Client Foundation, Design System, and App Shell` in `frontend/`): configure Tailwind CSS light/dark semantic tokens, shadcn/ui primitives, `<AIDisclaimer />`, `<AppShell />`, `<Sidebar />`, `<TopNav />`, and React Router v6 route skeletons.
-2. Execute **Phase 2 / Task 2** (`Server Foundation, Config, Logging, and RFC 7807 Errors` in `backend/`).
+1. Execute **Phase 1 / Task 1** (`Client Foundation, Design System, and App Shell` in `client/`): configure Tailwind CSS light/dark semantic tokens, shadcn/ui primitives, `<AIDisclaimer />`, `<AppShell />`, `<Sidebar />`, `<TopNav />`, and React Router v6 route skeletons.
+2. Execute **Phase 2 / Task 2** (`Server Foundation, Config, Logging, and RFC 7807 Errors` in `server/`).
 3. Before **Phase 3 / Task 3** (PostgreSQL Schema & Alembic Migrations), ensure Docker Desktop is running and start PostgreSQL via `docker compose up -d`.
 
 ## Active Decisions
@@ -26,7 +26,7 @@ Completed **Phase 0 (Repository and Environment Readiness)** with empirical veri
 | Decision | Choice | Made | Affects |
 |----------|--------|------|---------|
 | Blockchain stack | Solidity `0.8.24` (`^0.8.20`, `PublicFundTracker.sol`) + OpenZeppelin 5.x + Hardhat 2.22+ (`chainId: 31337`) | 2026-12-25 | Phases 5–7 |
-| Server Python runtime | Python 3.12.10 (`backend\.venv\Scripts\python.exe`) | 2026-12-25 | Phases 2–4, 13 |
+| Server Python runtime | Python 3.12.10 (`server\.venv\Scripts\python.exe`) | 2026-12-25 | Phases 2–4, 13 |
 | Auth libraries | `PyJWT` 2.15+ + `bcrypt` 4.3+ (no `python-jose` / `passlib`) | 2026-12-25 | Phase 4 |
 | `AuditFindingRecorded` topics | 3 `indexed` (`projectId`, `findingId`, `auditorWallet`), `flagId` non-indexed | 2026-12-25 | Phases 5–7, 14 |
 | IPFS storage modes | `IPFS_STORAGE_MODE=pinata` primary + `local` offline viva fallback | 2026-12-25 | Phase 11 |

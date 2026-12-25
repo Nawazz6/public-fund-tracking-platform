@@ -1,12 +1,12 @@
 # AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform
 
 Final-year Electronics and Computer Science Engineering (ECS) demonstration platform integrating:
-- **Client (`frontend/`)**: React 18 + Vite 5 + TypeScript + Tailwind CSS 3.4 + shadcn/ui + ethers.js v6
-- **Server (`backend/`)**: Single-process Python 3.12 + FastAPI + SQLAlchemy 2.0 async + Alembic + PyJWT + bcrypt + web3.py v6 + httpx + APScheduler
+- **Client (`client/`)**: React 18 + Vite 5 + TypeScript + Tailwind CSS 3.4 + shadcn/ui + ethers.js v6
+- **Server (`server/`)**: Single-process Python 3.12 + FastAPI + SQLAlchemy 2.0 async + Alembic + PyJWT + bcrypt + web3.py v6 + httpx + APScheduler
 - **Database**: PostgreSQL 16 (`docker-compose.yml` on `127.0.0.1:5432/public_fund_db`)
 - **Blockchain (`contracts/`)**: Hardhat local EVM network (`chainId: 31337`) + `PublicFundTracker.sol` (`^0.8.20` + OpenZeppelin 5.x)
 - **IPFS**: Pinata API (`IPFS_STORAGE_MODE=pinata`) with offline viva fallback (`IPFS_STORAGE_MODE=local`)
-- **AI/ML (`ml/` & `backend/app/ai/`)**: Hybrid rule-based + `scikit-learn` `IsolationForest` anomaly detection (`FastAPI BackgroundTasks`)
+- **AI/ML (`ml/` & `server/app/ai/`)**: Hybrid rule-based + `scikit-learn` `IsolationForest` anomaly detection (`FastAPI BackgroundTasks`)
 
 > *"AI risk flags indicate anomalous patterns and do not establish fraud or corruption."*
 
@@ -38,13 +38,13 @@ npm --prefix contracts run node
 
 ### 3. Start FastAPI Server (`http://127.0.0.1:8000`)
 ```powershell
-Set-Location backend
+Set-Location server
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 ### 4. Start Vite Client (`http://127.0.0.1:5173`)
 ```powershell
-npm --prefix frontend run dev
+npm --prefix client run dev
 ```
 
 ---

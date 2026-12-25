@@ -24,10 +24,9 @@
 ---
 
 > **Terminology standard (mandatory throughout this document):**
-> - The React/Vite web application is always called the **Client**.
-> - The Python/FastAPI application is always called the **Server**.
-> - Do NOT use "front-end client", "backend server", "frontend server", or "backend" when referring to the Server.
-> - Repository directory names `frontend/` and `backend/` are NOT renamed by this convention.
+> - The React/Vite web application and its directory are always called **Client** (`client/`).
+> - The Python/FastAPI application and its directory are always called **Server** (`server/`).
+> - Use **Client** (`client/`) and **Server** (`server/`) exclusively across all code, directory names, and documentation.
 
 > **Label key used in this document:**
 > - **REQUIREMENT** — Explicitly required by approved source documents.

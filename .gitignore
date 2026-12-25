@@ -3,8 +3,8 @@ node_modules/
 **/node_modules/
 .venv/
 venv/
-backend/.venv/
-backend/venv/
+server/.venv/
+server/venv/
 
 # Python bytecode & tool caches
 __pycache__/
@@ -20,15 +20,15 @@ __pycache__/
 .env
 .env.local
 .env.*.local
-frontend/.env
-frontend/.env.local
-backend/.env
-backend/.env.local
+client/.env
+client/.env.local
+server/.env
+server/.env.local
 contracts/.env
 
 # Client build outputs
-frontend/dist/
-frontend/.vite/
+client/dist/
+client/.vite/
 *.tsbuildinfo
 
 # Hardhat build & cache outputs
@@ -39,7 +39,7 @@ contracts/coverage/
 contracts/coverage.json
 
 # Runtime & ML binary artifacts
-backend/local_ipfs_storage/
+server/local_ipfs_storage/
 ml/models/*.joblib
 
 # Logs & OS / editor files

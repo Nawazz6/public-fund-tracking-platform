@@ -32,7 +32,7 @@
 > - Supporting evidence documents are stored on **IPFS via Pinata**; content identifiers (CIDs) are indexed in PostgreSQL and anchored on-chain.
 > - The **AI/ML module** is an in-process Python component within the Server combining rule-based heuristics with scikit-learn Isolation Forest.
 > - Application authentication (**JWT**) is strictly independent from blockchain **Wallet** authentication/signing.
-> - Monorepo directory names `frontend/`, `backend/`, `contracts/`, `ml/`, `docs/`, and `data/` are unaffected by terminology standards.
+> - Monorepo directory names are `client/`, `server/`, `contracts/`, `ml/`, `docs/`, and `data/`.
 
 ---
 
@@ -141,8 +141,8 @@ The system is constructed as a modern, decoupled web architecture comprising:
 All code and assets shall be structured strictly within the planned repository folders:
 ```
 public-fund-tracking-platform/
-├── frontend/         # Client (React + Vite + Tailwind CSS + shadcn/ui)
-├── backend/          # Server (Python + FastAPI + SQLAlchemy + Web3.py)
+├── client/           # Client (React + Vite + Tailwind CSS + shadcn/ui)
+├── server/           # Server (Python + FastAPI + SQLAlchemy + Web3.py)
 ├── contracts/        # Smart Contracts (Solidity + Hardhat)
 ├── ml/               # AI/ML scripts, synthetic datasets, and serialized models
 ├── docs/             # Canonical project documentation (PRD, FRD, TRD, etc.)
@@ -254,9 +254,9 @@ flowchart TD
 ## 6. Client Technical Requirements
 
 ### 6.1 Architecture and Directory Structure
-The Client is structured as a modular React single-page application under `frontend/`:
+The Client is structured as a modular React single-page application under `client/`:
 ```
-frontend/
+client/
 ├── public/               # Static assets, favicon, logo
 ├── src/
 │   ├── assets/           # CSS, images, brand assets
@@ -336,9 +336,9 @@ Route Map:
 ## 7. Server Technical Requirements
 
 ### 7.1 Architecture and Directory Structure
-The Server is a single-process FastAPI application under `backend/`:
+The Server is a single-process FastAPI application under `server/`:
 ```
-backend/
+server/
 ├── app/
 │   ├── api/                  # API routers grouped by resource
 │   │   ├── v1/
@@ -393,7 +393,7 @@ backend/
 │   │   └── notification_service.py
 │   └── main.py               # FastAPI factory, lifespan handlers, CORS middleware
 ├── alembic/                  # Database migration scripts
-├── tests/                    # Backend test suite (pytest)
+├── tests/                    # Server test suite (pytest)
 ├── requirements.txt          # Python dependencies
 └── alembic.ini
 ```
@@ -1391,8 +1391,8 @@ DEADLINE_CHECK_INTERVAL_MINUTES=60
 | **Hardhat Node** | `contracts/` | `npx hardhat node` | `http://127.0.0.1:8545` |
 | **Contract Deploy** | `contracts/` | `npx hardhat run scripts/deploy.js --network localhost` | — |
 | **PostgreSQL** | System Service | Native Windows / Postgres Service | `localhost:5432` |
-| **Server** | `backend/` | `uvicorn app.main:app --reload --port 8000` | `http://127.0.0.1:8000` |
-| **Client** | `frontend/` | `npm run dev` | `http://localhost:5173` |
+| **Server** | `server/` | `uvicorn app.main:app --reload --port 8000` | `http://127.0.0.1:8000` |
+| **Client** | `client/` | `npm run dev` | `http://localhost:5173` |
 
 ---
 
@@ -1402,13 +1402,13 @@ DEADLINE_CHECK_INTERVAL_MINUTES=60
 1. **Smart Contracts (`contracts/test`):**
    - Mocha + Chai with Hardhat Network.
    - 100% coverage of access modifiers, event emissions, and rejection logic for all 10 lifecycle events.
-2. **Server API & Business Logic (`backend/tests`):**
+2. **Server API & Business Logic (`server/tests`):**
    - Pytest with `httpx.AsyncClient` and isolated local PostgreSQL test database (or dedicated test schema).
    - Comprehensive test fixtures for seeded users, mock Pinata client, and mock Web3 provider.
-3. **AI/ML Validation (`backend/tests/test_ai.py`):**
+3. **AI/ML Validation (`server/tests/test_ai.py`):**
    - Unit tests verifying deterministic score calculations across edge feature combinations.
    - Regression tests verifying threshold crossing triggers `AIFlag` generation.
-4. **Client Testing (`frontend/src/**/*.test.tsx`):**
+4. **Client Testing (`client/src/**/*.test.tsx`):**
    - Vitest + React Testing Library for form validation rules, route guards, and disclaimer display.
 
 ---

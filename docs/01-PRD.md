@@ -21,10 +21,9 @@
 ---
 
 > **Terminology standard (mandatory throughout this document):**
-> - The React/Vite web application is always called the **Client**.
-> - The Python/FastAPI application is always called the **Server**.
-> - Do NOT use "front-end client", "backend server", "frontend server", or "backend" when referring to the Server.
-> - Directory names `frontend/` and `backend/` in the monorepo are NOT renamed by this convention.
+> - The React/Vite web application and its directory are always called **Client** (`client/`).
+> - The Python/FastAPI application and its directory are always called **Server** (`server/`).
+> - Use **Client** (`client/`) and **Server** (`server/`) exclusively across all code, directory names, and documentation.
 
 ---
 
@@ -713,7 +712,7 @@ All non-trivial Server functions, API routes, and AI model inference code shall 
 *Traces to: CR-08*
 
 ### NFR-17 — Maintainability: Monorepo Structure
-The repository shall maintain the agreed monorepo structure: `frontend/`, `backend/`, `contracts/`, `ml/`, `docs/`, `data/`. New directories shall not be created without a documented rationale.
+The repository shall maintain the agreed monorepo structure: `client/`, `server/`, `contracts/`, `ml/`, `docs/`, `data/`. New directories shall not be created without a documented rationale.
 *Traces to: CR-24*
 
 ### NFR-18 — Reliability: Error Handling
@@ -1183,7 +1182,7 @@ The following product-level acceptance criteria define what a successful MVP dem
 | CR-21 | AI event-triggered; runs within Server | FR-090, FR-091 | MOD-10 | AI/ML Design, TRD |
 | CR-22 | AI data: synthetic/semi-synthetic | FR-099, NFR-21 | MOD-10 | AI/ML Design |
 | CR-23 | IPFS documents unencrypted; limitation documented | FR-074, NFR-05 | MOD-08 | TRD, System Architecture |
-| CR-24 | Monorepo: frontend/, backend/, contracts/, ml/, docs/, data/ | NFR-17 | N/A | System Architecture |
+| CR-24 | Monorepo: client/, server/, contracts/, ml/, docs/, data/ | NFR-17 | N/A | System Architecture |
 | CR-25 | Server-side missed milestone detection | FR-041–044 | MOD-05 | FRD, TRD |
 | CR-26 | Formal Government Admin → Auditor escalation workflow | FR-110–114 | MOD-12 | FRD |
 | CR-27 | Solidity events + minimal contract state; no DB duplication | FR-084 | MOD-09 | System Architecture |

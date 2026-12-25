@@ -21,13 +21,13 @@ AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform is a 
 - Encrypted IPFS access control, mobile native apps, or email/SMS notification infrastructure (in-app notifications only).
 
 ## Constraints
-- **Terminology Standard (`AGENTS.md`)**: React + Vite app = **Client**; Python + FastAPI single-process app = **Server** (directory names `frontend/` and `backend/` remain unchanged).
+- **Terminology Standard (`AGENTS.md`)**: Always use **Client** (`client/`) for the React + Vite app and **Server** (`server/`) for the Python + FastAPI single-process app across code, directories, and documentation.
 - **Single-Laptop Demonstrability**: Entire stack (Client `:5173`, Server `:8000` on Python 3.12, PostgreSQL 15+ `:5432`, Hardhat local node `:8545`) runs locally on Windows.
 - **Data Layer Separation**: PostgreSQL is the authoritative operational store (UUID PKs + `BIGINT on_chain_id`); Blockchain is the immutable audit/anchoring layer.
 - **Auth & RBAC**: `PyJWT` (HS256, 60-min expiry) + direct `bcrypt` (12 rounds) with live PostgreSQL active/role verification on every request; wallet connection is strictly separate from JWT login.
 
 ## Success Criteria
-- [ ] Monorepo (`frontend/`, `backend/`, `contracts/`, `ml/`, `data/`) builds, lints, typechecks, and passes unit/integration tests cleanly from root scripts.
+- [ ] Monorepo (`client/`, `server/`, `contracts/`, `ml/`, `data/`) builds, lints, typechecks, and passes unit/integration tests cleanly from root scripts.
 - [ ] `PublicFundTracker.sol` compiles and passes Hardhat tests covering all 10 events, 10 functions, access modifiers, and OpenZeppelin 5.x `Ownable(initialOwner)`.
 - [ ] PostgreSQL schema (11 tables via Alembic) and live-DB JWT RBAC enforce strict boundaries across all 6 actor roles.
 - [ ] Full fund lifecycle works end-to-end: Project creation -> Budget allocation & Officer assignment -> Milestone definition & physical progress -> Contractor MetaMask fund request with IPFS evidence -> Officer verification -> Gov Admin approval/rejection -> In-process Indexer audit trail.
@@ -40,12 +40,12 @@ AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform is a 
 
 | Requirement | Priority | Notes |
 |-------------|----------|-------|
-| Client (`frontend/`) | Must-have | React 18+ + Vite 5+ + TypeScript + Tailwind CSS + shadcn/ui + ethers.js v6 |
-| Server (`backend/`) | Must-have | Python 3.12 + FastAPI + SQLAlchemy 2.0 async + Alembic + PyJWT + bcrypt + web3.py v6 + httpx + APScheduler |
+| Client (`client/`) | Must-have | React 18+ + Vite 5+ + TypeScript + Tailwind CSS + shadcn/ui + ethers.js v6 |
+| Server (`server/`) | Must-have | Python 3.12 + FastAPI + SQLAlchemy 2.0 async + Alembic + PyJWT + bcrypt + web3.py v6 + httpx + APScheduler |
 | Database | Must-have | PostgreSQL 15+ (`localhost:5432/public_fund_db`) |
 | Smart Contracts (`contracts/`) | Must-have | Hardhat 2.x (`chainId: 31337`) + Solidity `^0.8.20` + OpenZeppelin 5.x (`PublicFundTracker.sol`) |
 | IPFS Storage | Must-have | Pinata REST API (`IPFS_STORAGE_MODE=pinata`) + optional `local` fallback (`PDF/JPEG/PNG <= 15 MB`) |
-| AI/ML (`ml/` & `backend/app/ai/`) | Must-have | Rule-based signals (`AI-CAP-01..04`) + `scikit-learn` `IsolationForest` (`AI-CAP-05`) + `joblib` |
+| AI/ML (`ml/` & `server/app/ai/`) | Must-have | Rule-based signals (`AI-CAP-01..04`) + `scikit-learn` `IsolationForest` (`AI-CAP-05`) + `joblib` |
 
 ---
 

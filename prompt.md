@@ -8,13 +8,12 @@ Follow these non-negotiable project rules in every iteration:
    - Consult `AGENTS.md`, `PROJECT_RULES.md`, `docs/03-TRD.md`, `docs/05-UI-UX-DESIGN-SPECIFICATION.md`, and the matching phase in `docs/06-IMPLEMENTATION-PLAN.md` before writing code.
 
 2. **Mandatory Terminology (`AGENTS.md`)**:
-   - React + Vite + TypeScript app (`frontend/`) = **Client** (never "frontend", "front-end client", or "frontend server").
-   - Python + FastAPI single-process app (`backend/`) = **Server** (never "backend" or "backend server").
+   - Always use **Client** (`client/`) for the React + Vite + TypeScript application and **Server** (`server/`) for the Python + FastAPI single-process application across all code, filenames, directories, and documentation.
    - AI risk outputs are human-in-the-loop anomaly signals ONLY — always display: *"AI risk flags indicate anomalous patterns and do not establish fraud or corruption."*
 
 3. **Windows PowerShell & Toolchain Discipline (`PROJECT_RULES.md`)**:
    - Host shell is Windows PowerShell 5.1: **NEVER use `&&` or `||`** in shell commands. Run one command per call and check output/exit status.
-   - Always use the Server Python 3.12 virtualenv executable: `backend\.venv\Scripts\python.exe` (never global `python`, which is 3.15).
+   - Always use the Server Python 3.12 virtualenv executable: `server\.venv\Scripts\python.exe` (never global `python`, which is 3.15).
    - Use **Context7 MCP** (`context7_context7`) when checking library APIs (OpenZeppelin 5.x, Hardhat 2.x, `web3.py` v6, SQLAlchemy 2.0 async, Alembic, `ethers.js` v6, `shadcn/ui`, `recharts`).
    - For UI tasks when dev servers are running, verify visually with **Chrome DevTools** / `browser` subagent.
 

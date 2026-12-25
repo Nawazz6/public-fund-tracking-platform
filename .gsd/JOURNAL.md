@@ -12,7 +12,7 @@ Reconcile and approve documentation baseline (`docs/00`–`06` + `AGENTS.md`), i
 ### Accomplished
 - ✅ Reconciled and marked `APPROVED` across `docs/00-PROJECT-DEFINITION.md` through `docs/06-IMPLEMENTATION-PLAN.md` and updated `AGENTS.md`.
 - ✅ Initialized `.gsd/SPEC.md` (`Status: FINALIZED`), `.gsd/ROADMAP.md`, and `.gsd/STATE.md`.
-- ✅ Scaffolded `frontend/` (React 18 + Vite 5 + TypeScript + Tailwind CSS 3.4 + ESLint 9 + Vitest 2), `backend/` (Python 3.12.10 `.venv` + FastAPI + SQLAlchemy 2.0 + Alembic + PyJWT + bcrypt + web3.py + scikit-learn + pytest + ruff), `contracts/` (Hardhat 2.22+ + OpenZeppelin 5.1+), `ml/`, `data/`, `docker-compose.yml` (PostgreSQL 16), and root `scripts/monorepo-runner.mjs`.
+- ✅ Scaffolded `client/` (React 18 + Vite 5 + TypeScript + Tailwind CSS 3.4 + ESLint 9 + Vitest 2), `server/` (Python 3.12.10 `.venv` + FastAPI + SQLAlchemy 2.0 + Alembic + PyJWT + bcrypt + web3.py + scikit-learn + pytest + ruff), `contracts/` (Hardhat 2.22+ + OpenZeppelin 5.1+), `ml/`, `data/`, `docker-compose.yml` (PostgreSQL 16), and root `scripts/monorepo-runner.mjs`.
 - ✅ Wired Ralph Loop configuration (`TASKS.md`, `prompt.md`, `progress.txt`, `.vscode/settings.json`) with `Task 0` marked complete.
 
 ### Verification (Empirical Evidence)

@@ -1,5 +1,5 @@
 [2026-12-25 16:35] Started: Task 0 - Phase 0 — Repository and Environment Readiness
 
-[2026-12-25 16:46] Scaffolded frontend/ (Vite+React+TS+Tailwind+Vitest), backend/ (Python 3.12 .venv+FastAPI+pytest+ruff), contracts/ (Hardhat 2.22+OpenZeppelin 5.x), docker-compose.yml (Postgres 16), and root scripts/monorepo-runner.mjs
+[2026-12-25 16:46] Scaffolded client/ (Vite+React+TS+Tailwind+Vitest), server/ (Python 3.12 .venv+FastAPI+pytest+ruff), contracts/ (Hardhat 2.22+OpenZeppelin 5.x), docker-compose.yml (Postgres 16), and root scripts/monorepo-runner.mjs
 [2026-12-25 16:46] Verified root backpressure: npm run build (0), npm run lint (0), npm run typecheck (0), npm run test (0), docker compose config (0)
 [2026-12-25 16:46] Completed: Task 0 - Phase 0 — Repository and Environment Readiness

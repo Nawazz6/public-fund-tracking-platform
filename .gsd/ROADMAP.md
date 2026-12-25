@@ -24,7 +24,7 @@ updated: 2026-12-25T16:36:00+05:30
 
 ### Phase 0: Repository and Environment Readiness
 **Status:** ✅ Complete
-**Objective:** Scaffold monorepo (`frontend/`, `backend/`, `contracts/`, `ml/`, `data/`), Python 3.12 `.venv`, Hardhat 2.x workspace, Vite + React + TS Client, local PostgreSQL 16 Docker setup, `.env.example` files, root verification scripts, and Ralph Loop task files.
+**Objective:** Scaffold monorepo (`client/`, `server/`, `contracts/`, `ml/`, `data/`), Python 3.12 `.venv`, Hardhat 2.x workspace, Vite + React + TS Client, local PostgreSQL 16 Docker setup, `.env.example` files, root verification scripts, and Ralph Loop task files.
 
 ### Phase 1: Client Foundation and Design System
 **Status:** ⬜ Not Started

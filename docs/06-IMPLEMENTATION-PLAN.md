@@ -44,8 +44,8 @@ All implementation work must use the following approved terminology consistently
 
 | Term | Meaning |
 | :--- | :--- |
-| **Client** | React + Vite SPA (`frontend/` directory) |
-| **Server** | Python + FastAPI single-process app (`backend/` directory) |
+| **Client** | React + Vite SPA (`client/` directory) |
+| **Server** | Python + FastAPI single-process app (`server/` directory) |
 | **PostgreSQL** | Operational/queryable application database |
 | **Blockchain** | Tamper-evident audit and lifecycle anchoring layer (Hardhat) |
 | **Smart Contract** | Solidity contract deployed to local Hardhat network |
@@ -58,7 +58,7 @@ All implementation work must use the following approved terminology consistently
 | **Notification Service** | In-process PostgreSQL-backed notification writer within Server |
 | **JWT** | Application authentication/session token (separate from wallet auth) |
 
-> **FORBIDDEN terms:** "frontend server", "backend server", "front-end client", "backend" — never use these when describing architectural components.
+> **Standard convention:** Always use **Client** (`client/`) and **Server** (`server/`) consistently across all architecture descriptions, code, scripts, and directory names.
 
 ---
 
@@ -114,7 +114,7 @@ All of the following are **APPROVED / FROZEN** unless explicitly noted otherwise
 ├── .env.example                  (Root env template)
 ├── AGENTS.md                     (Agent rules)
 ├── docs/                         (All project documentation)
-├── frontend/                     (Client — React + Vite)
+├── client/                     (Client — React + Vite)
 │   ├── public/
 │   ├── src/
 │   │   ├── assets/               (Static images, fonts)
@@ -140,7 +140,7 @@ All of the following are **APPROVED / FROZEN** unless explicitly noted otherwise
 │   ├── tailwind.config.ts
 │   └── .env.example
 │
-├── backend/                      (Server — FastAPI)
+├── server/                      (Server — FastAPI)
 │   ├── app/
 │   │   ├── main.py               (FastAPI app + lifespan)
 │   │   ├── core/
@@ -259,7 +259,7 @@ The following tools must be installed on the development machine before any phas
 
 Real secrets must never be committed. Each package directory will have a `.env.example` file.
 
-**Client (`frontend/.env`):**
+**Client (`client/.env`):**
 
 | Variable | Purpose |
 | :--- | :--- |
@@ -268,7 +268,7 @@ Real secrets must never be committed. Each package directory will have a `.env.e
 | `VITE_CHAIN_ID` | `31337` (FROZEN) |
 | `VITE_CONTRACT_ADDRESS` | Address of deployed `PublicFundTracker.sol` |
 
-**Server (`backend/.env`):**
+**Server (`server/.env`):**
 
 | Variable | Purpose |
 | :--- | :--- |
@@ -339,12 +339,12 @@ Phase 19 (Hardening / Finalization) — Final
 **Prerequisites:** None.
 
 **Tasks:**
-1. Create root monorepo directory structure: `frontend/`, `backend/`, `contracts/`, `ml/`, `data/`, `docs/`.
-2. Initialize `frontend/` with Vite + React + TypeScript template.
-3. Initialize `backend/` with Python virtual environment and bare FastAPI `main.py`.
+1. Create root monorepo directory structure: `client/`, `server/`, `contracts/`, `ml/`, `data/`, `docs/`.
+2. Initialize `client/` with Vite + React + TypeScript template.
+3. Initialize `server/` with Python virtual environment and bare FastAPI `main.py`.
 4. Initialize `contracts/` with Hardhat project (`hardhat.config.js`, `contracts/`, `test/`, `scripts/`).
 5. Create root `.gitignore` covering `node_modules/`, `__pycache__/`, `.env`, `*.joblib`, etc.
-6. Create `.env.example` files for `frontend/` and `backend/`.
+6. Create `.env.example` files for `client/` and `server/`.
 7. Verify: `node --version`, `python --version`, `psql --version`, `npx hardhat --version`.
 
 **Database impact:** Not applicable.
@@ -357,8 +357,8 @@ Phase 19 (Hardening / Finalization) — Final
 **Testing requirements:** Manual verification of toolchain installation.
 
 **Exit criteria:**
-- `npm run dev` in `frontend/` serves a blank page.
-- `python -m uvicorn app.main:app --reload` in `backend/` starts without error.
+- `npm run dev` in `client/` serves a blank page.
+- `python -m uvicorn app.main:app --reload` in `server/` starts without error.
 - `npx hardhat compile` in `contracts/` succeeds (no contracts yet, but toolchain works).
 - PostgreSQL server is reachable.
 
@@ -375,13 +375,13 @@ Phase 19 (Hardening / Finalization) — Final
 **Prerequisites:** Phase 0 complete.
 
 **Components/files expected:**
-- `frontend/src/App.tsx` — Root router
-- `frontend/src/components/layout/AppShell.tsx` — Authenticated layout
-- `frontend/src/components/layout/Sidebar.tsx` — Role-based navigation
-- `frontend/src/components/layout/TopNav.tsx` — Breadcrumbs, theme toggle, notifications bell
-- `frontend/tailwind.config.ts` — Design tokens configured
-- `frontend/src/store/authStore.ts` — Auth context/state (user, role, JWT)
-- `frontend/src/lib/api.ts` — Base Axios/Fetch client with JWT header injection
+- `client/src/App.tsx` — Root router
+- `client/src/components/layout/AppShell.tsx` — Authenticated layout
+- `client/src/components/layout/Sidebar.tsx` — Role-based navigation
+- `client/src/components/layout/TopNav.tsx` — Breadcrumbs, theme toggle, notifications bell
+- `client/tailwind.config.ts` — Design tokens configured
+- `client/src/store/authStore.ts` — Auth context/state (user, role, JWT)
+- `client/src/lib/api.ts` — Base Axios/Fetch client with JWT header injection
 
 **Tasks:**
 1. Install and configure Tailwind CSS and shadcn/ui. Configure design tokens (colors, typography, spacing, radius) per UI/UX Spec Sections 7 and 8.
@@ -421,11 +421,11 @@ Phase 19 (Hardening / Finalization) — Final
 **Prerequisites:** Phase 0 complete. PostgreSQL server running.
 
 **Components/files expected:**
-- `backend/app/main.py` — FastAPI app with lifespan handler
-- `backend/app/core/config.py` — Pydantic `Settings` reading from environment
-- `backend/app/core/exceptions.py` — Global exception handlers (RFC 7807 Problem Details)
-- `backend/app/db/session.py` — Async SQLAlchemy engine and session factory
-- `backend/app/api/v1/__init__.py` — Router registry
+- `server/app/main.py` — FastAPI app with lifespan handler
+- `server/app/core/config.py` — Pydantic `Settings` reading from environment
+- `server/app/core/exceptions.py` — Global exception handlers (RFC 7807 Problem Details)
+- `server/app/db/session.py` — Async SQLAlchemy engine and session factory
+- `server/app/api/v1/__init__.py` — Router registry
 
 **Tasks:**
 1. Create FastAPI application with `lifespan` context manager (for Scheduler and Indexer startup/shutdown in later phases).
@@ -518,10 +518,10 @@ Phase 19 (Hardening / Finalization) — Final
 **Prerequisites:** Phase 3 complete (users table exists).
 
 **Components/files expected:**
-- `backend/app/core/security.py` — `create_access_token()`, `verify_token()`, `hash_password()`, `verify_password()`
-- `backend/app/core/dependencies.py` — `get_current_user()` dependency
-- `backend/app/api/v1/auth.py` — `POST /api/v1/auth/login`, `GET /api/v1/auth/me`
-- `backend/app/services/user_service.py` — User CRUD, role management
+- `server/app/core/security.py` — `create_access_token()`, `verify_token()`, `hash_password()`, `verify_password()`
+- `server/app/core/dependencies.py` — `get_current_user()` dependency
+- `server/app/api/v1/auth.py` — `POST /api/v1/auth/login`, `GET /api/v1/auth/me`
+- `server/app/services/user_service.py` — User CRUD, role management
 
 **Tasks:**
 1. Implement `hash_password()` and `verify_password()` directly using the maintained `bcrypt` package (do NOT use unmaintained `passlib`).
@@ -756,11 +756,11 @@ event ProjectCompleted(
 **Prerequisites:** Phase 5 complete (contract deployed, address in `.env`). Phase 2 complete (Server foundation).
 
 **Components/files expected:**
-- `backend/app/blockchain/contract.py` — Loads ABI, creates Web3 contract instance
-- `backend/app/blockchain/relayer.py` — `BlockchainRelayer` singleton; signs and broadcasts via Account #0
-- `backend/app/blockchain/wallet_verifier.py` — Verifies browser-wallet transaction receipts
-- `frontend/src/wallet/WalletContext.tsx` — Ethers.js provider, MetaMask connection state
-- `frontend/src/wallet/useWallet.ts` — Hook for connect, sign, get address
+- `server/app/blockchain/contract.py` — Loads ABI, creates Web3 contract instance
+- `server/app/blockchain/relayer.py` — `BlockchainRelayer` singleton; signs and broadcasts via Account #0
+- `server/app/blockchain/wallet_verifier.py` — Verifies browser-wallet transaction receipts
+- `client/src/wallet/WalletContext.tsx` — Ethers.js provider, MetaMask connection state
+- `client/src/wallet/useWallet.ts` — Hook for connect, sign, get address
 
 **Server Relayer implementation (APPROVED flow — FROZEN):**
 ```
@@ -829,7 +829,7 @@ Client: Actor fills form → submits → Client constructs transaction → MetaM
 **Prerequisites:** Phase 5 (contract deployed), Phase 3 (schema — `blockchain_index` table exists).
 
 **Components/files expected:**
-- `backend/app/blockchain/indexer.py` — Polling loop + event decoder + DB writer (runs as an async background task in FastAPI lifespan, completely separate from APScheduler)
+- `server/app/blockchain/indexer.py` — Polling loop + event decoder + DB writer (runs as an async background task in FastAPI lifespan, completely separate from APScheduler)
 
 **Indexer design:**
 1. **Startup:** On Server lifespan startup, Indexer reads `MAX(block_number)` from `blockchain_index` table as the `last_processed_block`.
@@ -1308,7 +1308,7 @@ APScheduler AsyncIOScheduler registered in FastAPI lifespan (completely separate
 - Include scenarios: normal projects, mismatched utilization, delayed milestones, near-duplicate invoices, spending anomalies.
 - Clearly document academic limitation: synthetic data does not prove real-world fraud detection performance.
 
-**B. Feature Engineering (`ml/features/` and `backend/app/ai/features.py`):**
+**B. Feature Engineering (`ml/features/` and `server/app/ai/features.py`):**
 
 | Feature | Source | Notes |
 | :--- | :--- | :--- |
@@ -1362,7 +1362,7 @@ Weights are **IMPLEMENTATION CHOICES** calibrated for balanced sensitivity.
 
 **I. Inference Integration in Server:**
 ```python
-# backend/app/ai/inference.py
+# server/app/ai/inference.py
 async def run_ai_analysis(project_id: UUID, db: AsyncSession):
     try:
         features = await build_features(project_id, db)
@@ -1892,11 +1892,11 @@ Each migration is reversible (`downgrade`). Test both directions before proceedi
 
 ```text
 A. Generate synthetic dataset (ml/data/)
-B. Implement feature engineering (ml/features/ + backend/app/ai/features.py)
-C. Implement rule-based signals (backend/app/ai/rules.py)
+B. Implement feature engineering (ml/features/ + server/app/ai/features.py)
+C. Implement rule-based signals (server/app/ai/rules.py)
 D. Train Isolation Forest (ml/train_isolation_forest.py)
 E. Export model artifact (ml/models/isolation_forest.joblib)
-F. Implement inference entry point (backend/app/ai/inference.py)
+F. Implement inference entry point (server/app/ai/inference.py)
 G. Implement risk score aggregation
 H. Implement contributing factor generation
 I. Calibrate threshold (AI_RISK_THRESHOLD — IMPLEMENTATION CHOICE)
@@ -1988,27 +1988,27 @@ Step 1: Start PostgreSQL
   → (docker-compose up -d db) OR (pg_ctl start)
 
 Step 2: Run migrations
-  → cd backend && alembic upgrade head
+  → cd server && alembic upgrade head
 
 Step 3: Start Hardhat node
   → cd contracts && npx hardhat node
 
 Step 4: Deploy Smart Contract
   → cd contracts && npx hardhat run scripts/deploy.js --network localhost
-  → Copy CONTRACT_ADDRESS to backend/.env and frontend/.env
+  → Copy CONTRACT_ADDRESS to server/.env and client/.env
 
 Step 5: Start Server
-  → cd backend && python -m uvicorn app.main:app --reload
+  → cd server && python -m uvicorn app.main:app --reload
 
 Step 6: Start Client
-  → cd frontend && npm run dev
+  → cd client && npm run dev
 
 Step 7: Configure MetaMask
   → Add Localhost:8545 network, Chain ID 31337
   → Import Account #1 (Contractor) and Account #2 (Auditor) from Hardhat mnemonics
 
 Step 8: Configure Pinata
-  → Ensure PINATA_JWT, PINATA_GATEWAY_URL, and IPFS_GATEWAY_URL are set in backend/.env
+  → Ensure PINATA_JWT, PINATA_GATEWAY_URL, and IPFS_GATEWAY_URL are set in server/.env
 
 Step 9: Run seed data
   → cd data && python seed_demo_scenario.py

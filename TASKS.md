@@ -6,46 +6,46 @@
 
 ## Overview
 Build a college-level full-stack demonstration platform tracking public infrastructure project funds across 6 roles (`PLATFORM_ADMIN`, `GOVERNMENT_ADMIN`, `DEPARTMENT_OFFICER`, `CONTRACTOR`, `AUDITOR`, and unauthenticated `CITIZEN`) integrating:
-1. **Client (`frontend/`)**: React 18 + Vite 5 + TypeScript + Tailwind CSS 3.4 + shadcn/ui + ethers.js v6 (light/dark mode).
-2. **Server (`backend/`)**: Single-process Python 3.12 + FastAPI + SQLAlchemy 2.0 async + Alembic + PyJWT + bcrypt + web3.py v6 + httpx + APScheduler.
+1. **Client (`client/`)**: React 18 + Vite 5 + TypeScript + Tailwind CSS 3.4 + shadcn/ui + ethers.js v6 (light/dark mode).
+2. **Server (`server/`)**: Single-process Python 3.12 + FastAPI + SQLAlchemy 2.0 async + Alembic + PyJWT + bcrypt + web3.py v6 + httpx + APScheduler.
 3. **Database**: PostgreSQL 15+ (`127.0.0.1:5432/public_fund_db`).
 4. **Blockchain (`contracts/`)**: Hardhat local network (`chainId: 31337`) + `PublicFundTracker.sol` (`^0.8.20` + OpenZeppelin 5.x, 10 events + minimal state, hybrid signing).
 5. **IPFS**: Pinata REST API (`IPFS_STORAGE_MODE=pinata`) with `local` fallback mode (`PDF/JPEG/PNG <= 15 MB`).
-6. **AI/ML (`ml/` & `backend/app/ai/`)**: Hybrid 4 deterministic rules + `scikit-learn` `IsolationForest` running via `FastAPI BackgroundTasks`.
+6. **AI/ML (`ml/` & `server/app/ai/`)**: Hybrid 4 deterministic rules + `scikit-learn` `IsolationForest` running via `FastAPI BackgroundTasks`.
 
 ---
 
 ## Task 0: Phase 0 — Repository and Environment Readiness
-Scaffold the monorepo (`frontend/`, `backend/`, `contracts/`, `ml/`, `data/`), Python 3.12 `.venv`, Hardhat 2.x workspace, Vite + React + TypeScript Client shell, `docker-compose.yml` for PostgreSQL 16, `.env.example` templates, and root `package.json` backpressure scripts (`npm run test`, `npm run lint`, `npm run build`, `npm run typecheck`).
+Scaffold the monorepo (`client/`, `server/`, `contracts/`, `ml/`, `data/`), Python 3.12 `.venv`, Hardhat 2.x workspace, Vite + React + TypeScript Client shell, `docker-compose.yml` for PostgreSQL 16, `.env.example` templates, and root `package.json` backpressure scripts (`npm run test`, `npm run lint`, `npm run build`, `npm run typecheck`).
 - Verify `npm run build`, `npm run lint`, `npm run typecheck`, and `npm run test` succeed from workspace root.
 - Document verified commands in `AGENTS.md`.
 
 ## Task 1: Phase 1 — Client Foundation, Design System, and App Shell
-Implement the Client design system and role-aware layout foundation in `frontend/` per `docs/05-UI-UX-DESIGN-SPECIFICATION.md` and `docs/06-IMPLEMENTATION-PLAN.md` §13:
-- Configure CSS variables & semantic design tokens (light/dark/system theme) in `frontend/src/index.css` and `frontend/tailwind.config.ts` (slate/indigo primary, emerald success, amber warning, rose danger, violet AI-source indicator distinct from severity, monospace audit hashes).
-- Add core `shadcn/ui`-style primitives under `frontend/src/components/ui/` (`button`, `card`, `badge`, `input`, `label`, `select`, `dialog`, `table`, `skeleton`, `tabs`) and `cn()` helper in `frontend/src/lib/utils.ts`.
+Implement the Client design system and role-aware layout foundation in `client/` per `docs/05-UI-UX-DESIGN-SPECIFICATION.md` and `docs/06-IMPLEMENTATION-PLAN.md` §13:
+- Configure CSS variables & semantic design tokens (light/dark/system theme) in `client/src/index.css` and `client/tailwind.config.ts` (slate/indigo primary, emerald success, amber warning, rose danger, violet AI-source indicator distinct from severity, monospace audit hashes).
+- Add core `shadcn/ui`-style primitives under `client/src/components/ui/` (`button`, `card`, `badge`, `input`, `label`, `select`, `dialog`, `table`, `skeleton`, `tabs`) and `cn()` helper in `client/src/lib/utils.ts`.
 - Create `ThemeContext` + theme toggle, mandatory `<AIDisclaimer />` (*"AI risk flags indicate anomalous patterns and do not establish fraud or corruption."*), `<AppShell />`, `<Sidebar />`, `<TopNav />`, `<PublicLayout />`, and React Router v6 route skeletons for public and authenticated views.
 - Add Vitest unit tests verifying `<AIDisclaimer />`, theme toggle, and route shell rendering.
 
 ## Task 2: Phase 2 — Server Foundation, Config, Logging, and RFC 7807 Errors
-Implement the FastAPI Server core foundation in `backend/app/` per `docs/03-TRD.md` §§7, 21, 23, 24 and `docs/06-IMPLEMENTATION-PLAN.md` §14:
-- Create `backend/app/core/config.py` (`Settings` via `pydantic-settings` loading `backend/.env` with safe defaults).
-- Create `backend/app/core/logging.py` configuring the 4 structured log streams (`app.access`, `app.lifecycle`, `app.blockchain`, `app.ai`) with strict redaction of passwords, JWTs, private keys, and Pinata keys.
-- Create `backend/app/core/exceptions.py` implementing RFC 7807 Problem Details (`application/problem+json` with `type`, `title`, `status`, `detail`, `instance`, `error_code`, `timestamp`, `details`) for `400`, `401`, `403`, `404`, `409`, `413`, `422`, `500`, and `502`.
-- Create `backend/app/db/session.py` (SQLAlchemy 2.0 `create_async_engine`, `async_sessionmaker`, declarative `Base`, and `get_db` dependency) and wire `backend/app/api/api_router.py` into `backend/app/main.py` (`/api/v1/health`).
+Implement the FastAPI Server core foundation in `server/app/` per `docs/03-TRD.md` §§7, 21, 23, 24 and `docs/06-IMPLEMENTATION-PLAN.md` §14:
+- Create `server/app/core/config.py` (`Settings` via `pydantic-settings` loading `server/.env` with safe defaults).
+- Create `server/app/core/logging.py` configuring the 4 structured log streams (`app.access`, `app.lifecycle`, `app.blockchain`, `app.ai`) with strict redaction of passwords, JWTs, private keys, and Pinata keys.
+- Create `server/app/core/exceptions.py` implementing RFC 7807 Problem Details (`application/problem+json` with `type`, `title`, `status`, `detail`, `instance`, `error_code`, `timestamp`, `details`) for `400`, `401`, `403`, `404`, `409`, `413`, `422`, `500`, and `502`.
+- Create `server/app/db/session.py` (SQLAlchemy 2.0 `create_async_engine`, `async_sessionmaker`, declarative `Base`, and `get_db` dependency) and wire `server/app/api/api_router.py` into `server/app/main.py` (`/api/v1/health`).
 - Add `pytest` tests verifying `/api/v1/health` and RFC 7807 error formatting.
 
 ## Task 3: Phase 3 — PostgreSQL Schema, ORM Models, and Alembic Migrations
-Implement all relational database models and Alembic migrations in `backend/` per `docs/03-TRD.md` §9 and `docs/06-IMPLEMENTATION-PLAN.md` §15:
+Implement all relational database models and Alembic migrations in `server/` per `docs/03-TRD.md` §9 and `docs/06-IMPLEMENTATION-PLAN.md` §15:
 - Ensure local PostgreSQL (`127.0.0.1:5432/public_fund_db`) is running (`docker compose up -d` or local service).
-- Implement SQLAlchemy 2.0 declarative models under `backend/app/models/`: `User`, `Project` (UUID PK + `BIGINT on_chain_id`), `Milestone` (`on_chain_id`), `ProjectProgress`, `FundRelease` (`on_chain_id`), `Document`, `BlockchainEvent` (`UNIQUE(tx_hash, log_index)`), `AIFlag` (`on_chain_id`, `JSONB` factors), `AuditFinding` (`on_chain_id`), `Escalation`, `Notification`, and `SystemState` (`last_indexed_block` watermark + numeric sequence counters).
-- Configure Alembic (`backend/alembic.ini` and `backend/app/db/migrations/`) and generate + apply the initial schema migration (`alembic upgrade head`).
+- Implement SQLAlchemy 2.0 declarative models under `server/app/models/`: `User`, `Project` (UUID PK + `BIGINT on_chain_id`), `Milestone` (`on_chain_id`), `ProjectProgress`, `FundRelease` (`on_chain_id`), `Document`, `BlockchainEvent` (`UNIQUE(tx_hash, log_index)`), `AIFlag` (`on_chain_id`, `JSONB` factors), `AuditFinding` (`on_chain_id`), `Escalation`, `Notification`, and `SystemState` (`last_indexed_block` watermark + numeric sequence counters).
+- Configure Alembic (`server/alembic.ini` and `server/app/db/migrations/`) and generate + apply the initial schema migration (`alembic upgrade head`).
 - Add `pytest` tests verifying model metadata, table constraints, and UUID / `on_chain_id` separation.
 
 ## Task 4: Phase 4 — Authentication, Live-DB RBAC, and Platform Admin Users
 Implement JWT authentication, live PostgreSQL RBAC, Platform Admin user management, and Client auth flows per `docs/03-TRD.md` §8 and `docs/06-IMPLEMENTATION-PLAN.md` §16:
-- Implement `hash_password` / `verify_password` directly with `bcrypt` (12 rounds) and HS256 JWT encode/decode with `PyJWT` (`ACCESS_TOKEN_EXPIRE_MINUTES=60`) in `backend/app/core/security.py`.
-- Implement `get_current_user` and `require_role(*roles)` in `backend/app/core/dependencies.py` — querying live `User` (`is_active` and `role`) from PostgreSQL on every protected request (no JWT blacklist).
+- Implement `hash_password` / `verify_password` directly with `bcrypt` (12 rounds) and HS256 JWT encode/decode with `PyJWT` (`ACCESS_TOKEN_EXPIRE_MINUTES=60`) in `server/app/core/security.py`.
+- Implement `get_current_user` and `require_role(*roles)` in `server/app/core/dependencies.py` — querying live `User` (`is_active` and `role`) from PostgreSQL on every protected request (no JWT blacklist).
 - Implement `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, Platform Admin user CRUD (`GET/POST /api/v1/admin/users`, `PATCH /api/v1/admin/users/{id}`), and an idempotent bootstrap script/helper for the initial Platform Admin.
 - Implement Client `AuthContext`, Axios JWT request/401-response interceptors, Login page (`/login`), `<ProtectedRoute allowedRoles={...} />`, and Platform Admin Users dashboard (`/admin/users`).
 - Add `pytest` and `Vitest` tests covering valid/invalid login, deactivated user rejection, live role enforcement, and route protection.
@@ -59,13 +59,13 @@ Implement and thoroughly test `contracts/contracts/PublicFundTracker.sol` and `c
 
 ## Task 6: Phase 6 — Server Relayer, On-Chain Receipt Verifier, and Client MetaMask Context
 Implement hybrid blockchain transaction signing and wallet integration per `docs/03-TRD.md` §§6.4, 13 and `docs/06-IMPLEMENTATION-PLAN.md` §18:
-- Implement `backend/app/blockchain/contract.py` (ABI loader + Web3 provider), `backend/app/blockchain/relayer.py` (Account #0 signed transactions with receipt status verification and staged rollback helper), and `backend/app/blockchain/verifier.py` (independent `web3.py` verification of Contractor `requestFundRelease` and Auditor `recordAuditFinding` receipts: `status == 1`, target contract address, decoded function/event arguments, and `tx.from == user.wallet_address`).
-- Implement Client `frontend/src/wallet/WalletContext.tsx` using `ethers.js` v6 + EIP-1193 (`window.ethereum`) with `chainId: 31337` (`0x7a69`) check/switch helper and contract call wrappers for Contractor and Auditor actions.
+- Implement `server/app/blockchain/contract.py` (ABI loader + Web3 provider), `server/app/blockchain/relayer.py` (Account #0 signed transactions with receipt status verification and staged rollback helper), and `server/app/blockchain/verifier.py` (independent `web3.py` verification of Contractor `requestFundRelease` and Auditor `recordAuditFinding` receipts: `status == 1`, target contract address, decoded function/event arguments, and `tx.from == user.wallet_address`).
+- Implement Client `client/src/wallet/WalletContext.tsx` using `ethers.js` v6 + EIP-1193 (`window.ethereum`) with `chainId: 31337` (`0x7a69`) check/switch helper and contract call wrappers for Contractor and Auditor actions.
 - Add `pytest` unit tests (with mocked/Hardhat Web3 receipts) and `Vitest` tests for wallet connection states.
 
 ## Task 7: Phase 7 — In-Process Blockchain Event Indexer and Audit Trail API
 Implement the asynchronous blockchain indexer and project audit trail endpoint per `docs/03-TRD.md` §14 and `docs/06-IMPLEMENTATION-PLAN.md` §19:
-- Implement `backend/app/blockchain/indexer.py` polling new blocks (`INDEXER_POLL_INTERVAL_SECONDS`), decoding all 10 `PublicFundTracker` events, resolving numeric `on_chain_id` back to PostgreSQL UUIDs (`projects`, `milestones`, `fund_releases`, `ai_flags`, `audit_findings`), persisting idempotently into `blockchain_events` (`ON CONFLICT (tx_hash, log_index) DO NOTHING`), and updating `system_state.last_indexed_block`.
+- Implement `server/app/blockchain/indexer.py` polling new blocks (`INDEXER_POLL_INTERVAL_SECONDS`), decoding all 10 `PublicFundTracker` events, resolving numeric `on_chain_id` back to PostgreSQL UUIDs (`projects`, `milestones`, `fund_releases`, `ai_flags`, `audit_findings`), persisting idempotently into `blockchain_events` (`ON CONFLICT (tx_hash, log_index) DO NOTHING`), and updating `system_state.last_indexed_block`.
 - Register indexer background task gracefully in FastAPI `lifespan` (skipping cleanly when `ENVIRONMENT=test` or RPC is offline without crashing app boot).
 - Implement `GET /api/v1/projects/{id}/audit-trail` and reusable Client `<AuditTrailTimeline />` component displaying chronological events, timestamps, actors, CIDs, and truncated transaction hashes with copy buttons.
 - Add `pytest` tests verifying idempotent log indexing, watermark resumption, and audit trail API output.
@@ -90,7 +90,7 @@ Implement Department Officer (`ACT-03`) milestone and physical progress workflow
 ## Task 10: Phase 11 — Evidence and IPFS Document Management (Pinata + Local Fallback)
 *(Sequenced before Phase 10 per Implementation Plan §11 dependency graph because Contractor Fund Releases require evidence CIDs.)*
 Implement document upload, CID tracking, and in-browser evidence viewing per `docs/03-TRD.md` §15 and `docs/06-IMPLEMENTATION-PLAN.md` §23:
-- Implement `backend/app/ipfs/pinata.py` supporting `IPFS_STORAGE_MODE=pinata` (streaming multipart upload via `httpx` to Pinata `pinFileToIPFS` with `PINATA_JWT`) and `IPFS_STORAGE_MODE=local` (content-hashed offline demo storage under `backend/local_ipfs_storage/` served via `GET /api/v1/documents/{id}/file`).
+- Implement `server/app/ipfs/pinata.py` supporting `IPFS_STORAGE_MODE=pinata` (streaming multipart upload via `httpx` to Pinata `pinFileToIPFS` with `PINATA_JWT`) and `IPFS_STORAGE_MODE=local` (content-hashed offline demo storage under `server/local_ipfs_storage/` served via `GET /api/v1/documents/{id}/file`).
 - Enforce strict file validation: `application/pdf`, `image/jpeg`, `image/png` only (`400`/`422` otherwise) and max `15 MB` (`413 Payload Too Large`).
 - Implement `POST /api/v1/documents/upload`, `GET /api/v1/documents/{id}`, and `GET /api/v1/projects/{id}/documents` returning gateway URLs and the unencrypted-IPFS privacy notice.
 - Build Client `<EvidenceUploadZone />`, `<EvidenceCard />` (truncated CID + copy + IPFS privacy note), and modal document previewer.
@@ -109,16 +109,16 @@ Implement the 5-state fund release workflow across Contractor (`ACT-04`), Office
 
 ## Task 12: Phase 12 — In-App Notifications and APScheduler Overdue Milestone Detection
 Implement decoupled in-app notifications and deterministic overdue milestone detection per `docs/03-TRD.md` §§18–19 and `docs/06-IMPLEMENTATION-PLAN.md` §24:
-- Implement `backend/app/notifications/service.py` wrapping DB inserts in isolated `try/except` blocks so notification failures never abort core transactions, and wire notifications into fund submission, officer verification, approval, rejection, AI flag, escalation, and overdue milestone events.
+- Implement `server/app/notifications/service.py` wrapping DB inserts in isolated `try/except` blocks so notification failures never abort core transactions, and wire notifications into fund submission, officer verification, approval, rejection, AI flag, escalation, and overdue milestone events.
 - Implement `GET /api/v1/notifications`, `GET /api/v1/notifications/unread-count`, `PATCH /api/v1/notifications/{id}/read`, and `PATCH /api/v1/notifications/read-all`.
-- Implement `backend/app/tasks/scheduler.py` (`APScheduler AsyncIOScheduler` in FastAPI `lifespan`, interval `DEADLINE_CHECK_INTERVAL_MINUTES`) transitioning active milestones with `due_date < CURRENT_DATE` to `Missed/Overdue` idempotently and notifying assigned Officer + Gov Admin without duplicates.
+- Implement `server/app/tasks/scheduler.py` (`APScheduler AsyncIOScheduler` in FastAPI `lifespan`, interval `DEADLINE_CHECK_INTERVAL_MINUTES`) transitioning active milestones with `due_date < CURRENT_DATE` to `Missed/Overdue` idempotently and notifying assigned Officer + Gov Admin without duplicates.
 - Build Client notification bell badge (polling unread count) and notification drawer/page (`/notifications`).
 - Add `pytest` tests verifying overdue transition idempotency, no duplicate alerts on repeated ticks, non-atomic failure isolation, and read/read-all APIs.
 
 ## Task 13: Phase 13 — Hybrid AI/ML Risk and Anomaly Detection (`ml/` + In-Process Server Engine)
 Implement the synthetic dataset generator, `IsolationForest` training pipeline, and in-process Server `BackgroundTasks` inference engine per `docs/03-TRD.md` §§16–17 and `docs/06-IMPLEMENTATION-PLAN.md` §25:
 - Create `ml/generate_synthetic_data.py` and `ml/train_isolation_forest.py` generating realistic normal + anomalous public-fund records in `ml/data/synthetic_projects.csv`, calibrating thresholds, exporting `ml/models/isolation_forest.joblib` via `joblib`, and logging validation precision/recall/F1 metrics in `ml/README.md`.
-- Implement `backend/app/ai/features.py`, `rules.py` (`AI-CAP-01` utilization-vs-progress mismatch, `AI-CAP-02` budget overrun trajectory, `AI-CAP-03` schedule delay using Server `Missed/Overdue` count, `AI-CAP-04` duplicate/similar invoice metadata), `model_loader.py` (`AI-CAP-05` `IsolationForest` loaded once at startup with graceful rule-only fallback if artifact missing), and `inference.py` computing integer risk score `0..100` + structured contributing factors JSON.
+- Implement `server/app/ai/features.py`, `rules.py` (`AI-CAP-01` utilization-vs-progress mismatch, `AI-CAP-02` budget overrun trajectory, `AI-CAP-03` schedule delay using Server `Missed/Overdue` count, `AI-CAP-04` duplicate/similar invoice metadata), `model_loader.py` (`AI-CAP-05` `IsolationForest` loaded once at startup with graceful rule-only fallback if artifact missing), and `inference.py` computing integer risk score `0..100` + structured contributing factors JSON.
 - Wire `FastAPI BackgroundTasks` triggers after `MilestoneDefined`, `OfficerVerified`, and `FundReleaseApproved`: when `score >= settings.AI_RISK_THRESHOLD`, persist `AIFlag` (`status='Open'`), relay `recordAIAnomaly` (`AIAnomalyRecorded`), and notify Auditors (`ACT-05`); catch and log all exceptions without ever breaking lifecycle endpoints.
 - Implement `GET /api/v1/ai-risk/flags` and `GET /api/v1/ai-risk/flags/{id}` (always accompanied by the mandatory AI disclaimer metadata).
 - Add `pytest` tests verifying feature extraction, each rule trigger, Isolation Forest inference, threshold crossing (`AIFlag` + `AIAnomalyRecorded`), and exception swallowing.
@@ -148,8 +148,8 @@ Complete all role dashboards, data visualizations, and UX states per `docs/05-UI
 ## Task 17: Phase 17 — Comprehensive End-to-End Automated Test Suite Hardening
 Expand and harden automated test suites across all three tiers per `docs/03-TRD.md` §26 and `docs/06-IMPLEMENTATION-PLAN.md` §29:
 - `contracts/test/`: Confirm 100% of the 10 events, 10 functions, access control reverts, and edge validations pass under `npx hardhat test`.
-- `backend/tests/`: Add integration workflow tests covering multi-role RBAC matrix (`ACT-01..ACT-06`), full fund lifecycle state machine, indexer deduplication, scheduler overdue transitions, and AI risk flagging.
-- `frontend/src/`: Add `Vitest` tests covering `<ProtectedRoute />` role boundaries, `<AIDisclaimer />` presence on AI screens, form validation schemas, and public portal rendering.
+- `server/tests/`: Add integration workflow tests covering multi-role RBAC matrix (`ACT-01..ACT-06`), full fund lifecycle state machine, indexer deduplication, scheduler overdue transitions, and AI risk flagging.
+- `client/src/`: Add `Vitest` tests covering `<ProtectedRoute />` role boundaries, `<AIDisclaimer />` presence on AI screens, form validation schemas, and public portal rendering.
 - Verify `npm run test`, `npm run lint`, and `npm run build` pass at workspace root with zero warnings/errors.
 
 ## Task 18: Phase 18 — Deterministic Seed Data and 23-Step Viva Demo Scenario

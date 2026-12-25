@@ -8,10 +8,10 @@ const isWin = process.platform === 'win32';
 const npmCmd = isWin ? 'npm.cmd' : 'npm';
 const npxCmd = isWin ? 'npx.cmd' : 'npx';
 
-function resolveBackendPython() {
+function resolveServerPython() {
   const candidates = isWin
-    ? [join(rootDir, 'backend', '.venv', 'Scripts', 'python.exe')]
-    : [join(rootDir, 'backend', '.venv', 'bin', 'python')];
+    ? [join(rootDir, 'server', '.venv', 'Scripts', 'python.exe')]
+    : [join(rootDir, 'server', '.venv', 'bin', 'python')];
   for (const candidate of candidates) {
     if (existsSync(candidate)) {
       return candidate;
@@ -41,30 +41,30 @@ function runStep(label, command, args, cwd) {
 
 const mode = process.argv[2] ?? 'test';
 const contractsDir = join(rootDir, 'contracts');
-const backendDir = join(rootDir, 'backend');
-const frontendDir = join(rootDir, 'frontend');
-const py = resolveBackendPython();
+const serverDir = join(rootDir, 'server');
+const clientDir = join(rootDir, 'client');
+const py = resolveServerPython();
 
 switch (mode) {
   case 'test':
     runStep('Contracts: Hardhat Test', npxCmd, ['hardhat', 'test'], contractsDir);
-    runStep('Server: Pytest', py, ['-m', 'pytest'], backendDir);
-    runStep('Client: Vitest', npmCmd, ['run', 'test'], frontendDir);
+    runStep('Server: Pytest', py, ['-m', 'pytest'], serverDir);
+    runStep('Client: Vitest', npmCmd, ['run', 'test'], clientDir);
     break;
 
   case 'lint':
-    runStep('Server: Ruff Lint', py, ['-m', 'ruff', 'check', 'app', 'tests'], backendDir);
-    runStep('Client: ESLint', npmCmd, ['run', 'lint'], frontendDir);
+    runStep('Server: Ruff Lint', py, ['-m', 'ruff', 'check', 'app', 'tests'], serverDir);
+    runStep('Client: ESLint', npmCmd, ['run', 'lint'], clientDir);
     break;
 
   case 'typecheck':
-    runStep('Client: TypeScript Check', npmCmd, ['run', 'typecheck'], frontendDir);
+    runStep('Client: TypeScript Check', npmCmd, ['run', 'typecheck'], clientDir);
     break;
 
   case 'build':
     runStep('Contracts: Hardhat Compile', npxCmd, ['hardhat', 'compile'], contractsDir);
-    runStep('Server: Python Bytecode Check', py, ['-m', 'compileall', '-q', 'app'], backendDir);
-    runStep('Client: Vite Build', npmCmd, ['run', 'build'], frontendDir);
+    runStep('Server: Python Bytecode Check', py, ['-m', 'compileall', '-q', 'app'], serverDir);
+    runStep('Client: Vite Build', npmCmd, ['run', 'build'], clientDir);
     break;
 
   default:

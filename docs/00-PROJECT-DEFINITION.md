@@ -26,13 +26,11 @@
 > - **OPEN QUESTION** - Genuinely unresolved; needs resolution before a dependent decision can be made.
 
 > **Terminology standard (REQUIREMENT):**
-> - The React/Vite application is always called the **Client**.
-> - The Python/FastAPI application is always called the **Server**.
-> - Do NOT use "front-end client", "backend server", "frontend server", or "backend" when referring to the Server component.
-> - Directory names `frontend/` and `backend/` in the monorepo are NOT renamed. This correction applies to architectural descriptions only.
+> - The React/Vite application and its directory are always called **Client** (`client/`).
+> - The Python/FastAPI application and its directory are always called **Server** (`server/`).
+> - Use **Client** (`client/`) and **Server** (`server/`) exclusively across all documentation, code, scripts, and directory names.
 >
-> **Correct examples:** "Client (React + Vite)", "Server (Python + FastAPI)", "Server-side event listener", "AI runs within the Server process."
-> **Incorrect examples:** "front-end client", "backend server", "frontend server."
+> **Standard examples:** "Client (React + Vite)", "Server (Python + FastAPI)", "Server-side event listener", "AI runs within the Server process."
 
 ---
 
@@ -144,7 +142,7 @@ This section records all decisions that were finalized during the project defini
 | **AI/ML approach** | Hybrid (rule-based + Isolation Forest) | XGBoost added only if later justified by data/requirements. Validation-based threshold calibration. |
 | **AI explainability** | Feature-based and rule-based explanations | Risk results must show contributing factors and the reason a flag was generated. |
 | **Authentication** | JWT-based application auth + role-based authorization | Wallet connection is separate from application auth. Not wallet-only. |
-| **Repository structure** | Monorepo | Directories: `frontend/`, `backend/`, `contracts/`, `ml/`, `docs/`, `data/`. Directory names are not renamed; "Client" and "Server" are architectural descriptions. |
+| **Repository structure** | Monorepo | Directories: `client/`, `server/`, `contracts/`, `ml/`, `docs/`, `data/`. "Client" (`client/`) and "Server" (`server/`) are used consistently everywhere. |
 | **Dark mode** | In scope | Implemented via Tailwind CSS + shadcn/ui design tokens. Not a separate architectural subsystem. |
 
 ### 4.2 Actor Model
@@ -771,7 +769,7 @@ Requirements that are explicitly stated, approved, or derived from finalized dec
 | CR-21 | AI is event-triggered (not nightly batch). The AI module runs within the Server process. |
 | CR-22 | AI data source is synthetic/semi-synthetic. This limitation is explicitly documented. |
 | CR-23 | IPFS documents are unencrypted for this version. This limitation is explicitly documented. |
-| CR-24 | Monorepo structure: `frontend/`, `backend/`, `contracts/`, `ml/`, `docs/`, `data/`. |
+| CR-24 | Monorepo structure: `client/`, `server/`, `contracts/`, `ml/`, `docs/`, `data/`. |
 | CR-25 | Server-side periodic deadline detection: the Server determines Missed/Overdue milestone status and generates in-app alerts. AI does NOT determine deadline status; AI may use it as a risk signal input. |
 | CR-26 | Government Admin → Auditor escalation is a formal in-system workflow action. The Server creates an Escalation record in PostgreSQL. The Auditor receives an in-app notification. No email/SMS is required. |
 | CR-27 | Solidity contracts use BOTH event emissions (audit history) and minimal contract state (Server-side validation only). Do NOT duplicate PostgreSQL data on-chain. |
@@ -863,8 +861,8 @@ All decisions listed here are finalized. Terminology uses Client (React + Vite) 
 | AD-14 | Authentication | JWT-based application auth + role-based authorization |
 | AD-15 | Wallet integration | Separate from application auth; required for blockchain-writing operations only |
 | AD-16 | Blockchain indexing | Server-side event listener syncs on-chain events to PostgreSQL |
-| AD-17 | Repository structure | Monorepo: `frontend/`, `backend/`, `contracts/`, `ml/`, `docs/`, `data/` |
-| AD-18 | Terminology | "Client" (React + Vite), "Server" (Python + FastAPI). Not "front-end client", "backend server", or "frontend server". |
+| AD-17 | Repository structure | Monorepo: `client/`, `server/`, `contracts/`, `ml/`, `docs/`, `data/` |
+| AD-18 | Terminology | "Client" (`client/`, React + Vite) and "Server" (`server/`, Python + FastAPI) exclusively everywhere. |
 | AD-19 | Deadline detection | Server-side periodic check determines Missed/Overdue milestone state. AI uses this state as input only. |
 | AD-20 | Escalation | Formal in-system Government Admin → Auditor escalation. Escalation record in PostgreSQL. In-app notification. |
 | AD-21 | Contract design | Dual-layer: Solidity events (audit history) + minimal contract state (Server-side validation only). |
