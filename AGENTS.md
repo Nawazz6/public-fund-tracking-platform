@@ -3,8 +3,8 @@
 ## Current state
 
 - Git repo on branch `main`. All design and planning documents (`docs/00-PROJECT-DEFINITION.md` through `docs/06-IMPLEMENTATION-PLAN.md`) are **APPROVED**.
-- **Phases 0, 1, 2, 3, and 4 are COMPLETE and empirically verified.** Monorepo directories (`client/`, `server/`, `contracts/`, `ml/`, `data/`), Python 3.12 virtualenv (`server/.venv`), Hardhat 2.x workspace, Client design tokens + Radix UI primitives + light/dark theme + `AppShell` + `PublicLayout` + `AuthProvider` + `<ProtectedRoute />` + live `/login` & `/admin/users` screens (`16` passing Vitest tests), Server foundation (`config.py`, 4-stream redacted `logging.py`, RFC 7807 `exceptions.py`, async SQLAlchemy `db/session.py`, `/health` & `/api/v1/health`), PostgreSQL 16 schema + 12 SQLAlchemy 2.0 ORM models + reversible Alembic migration (`bc7ca7975e75_initial_schema.py`, live in `public_fund_db` + isolated `public_fund_test_db` fixture), JWT (`PyJWT`) + `bcrypt` + live-DB RBAC + `/api/v1/auth/*` + `/api/v1/admin/users` + idempotent `bootstrap_admin` (`18` passing pytest tests), `docker-compose.yml`, `.gsd/` state files, and Ralph Loop files (`TASKS.md`, `prompt.md`, `progress.txt`, `.vscode/settings.json`) are initialized.
-- **Next step**: **Phase 5 (Solidity Smart Contract `PublicFundTracker.sol` and Hardhat Tests)** — see `docs/06-IMPLEMENTATION-PLAN.md` §17, `.gsd/ROADMAP.md`, and `TASKS.md` (`Task 5`).
+- **Phases 0, 1, 2, 3, 4, and 5 are COMPLETE and empirically verified.** Monorepo directories (`client/`, `server/`, `contracts/`, `ml/`, `data/`), Python 3.12 virtualenv (`server/.venv`), Hardhat 2.x workspace with `PublicFundTracker.sol` (`10` frozen events, `10` frozen methods, `12` passing Hardhat tests, deployed to `0x5FbDB2315678afecb367f032d93F642f64180aa3` with exported ABI manifests), Client design tokens + Radix UI primitives + light/dark theme + `AppShell` + `PublicLayout` + `AuthProvider` + `<ProtectedRoute />` + live `/login` & `/admin/users` screens (`19` passing Vitest tests), Server foundation + PostgreSQL 16 schema (12 SQLAlchemy 2.0 ORM models + reversible Alembic migration) + JWT (`PyJWT`) + `bcrypt` + live-DB RBAC + `/api/v1/auth/*` + `/api/v1/admin/users` + idempotent `bootstrap_admin` (`18` passing pytest tests), `docker-compose.yml`, `.gsd/` state files, and Ralph Loop files (`TASKS.md`, `prompt.md`, `progress.txt`, `.vscode/settings.json`) are initialized.
+- **Next step**: **Phase 6 (Server Relayer, On-Chain Receipt Verifier, and Client MetaMask Context)** — see `docs/06-IMPLEMENTATION-PLAN.md` §18, `.gsd/ROADMAP.md`, and `TASKS.md` (`Task 6`).
 
 ## Selected stack (approved & scaffolded baseline)
 
@@ -56,6 +56,7 @@ npm run test       # Hardhat Mocha/Chai + Server pytest + Client Vitest
 ```powershell
 npm --prefix contracts run compile
 npm --prefix contracts run test
+npm --prefix contracts run deploy:local
 server\.venv\Scripts\python.exe -m pytest server\tests
 server\.venv\Scripts\python.exe -m ruff check server\app server\tests
 # Run Alembic migrations (from server/)

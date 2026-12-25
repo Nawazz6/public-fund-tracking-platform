@@ -22,3 +22,8 @@
 [2026-12-25 21:18] Built Server bcrypt+PyJWT auth, live-PostgreSQL RBAC dependencies, /api/v1/auth/* and /api/v1/admin/users endpoints, idempotent bootstrap_admin script (bootstrapped admin@publicfunds.gov in live public_fund_db), Client AuthProvider + Axios JWT/401 interceptors + ProtectedRoute + live Sign In (/login) and Platform Admin Users (/admin/users) pages
 [2026-12-25 21:20] Verified live bootstrap idempotency and root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Server 18 passed, Client 16 passed)
 [2026-12-25 21:22] Completed: Task 4 - Phase 4 — Authentication, Live-DB RBAC, and Platform Admin Users
+
+[2026-12-26 00:15] Started: Task 5 - Phase 5 — Solidity Smart Contract (PublicFundTracker.sol) and Hardhat Tests
+[2026-12-26 00:22] Implemented PublicFundTracker.sol (0.8.24 + OZ 5.x Ownable/ReentrancyGuard, 10 frozen events, 10 frozen functions), deploy.js exporting ABI + address manifests to contracts/deployments/localhost.json, server/app/blockchain/abi/PublicFundTracker.json, and client/src/wallet/PublicFundTracker.json, and 12 Hardhat Mocha/Chai tests
+[2026-12-26 00:24] Verified live deploy on 127.0.0.1:8545 (0x5FbDB2315678afecb367f032d93F642f64180aa3), live web3.py owner() check, and root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 18 passed, Client 19 passed)
+[2026-12-26 00:25] Completed: Task 5 - Phase 5 — Solidity Smart Contract (PublicFundTracker.sol) and Hardhat Tests

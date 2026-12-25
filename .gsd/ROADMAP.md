@@ -1,12 +1,12 @@
 ---
 milestone: MVP-Prototype-v1.0
 version: 1.0.0
-updated: 2026-12-25T21:22:00+05:30
+updated: 2026-12-26T00:25:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** Phase 5 - Smart Contract and Hardhat
+> **Current Phase:** Phase 6 - Server Relayer and Browser Wallet Integration
 > **Status:** planning
 > **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.1)
 
@@ -47,7 +47,7 @@ updated: 2026-12-25T21:22:00+05:30
 **Objective:** Implement `bcrypt` password hashing, `PyJWT` HS256 auth (`60-min` expiry), live-PostgreSQL role/active verification dependencies, Platform Admin user management APIs, and Client login + `<ProtectedRoute />`.
 
 ### Phase 5: Smart Contract and Hardhat
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 0
 **Objective:** Implement `PublicFundTracker.sol` (`^0.8.20`, OpenZeppelin 5.x `Ownable(initialOwner)` & `ReentrancyGuard`, 10 events, 10 functions), full Hardhat Mocha/Chai test suite, and local deployment script.
 

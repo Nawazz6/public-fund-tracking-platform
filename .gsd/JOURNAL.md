@@ -150,3 +150,30 @@ Execute **Phase 4 (`Task 4`) — Authentication, Live-DB RBAC, and Platform Admi
 ### Handoff Notes
 - Users can now start Server + Client and sign in at `/login` as `admin@publicfunds.gov` / `Admin@123456` to manage operational accounts live in PostgreSQL.
 - Ready to execute **Phase 5 (`Task 5`) — Solidity Smart Contract (`PublicFundTracker.sol`) and Hardhat Tests**.
+
+
+---
+
+## Session: 2026-12-26 00:15–00:25
+
+### Objective
+Execute **Phase 5 (`Task 5`) — Solidity Smart Contract (`PublicFundTracker.sol`) and Hardhat Tests** in `contracts/`.
+
+### Accomplished
+- ✅ Implemented `contracts/contracts/PublicFundTracker.sol` (`pragma solidity ^0.8.20`, compiled on `0.8.24`, OpenZeppelin 5.x `Ownable(initialOwner)` & `ReentrancyGuard`), including `ProjectRecord` storage, milestone allocation/disbursement caps, all 10 frozen TRD §11.3 events (3-topic `AuditFindingRecorded`), all 10 frozen TRD §12.2 functions, and custom error validation.
+- ✅ Implemented `contracts/scripts/deploy.js` deploying with Account #0 as `initialOwner` and exporting ABI + address manifests to `contracts/deployments/localhost.json`, `server/app/blockchain/abi/PublicFundTracker.json`, and `client/src/wallet/PublicFundTracker.json`.
+- ✅ Implemented comprehensive Hardhat Mocha/Chai test suite in `contracts/test/PublicFundTracker.test.js` (12 test suites covering deployment, ABI contract parity, all 10 functions & events, `onlyOwner` reverts, partial disbursements, rejection/resubmission, AI flags, `flagId = 0` escalation findings, and post-completion guards).
+
+### Verification (Empirical Evidence)
+- [x] `npm --prefix contracts run compile`: `Compiled 5 Solidity files successfully (evm target: paris)` (exit `0`).
+- [x] `npm --prefix contracts run deploy:local` (against live Hardhat node `127.0.0.1:8545`, `chainId=31337`):
+  - Deployed to `0x5FbDB2315678afecb367f032d93F642f64180aa3`, owner `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`, exported ABI manifests to `contracts/`, `server/`, and `client/`.
+- [x] Live `web3.py` ABI + contract call verification: `WEB3_CONNECTED: True CHAIN_ID: 31337 OWNER: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` (exit `0`).
+- [x] `npm run typecheck`: exited `0` (`Client: tsc --noEmit`).
+- [x] `npm run lint`: exited `0` (`Server: Ruff All checks passed!`, `Client: eslint .`).
+- [x] `npm run build`: exited `0` (`Hardhat compile`, `Python compileall`, `Client: tsc -b && vite build`).
+- [x] `npm run test`: exited `0` (`Contracts: 12 passing`, `Server: 18 passed`, `Client: 19 passed`).
+
+### Handoff Notes
+- Ready to execute **Phase 6 (`Task 6`) — Server Relayer, On-Chain Receipt Verifier, and Client MetaMask Context**.
+- Share MetaMask setup guide (`Localhost 8545`, Chain ID `31337`, Hardhat Accounts #1 & #2) with user before live wallet testing.
