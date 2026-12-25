@@ -26,10 +26,13 @@ function createMemoryStorage(): Storage {
 
 Object.defineProperty(globalThis, 'localStorage', { value: createMemoryStorage(), configurable: true });
 Object.defineProperty(window, 'localStorage', { value: globalThis.localStorage, configurable: true });
+Object.defineProperty(globalThis, 'sessionStorage', { value: createMemoryStorage(), configurable: true });
+Object.defineProperty(window, 'sessionStorage', { value: globalThis.sessionStorage, configurable: true });
 
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
   document.documentElement.classList.remove('dark');
 });
 

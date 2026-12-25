@@ -117,6 +117,30 @@ describe('App routing and authentication guards', () => {
     expect(within(nav).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
   });
 
+  it('clears the active session when returning to the homepage so Sign in asks for credentials again', async () => {
+    vi.spyOn(authService, 'logout').mockResolvedValue(undefined);
+    renderAt('/dashboard', makeUser('PLATFORM_ADMIN'));
+
+    // Leave authenticated workspace via the sidebar logo link back to '/'
+    fireEvent.click(screen.getByRole('link', { name: 'Public Fund Tracker home' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Follow public infrastructure money/i }),
+    ).toBeInTheDocument();
+
+    // Clicking Sign in must show the email/password form instead of jumping back in
+    const signInLinks = screen.getAllByRole('link', { name: 'Sign in' });
+    fireEvent.click(signInLinks[0]);
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
+  });
+
+  it('always prompts for credentials on /login even if a session was previously active', async () => {
+    vi.spyOn(authService, 'logout').mockResolvedValue(undefined);
+    renderAt('/login', makeUser('PLATFORM_ADMIN'));
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
+  });
+
   it('shows a not-found page for unknown routes', () => {
     renderAt('/no-such-page', null);
     expect(screen.getByText('Page not found')).toBeInTheDocument();

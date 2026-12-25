@@ -58,6 +58,22 @@ const config: Config = {
       keyframes: {
         'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
         'fade-out': { from: { opacity: '1' }, to: { opacity: '0' } },
+        'dialog-in': {
+          from: { opacity: '0', transform: 'translate(-50%, -50%) scale(0.96)' },
+          to: { opacity: '1', transform: 'translate(-50%, -50%) scale(1)' },
+        },
+        'dialog-out': {
+          from: { opacity: '1', transform: 'translate(-50%, -50%) scale(1)' },
+          to: { opacity: '0', transform: 'translate(-50%, -50%) scale(0.96)' },
+        },
+        'popover-in': {
+          from: { opacity: '0', transform: 'scale(0.96)' },
+          to: { opacity: '1', transform: 'scale(1)' },
+        },
+        'popover-out': {
+          from: { opacity: '1', transform: 'scale(1)' },
+          to: { opacity: '0', transform: 'scale(0.96)' },
+        },
         'rise-in': {
           from: { opacity: '0', transform: 'translateY(8px) scale(0.98)' },
           to: { opacity: '1', transform: 'translateY(0) scale(1)' },
@@ -77,8 +93,12 @@ const config: Config = {
         skeleton: { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.5' } },
       },
       animation: {
-        'fade-in': 'fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+        'fade-in': 'fade-in 200ms cubic-bezier(0.22, 1, 0.36, 1)',
         'fade-out': 'fade-out 120ms cubic-bezier(0.22, 1, 0.36, 1)',
+        'dialog-in': 'dialog-in 200ms cubic-bezier(0.22, 1, 0.36, 1)',
+        'dialog-out': 'dialog-out 120ms cubic-bezier(0.22, 1, 0.36, 1)',
+        'popover-in': 'popover-in 150ms cubic-bezier(0.22, 1, 0.36, 1)',
+        'popover-out': 'popover-out 100ms cubic-bezier(0.22, 1, 0.36, 1)',
         'rise-in': 'rise-in 200ms cubic-bezier(0.22, 1, 0.36, 1)',
         'rise-out': 'rise-out 120ms cubic-bezier(0.22, 1, 0.36, 1)',
         'slide-in-left': 'slide-in-left 280ms cubic-bezier(0.32, 0.72, 0, 1)',

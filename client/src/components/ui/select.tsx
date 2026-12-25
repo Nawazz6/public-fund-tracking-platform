@@ -33,16 +33,17 @@ SelectTrigger.displayName = 'SelectTrigger';
 export const SelectContent = forwardRef<
   ElementRef<typeof SelectPrimitive.Content>,
   ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = 'popper', ...props }, ref) => (
+>(({ className, children, position = 'popper', sideOffset = 4, ...props }, ref) => (
   <SelectPrimitive.Portal>
     <SelectPrimitive.Content
       ref={ref}
       position={position}
+      sideOffset={sideOffset}
       className={cn(
         'relative z-50 max-h-72 min-w-[8rem] overflow-hidden rounded-lg border bg-card p-1 shadow-floating',
-        'data-[state=open]:animate-rise-in data-[state=closed]:animate-rise-out',
-        position === 'popper' &&
-          'w-[var(--radix-select-trigger-width)] data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1',
+        'origin-[var(--radix-select-content-transform-origin)]',
+        'data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out',
+        position === 'popper' && 'w-[var(--radix-select-trigger-width)]',
         className,
       )}
       {...props}

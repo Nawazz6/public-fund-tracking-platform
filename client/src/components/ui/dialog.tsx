@@ -38,7 +38,7 @@ export const DialogContent = forwardRef<
       className={cn(
         'fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4',
         'rounded-xl border bg-card p-6 shadow-floating',
-        'data-[state=open]:animate-rise-in data-[state=closed]:animate-rise-out',
+        'data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out',
         className,
       )}
       {...props}

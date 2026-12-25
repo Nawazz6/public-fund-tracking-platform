@@ -12,7 +12,9 @@ export function registerSessionInvalidHandler(handler: SessionInvalidHandler | n
 
 export function getStoredToken(): string | null {
   try {
-    return localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+    // Clear any legacy localStorage token from earlier builds.
+    localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+    return sessionStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
   } catch {
     return null;
   }
@@ -20,7 +22,7 @@ export function getStoredToken(): string | null {
 
 export function setStoredToken(token: string): void {
   try {
-    localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+    sessionStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
   } catch {
     // Ignore storage failures in restricted browsing contexts.
   }
@@ -28,6 +30,7 @@ export function setStoredToken(token: string): void {
 
 export function clearStoredToken(): void {
   try {
+    sessionStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
     localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
   } catch {
     // Ignore storage failures.

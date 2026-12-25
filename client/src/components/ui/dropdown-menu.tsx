@@ -15,7 +15,8 @@ export const DropdownMenuContent = forwardRef<
       sideOffset={sideOffset}
       className={cn(
         'z-50 min-w-[12rem] rounded-lg border bg-card p-1 shadow-floating',
-        'data-[state=open]:animate-rise-in data-[state=closed]:animate-rise-out',
+        'origin-[var(--radix-dropdown-menu-content-transform-origin)]',
+        'data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out',
         className,
       )}
       {...props}

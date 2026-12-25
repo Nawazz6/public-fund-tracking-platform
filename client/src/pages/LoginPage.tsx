@@ -1,6 +1,6 @@
 import { AlertCircle, Eye, EyeOff, Loader2, Lock } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,7 +20,7 @@ interface LocationState {
 }
 
 export function LoginPage() {
-  const { isAuthenticated, user, login, sessionNotice, clearSessionNotice } = useAuth();
+  const { login, sessionNotice, clearSessionNotice } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const state = location.state as LocationState | null;
@@ -31,13 +31,6 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  if (isAuthenticated && user) {
-    const target = state?.from?.pathname && state.from.pathname !== '/login'
-      ? `${state.from.pathname}${state.from.search ?? ''}`
-      : DEFAULT_ROLE_ROUTE[user.role];
-    return <Navigate to={target} replace />;
-  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
