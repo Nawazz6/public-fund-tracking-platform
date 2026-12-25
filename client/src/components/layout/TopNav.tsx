@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, ChevronRight, LogOut, Wallet } from 'lucide-react';
+import { Bell, ChevronDown, ChevronRight, LogOut } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { buildBreadcrumbs } from '@/lib/breadcrumbs';
 import { ROLE_LABELS, WALLET_ROLES } from '@/lib/roles';
 import { MobileNav } from './MobileNav';
+import { WalletStatusControl } from './WalletStatusControl';
 
 export function TopNav() {
   const { user, logout } = useAuth();
@@ -59,12 +60,7 @@ export function TopNav() {
         </ol>
       </nav>
 
-      {showWallet ? (
-        <span className="hidden h-8 items-center gap-2 rounded-md border px-2.5 text-xs text-muted-foreground sm:inline-flex">
-          <Wallet className="size-3.5" aria-hidden="true" />
-          Wallet not connected
-        </span>
-      ) : null}
+      {showWallet ? <WalletStatusControl /> : null}
 
       <ThemeToggle />
 

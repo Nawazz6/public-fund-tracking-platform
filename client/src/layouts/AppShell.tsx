@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { TopNav } from '@/components/layout/TopNav';
+import { WalletSigningModal } from '@/components/shared/WalletSigningModal';
 
 export function AppShell() {
   return (
@@ -20,6 +21,7 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+      <WalletSigningModal />
     </div>
   );
 }

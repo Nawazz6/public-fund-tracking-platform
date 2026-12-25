@@ -1,12 +1,12 @@
 ---
 milestone: MVP-Prototype-v1.0
 version: 1.0.0
-updated: 2026-12-26T00:25:00+05:30
+updated: 2026-12-26T01:12:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** Phase 6 - Server Relayer and Browser Wallet Integration
+> **Current Phase:** Phase 7 - Blockchain Event Indexer
 > **Status:** planning
 > **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.1)
 
@@ -52,7 +52,7 @@ updated: 2026-12-26T00:25:00+05:30
 **Objective:** Implement `PublicFundTracker.sol` (`^0.8.20`, OpenZeppelin 5.x `Ownable(initialOwner)` & `ReentrancyGuard`, 10 events, 10 functions), full Hardhat Mocha/Chai test suite, and local deployment script.
 
 ### Phase 6: Server Relayer and Browser Wallet Integration
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 2, Phase 5
 **Objective:** Implement Server `web3.py` Relayer (Account #0), on-chain receipt verifier for wallet-signed transactions, and Client `ethers.js` v6 MetaMask `WalletContext` (`chainId: 31337` enforcement).
 

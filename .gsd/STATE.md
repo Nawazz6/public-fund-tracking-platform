@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-26T00:25:00+05:30
+updated: 2026-12-26T01:12:00+05:30
 ---
 
 # Project State
@@ -7,18 +7,18 @@ updated: 2026-12-26T00:25:00+05:30
 ## Current Position
 
 **Milestone:** MVP-Prototype-v1.0
-**Phase:** Phase 6 - Server Relayer and Browser Wallet Integration (ready to start; Phases 0–5 ✅ Complete)
+**Phase:** Phase 7 - Blockchain Event Indexer (ready to start; Phases 0–6 ✅ Complete)
 **Status:** planning
-**Plan:** Ready for Phase 6 (`Task 6` in `TASKS.md`)
+**Plan:** Ready for Phase 7 (`Task 7` in `TASKS.md`)
 
 ## Last Action
 
-Completed **Phase 5 (Solidity Smart Contract `PublicFundTracker.sol` and Hardhat Tests)** in `contracts/`: implemented `PublicFundTracker.sol` (`^0.8.20` compiled on `0.8.24`, OpenZeppelin 5.x `Ownable(initialOwner)` & `ReentrancyGuard`, all 10 frozen events including 3-topic `AuditFindingRecorded`, all 10 frozen functions with custom errors and budget/allocation caps), wrote `contracts/scripts/deploy.js` exporting ABI + address manifests to `contracts/deployments/localhost.json`, `server/app/blockchain/abi/PublicFundTracker.json`, and `client/src/wallet/PublicFundTracker.json`, deployed live to Hardhat `127.0.0.1:8545` (`0x5FbDB2315678afecb367f032d93F642f64180aa3`, owner Account #0 `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`), verified live `web3.py` ABI load + `owner()` call, and passed all 4 root monorepo validators (`Contracts: 12 passing`, `Server: 18 passed`, `Client: 19 passed`).
+Completed **Phase 6 (Server Relayer, On-Chain Receipt Verifier, and Client MetaMask Context)** across `server/` and `client/`: implemented `server/app/blockchain/{contract,relayer,verifier}.py` (web3.py 7.x ABI/contract client, Account #0 `BlockchainRelayer` covering all 8 `onlyOwner` methods with async nonce lock + `execute_with_blockchain_rollback` helper, and `WalletTransactionVerifier` independently verifying Contractor `requestFundRelease` & Auditor `recordAuditFinding` receipts/calldata/events + wallet ownership), implemented Client `client/src/wallet/{types,contract,wallet-context,WalletContext,useWallet}` (`ethers.js` v6 + EIP-1193 `chainId: 31337` check/switch + `requestFundRelease` / `recordAuditFinding` wrappers), live `WalletStatusControl` in `TopNav` (Contractor & Auditor roles), and blocking `WalletSigningModal` in `AppShell`. Verified all 4 root validators (`Contracts: 12 passing`, `Server: 24 passed`, `Client: 23 passed`).
 
 ## Next Steps
 
-1. Walk user through configuring **MetaMask** (`Localhost 8545`, Chain ID `31337`) and importing Hardhat Account #1 (Contractor) & Account #2 (Auditor) before live wallet testing.
-2. Execute **Phase 6 / Task 6** (`Server Relayer, On-Chain Receipt Verifier, and Client MetaMask Context` in `server/` and `client/`).
+1. Execute **Phase 7 / Task 7** (`In-Process Blockchain Event Indexer and Audit Trail API` in `server/` and `client/`): poll confirmed `PublicFundTracker` logs, resolve `on_chain_id -> UUID`, upsert idempotently into `blockchain_events` (`ON CONFLICT (tx_hash, log_index) DO NOTHING`), persist `system_state.last_indexed_block`, wire into FastAPI `lifespan`, expose `GET /api/v1/projects/{id}/audit-trail`, and build reusable Client `<AuditTrailTimeline />`.
+2. Execute **Phase 8 / Task 8** (`Government Project Management and Budget Allocation`).
 
 ## Active Decisions
 
@@ -41,4 +41,4 @@ None — PostgreSQL 16 is already live and verified on `127.0.0.1:5432/public_fu
 
 ## Session Context
 
-Phases 0, 1, 2, 3, 4, and 5 are verified and complete. `PublicFundTracker` is compiled, tested (`12 passing`), deployed live on local Hardhat (`0x5FbDB2315678afecb367f032d93F642f64180aa3`), and its ABI manifest is exported to both `server/` and `client/`. Ready to proceed into **Phase 6 (`Task 6`)**.
+Phases 0, 1, 2, 3, 4, 5, and 6 are verified and complete. User has MetaMask configured with `Hardhat Local` (`31337`) and Hardhat Accounts #1 (Contractor) & #2 (Auditor) imported; Server Relayer + Receipt Verifier and Client `WalletContext` + live TopNav wallet control are operational and tested. Ready to proceed into **Phase 7 (`Task 7`)**.

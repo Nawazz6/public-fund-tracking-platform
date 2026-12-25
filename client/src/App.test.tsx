@@ -7,6 +7,7 @@ import { ThemeProvider } from './contexts/ThemeProvider';
 import type { Role } from './lib/roles';
 import { authService } from './services/authService';
 import type { AuthUser } from './types/auth';
+import { WalletProvider } from './wallet/WalletContext';
 
 function makeUser(role: Role, overrides: Partial<AuthUser> = {}): AuthUser {
   return {
@@ -26,9 +27,11 @@ function renderAt(path: string, initialUser: AuthUser | null = null) {
   return render(
     <ThemeProvider>
       <AuthProvider initialUser={initialUser}>
-        <MemoryRouter initialEntries={[path]}>
-          <App />
-        </MemoryRouter>
+        <WalletProvider>
+          <MemoryRouter initialEntries={[path]}>
+            <App />
+          </MemoryRouter>
+        </WalletProvider>
       </AuthProvider>
     </ThemeProvider>,
   );
