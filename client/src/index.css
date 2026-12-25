@@ -1,3 +1,106 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Design direction
+ *   Product   Public infrastructure fund tracking for officials, contractors, auditors and citizens.
+ *   Character Exact, accountable, calm.
+ *   World     Ledgers and audit records: graphite paper, ink, one cobalt stamp of approval.
+ *   Moments   Fund figures (tabular, set large), progress bars, the blockchain audit trail.
+ *   Signature Audit hashes set in mono with a bronze tint (--audit).
+ *
+ * Tokens are RGB channels so Tailwind can apply opacity: rgb(var(--token) / <alpha>).
+ * Layers: primitive neutrals -> semantic roles -> component classes.
+ */
+@layer base {
+  :root {
+    color-scheme: light;
+
+    --background: 250 250 250;
+    --card: 255 255 255;
+    --sidebar: 245 245 246;
+    --muted: 244 244 245;
+    --foreground: 23 23 23;
+    --subtle: 82 82 82;
+    --muted-foreground: 115 115 115;
+
+    --primary: 23 23 23;
+    --primary-foreground: 250 250 250;
+
+    --accent: 36 87 197;
+    --accent-foreground: 255 255 255;
+
+    --success: 21 128 61;
+    --warning: 180 83 9;
+    --danger: 220 38 38;
+    --danger-foreground: 255 255 255;
+    --ai: 109 79 196;
+    --audit: 138 106 31;
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    --background: 20 20 21;
+    --card: 25 25 27;
+    --sidebar: 15 15 16;
+    --muted: 35 35 37;
+    --foreground: 237 237 237;
+    --subtle: 161 161 166;
+    --muted-foreground: 133 133 139;
+
+    --primary: 237 237 237;
+    --primary-foreground: 20 20 21;
+
+    --accent: 111 155 255;
+    --accent-foreground: 10 14 25;
+
+    --success: 76 195 138;
+    --warning: 240 180 41;
+    --danger: 229 72 77;
+    --danger-foreground: 20 11 12;
+    --ai: 169 149 240;
+    --audit: 212 176 106;
+  }
+
+  * {
+    border-color: rgb(var(--foreground) / 0.1);
+  }
+
+  html {
+    font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  svg.lucide {
+    stroke-width: 1.5;
+  }
+
+  ::selection {
+    background-color: rgb(var(--accent) / 0.25);
+  }
+
+  /* Theme switches must not animate every themed property at once. */
+  [data-theme-switching] *,
+  [data-theme-switching] *::before,
+  [data-theme-switching] *::after {
+    transition: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

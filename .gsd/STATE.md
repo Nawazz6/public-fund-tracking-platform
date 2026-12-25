@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-25T16:46:30+05:30
+updated: 2026-12-25T18:06:00+05:30
 ---
 
 # Project State
@@ -7,19 +7,19 @@ updated: 2026-12-25T16:46:30+05:30
 ## Current Position
 
 **Milestone:** MVP-Prototype-v1.0
-**Phase:** Phase 1 - Client Foundation and Design System (ready to start; Phase 0 ✅ Complete)
-**Status:** executing
-**Plan:** Ready for Phase 1 (`Task 1` in `TASKS.md`)
+**Phase:** Phase 2 - Server Foundation (ready to start; Phase 0 ✅ Complete, Phase 1 ✅ Complete)
+**Status:** planning
+**Plan:** Ready for Phase 2 (`Task 2` in `TASKS.md`)
 
 ## Last Action
 
-Completed **Phase 0 (Repository and Environment Readiness)** with empirical verification across all tiers (`npm run build`, `npm run lint`, `npm run typecheck`, `npm run test`, and `docker compose config` all exited `0`), updated `AGENTS.md` with verified commands, and pre-configured Ralph Loop (`TASKS.md`, `prompt.md`, `progress.txt`, `.vscode/settings.json`).
+Completed **Phase 1 (Client Foundation, Design System, and App Shell)** in `client/`: semantic light/dark CSS tokens (`IBM Plex Sans` + `IBM Plex Mono`, graphite neutral ramp + cobalt accent + semantic colors + bronze audit tint), 10 Radix/shadcn-style UI primitives, `ThemeProvider` + `ThemeToggle` (with `[data-theme-switching]` transition suppression), `RoleProvider` (dev preview role switcher), mandatory `<AIDisclaimer />`, `<PublicLayout />`, `<AppShell />` + `<Sidebar />` + `<TopNav />` + `<MobileNav />`, and React Router v6 route skeletons across all screens. Verified `npm run build`, `npm run lint`, `npm run typecheck`, and `npm run test` (`10 passed` in Client, `1 passed` in Server, `0` errors).
 
 ## Next Steps
 
-1. Execute **Phase 1 / Task 1** (`Client Foundation, Design System, and App Shell` in `client/`): configure Tailwind CSS light/dark semantic tokens, shadcn/ui primitives, `<AIDisclaimer />`, `<AppShell />`, `<Sidebar />`, `<TopNav />`, and React Router v6 route skeletons.
-2. Execute **Phase 2 / Task 2** (`Server Foundation, Config, Logging, and RFC 7807 Errors` in `server/`).
-3. Before **Phase 3 / Task 3** (PostgreSQL Schema & Alembic Migrations), ensure Docker Desktop is running and start PostgreSQL via `docker compose up -d`.
+1. Execute **Phase 2 / Task 2** (`Server Foundation, Config, Logging, and RFC 7807 Errors` in `server/app/`): Pydantic `Settings`, 4-stream redacted structured logging, RFC 7807 Problem Details exception handlers, async SQLAlchemy 2.0 session factory, and `/api/v1/health`.
+2. Ensure Docker Desktop is running and run `docker compose up -d` prior to **Phase 3 / Task 3** (PostgreSQL 11-table schema + Alembic migrations).
+3. Optionally open Chrome with remote debugging enabled (`chrome://inspect/#remote-debugging`) if automated browser screenshots are desired on future UI checkpoints.
 
 ## Active Decisions
 
@@ -29,17 +29,17 @@ Completed **Phase 0 (Repository and Environment Readiness)** with empirical veri
 | Server Python runtime | Python 3.12.10 (`server\.venv\Scripts\python.exe`) | 2026-12-25 | Phases 2–4, 13 |
 | Auth libraries | `PyJWT` 2.15+ + `bcrypt` 4.3+ (no `python-jose` / `passlib`) | 2026-12-25 | Phase 4 |
 | `AuditFindingRecorded` topics | 3 `indexed` (`projectId`, `findingId`, `auditorWallet`), `flagId` non-indexed | 2026-12-25 | Phases 5–7, 14 |
-| IPFS storage modes | `IPFS_STORAGE_MODE=pinata` primary + `local` offline viva fallback | 2026-12-25 | Phase 11 |
-| Root verification runner | `scripts/monorepo-runner.mjs` (`npm run build|lint|typecheck|test`) | 2026-12-25 | All Phases & Ralph Loop |
+| Client visual system | Graphite neutral ramp + cobalt accent + `IBM Plex Sans` / `IBM Plex Mono` + Radix primitives | 2026-12-25 | Phases 1, 4, 8–16 |
+| Node 26 Vitest `localStorage` | Deterministic in-memory `Storage` polyfill in `client/src/test/setup.ts` | 2026-12-25 | Client tests |
 
 ## Blockers
 
-None for Phases 1–2. (Start Docker Desktop + `docker compose up -d` prior to Phase 3 database migrations.)
+None for Phase 2. (Start Docker Desktop + `docker compose up -d` before Phase 3.)
 
 ## Concerns
 
-- Start Docker Desktop before running `Task 3` (Phase 3 Alembic migrations against `127.0.0.1:5432/public_fund_db`).
+- Chrome DevTools remote debugging was unavailable during Phase 1 (`DevToolsActivePort` missing); visual browser check can be run anytime at `http://127.0.0.1:5173`.
 
 ## Session Context
 
-Phase 0 is verified and complete. The workspace can now continue interactively (GSD `/plan` & `/execute`) or autonomously via the **Ralph Loop** Activity Bar sidebar (already wired to `TASKS.md`, `prompt.md`, and `progress.txt`, starting automatically at `Task 1`).
+Phases 0 and 1 are verified and committed. Ready to proceed with **Phase 2 (`Task 2`)** either interactively or via Ralph Loop.

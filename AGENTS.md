@@ -3,8 +3,8 @@
 ## Current state
 
 - Git repo on branch `main`. All design and planning documents (`docs/00-PROJECT-DEFINITION.md` through `docs/06-IMPLEMENTATION-PLAN.md`) are **APPROVED**.
-- **Phase 0 (Repository and Environment Readiness) is COMPLETE and empirically verified.** Monorepo directories (`client/`, `server/`, `contracts/`, `ml/`, `data/`), Python 3.12 virtualenv (`server/.venv`), Hardhat 2.x workspace, Vite + React + TypeScript Client shell, `docker-compose.yml` (PostgreSQL 16), `.gsd/` state files, and Ralph Loop files (`TASKS.md`, `prompt.md`, `progress.txt`, `.vscode/settings.json`) are initialized.
-- **Next step**: **Phase 1 (Client Foundation, Design System, and App Shell)** — see `docs/06-IMPLEMENTATION-PLAN.md` §13, `.gsd/ROADMAP.md`, and `TASKS.md` (`Task 1`).
+- **Phase 0 (Repository and Environment Readiness) and Phase 1 (Client Foundation, Design System, and App Shell) are COMPLETE and empirically verified.** Monorepo directories (`client/`, `server/`, `contracts/`, `ml/`, `data/`), Python 3.12 virtualenv (`server/.venv`), Hardhat 2.x workspace, Client design tokens + Radix UI primitives + light/dark theme + `AppShell` + `PublicLayout` + route skeletons (`10` passing Vitest tests), `docker-compose.yml` (PostgreSQL 16), `.gsd/` state files, and Ralph Loop files (`TASKS.md`, `prompt.md`, `progress.txt`, `.vscode/settings.json`) are initialized.
+- **Next step**: **Phase 2 (Server Foundation, Config, Logging, and RFC 7807 Errors)** — see `docs/06-IMPLEMENTATION-PLAN.md` §14, `.gsd/ROADMAP.md`, and `TASKS.md` (`Task 2`).
 
 ## Selected stack (approved & scaffolded baseline)
 

@@ -43,3 +43,26 @@ Reconcile and approve documentation baseline (`docs/00`–`06` + `AGENTS.md`), i
 ---
 
 *Last updated: 2026-12-25*
+
+---
+
+## Session: 2026-12-25 17:50–18:06
+
+### Objective
+Execute **Phase 1 (`Task 1`) — Client Foundation, Design System, and App Shell** in `client/`.
+
+### Accomplished
+- ✅ Configured semantic RGB CSS tokens (light + dark mode, `IBM Plex Sans` + `IBM Plex Mono`, `[data-theme-switching]` transition suppression, `prefers-reduced-motion`) in `client/src/index.css` and `client/tailwind.config.ts`.
+- ✅ Installed Radix UI primitives (`slot`, `dialog`, `select`, `tabs`, `label`, `dropdown-menu`) and `@fontsource/ibm-plex-sans` / `@fontsource/ibm-plex-mono`.
+- ✅ Built 10 reusable UI primitives (`Button`, `Badge`, `Card`, `Input`, `Label`, `Select`, `Dialog`, `Table`, `Skeleton`, `Tabs`, `DropdownMenu`), `ThemeProvider`/`ThemeToggle`, `RoleProvider`, `<Logo />`, `<AIDisclaimer />`, `<EmptyState />`, `<PageHeader />`, `<ScreenPlaceholder />`, `<PublicLayout />`, `<AppShell />`, `<Sidebar />`, `<TopNav />`, `<MobileNav />`, and React Router v6 route skeletons.
+- ✅ Fixed Node 26 `localStorage` test shadowing with an in-memory `Storage` in `client/src/test/setup.ts` and added 10 Vitest tests (`src/App.test.tsx`, `src/components/ui/primitives.test.tsx`).
+
+### Verification (Empirical Evidence)
+- [x] `npm run typecheck`: exited `0` (`tsc --noEmit`).
+- [x] `npm run lint`: exited `0` (`Server: Ruff All checks passed!`, `Client: eslint .`).
+- [x] `npm run build`: exited `0` (`Hardhat compile`, `Python compileall`, `tsc -b && vite build -> 1690 modules transformed`).
+- [x] `npm run test`: exited `0` (`Contracts: 0 passing`, `Server: 1 passed`, `Client: 10 passed across 2 test files`).
+- [ ] Live Chrome DevTools screenshot: skipped because Chrome remote debugging was not active (`DevToolsActivePort` not found).
+
+### Handoff Notes
+- Ready to start **Phase 2 (`Task 2`) — Server Foundation, Config, Logging, and RFC 7807 Errors**.
