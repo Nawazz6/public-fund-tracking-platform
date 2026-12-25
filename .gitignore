@@ -47,3 +47,10 @@ ml/models/*.joblib
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Local agent skill tooling & runtime state
+.gravitas/
+.agents/skills/gravitas/
+Gravitas/
+unslop/
+skills-lock.json
