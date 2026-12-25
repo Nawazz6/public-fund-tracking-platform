@@ -1,31 +1,31 @@
 import { Link, useParams } from 'react-router-dom';
-import { useRole } from '@/hooks/useRole';
 import { ScreenPlaceholder } from '@/components/shared/ScreenPlaceholder';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
 import type { Role } from '@/lib/roles';
 
 const DASHBOARDS: Record<Role, { screen: string; title: string; description: string }> = {
-  platform_admin: {
+  PLATFORM_ADMIN: {
     screen: 'ADMIN-01',
     title: 'Platform overview',
     description: 'User accounts, role assignments and platform health.',
   },
-  government_admin: {
+  GOVERNMENT_ADMIN: {
     screen: 'DASH-GA',
     title: 'Portfolio overview',
     description: 'Budget allocated against funds released, projects at risk and pending approvals.',
   },
-  department_officer: {
+  DEPARTMENT_OFFICER: {
     screen: 'DASH-OFF',
     title: 'Verification queue',
     description: 'Milestones awaiting verification and the physical progress of assigned projects.',
   },
-  contractor: {
+  CONTRACTOR: {
     screen: 'DASH-CON',
     title: 'My projects',
     description: 'Assigned milestones and the status of each fund release request.',
   },
-  auditor: {
+  AUDITOR: {
     screen: 'DASH-AUD',
     title: 'Audit workload',
     description: 'AI-flagged anomalies, escalations from Government Admins and recorded findings.',
@@ -33,8 +33,9 @@ const DASHBOARDS: Record<Role, { screen: string; title: string; description: str
 };
 
 export function DashboardPage() {
-  const { role } = useRole();
-  const { screen, title, description } = DASHBOARDS[role];
+  const { user } = useAuth();
+  if (!user) return null;
+  const { screen, title, description } = DASHBOARDS[user.role];
   return <ScreenPlaceholder screen={screen} title={title} description={description} phase={16} />;
 }
 
@@ -135,17 +136,6 @@ export function NotificationsPage() {
       title="Notifications"
       description="Approvals, rejections, flags, overdue milestones and escalations addressed to you."
       phase={12}
-    />
-  );
-}
-
-export function UsersPage() {
-  return (
-    <ScreenPlaceholder
-      screen="ADMIN-02"
-      title="Users"
-      description="Create accounts, assign roles and deactivate users."
-      phase={4}
     />
   );
 }

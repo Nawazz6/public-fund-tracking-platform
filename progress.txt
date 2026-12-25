@@ -17,3 +17,8 @@
 [2026-12-25 20:28] Built 8 domain enums + 12 SQLAlchemy 2.0 ORM models in server/app/models/, configured Alembic (alembic.ini, env.py, bc7ca7975e75_initial_schema.py), verified upgrade head -> downgrade base -> upgrade head on live PostgreSQL 16 (public_fund_db), and added isolated public_fund_test_db fixture + 4 schema/constraint pytest tests
 [2026-12-25 20:29] Verified root backpressure: npm run lint (0), npm run typecheck (0), npm run build (0), npm run test (0 — Server 12 passed, Client 10 passed)
 [2026-12-25 20:30] Completed: Task 3 - Phase 3 — PostgreSQL Schema, ORM Models, and Alembic Migrations
+
+[2026-12-25 20:55] Started: Task 4 - Phase 4 — Authentication, Live-DB RBAC, and Platform Admin Users
+[2026-12-25 21:18] Built Server bcrypt+PyJWT auth, live-PostgreSQL RBAC dependencies, /api/v1/auth/* and /api/v1/admin/users endpoints, idempotent bootstrap_admin script (bootstrapped admin@publicfunds.gov in live public_fund_db), Client AuthProvider + Axios JWT/401 interceptors + ProtectedRoute + live Sign In (/login) and Platform Admin Users (/admin/users) pages
+[2026-12-25 21:20] Verified live bootstrap idempotency and root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Server 18 passed, Client 16 passed)
+[2026-12-25 21:22] Completed: Task 4 - Phase 4 — Authentication, Live-DB RBAC, and Platform Admin Users

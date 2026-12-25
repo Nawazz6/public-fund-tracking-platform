@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=60, ge=1)
 
+    # Initial Platform Admin bootstrap defaults (dev/demo only — override via .env)
+    BOOTSTRAP_ADMIN_EMAIL: str = "admin@publicfunds.gov"
+    BOOTSTRAP_ADMIN_PASSWORD: str = "Admin@123456"
+    BOOTSTRAP_ADMIN_NAME: str = "Platform Administrator"
+
     # Hardhat blockchain (TRD §11 / §13 / §14)
     BLOCKCHAIN_RPC_URL: str = "http://127.0.0.1:8545"
     BLOCKCHAIN_CHAIN_ID: int = 31337
@@ -86,6 +91,7 @@ class Settings(BaseSettings):
         """Return configured secret strings that must never appear in logs."""
         candidates = (
             self.JWT_SECRET_KEY,
+            self.BOOTSTRAP_ADMIN_PASSWORD,
             self.BLOCKCHAIN_SIGNER_PRIVATE_KEY,
             self.PINATA_JWT,
             self.PINATA_API_SECRET,

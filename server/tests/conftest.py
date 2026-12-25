@@ -5,12 +5,15 @@ import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config as AlembicConfig
+from fastapi import FastAPI
+from httpx import ASGITransport, AsyncClient
 from psycopg import sql
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.core.config import get_settings
-from app.db.session import build_async_engine
+from app.db.session import build_async_engine, get_db
+from app.main import create_app
 
 SERVER_ROOT = Path(__file__).resolve().parents[1]
 TEST_DB_NAME = "public_fund_test_db"
@@ -81,3 +84,23 @@ async def db_session(db_engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
         finally:
             await session.close()
             await trans.rollback()
+
+
+@pytest.fixture
+def test_app(db_session: AsyncSession) -> FastAPI:
+    """Create a FastAPI app instance backed by the rollback-isolated test DB session."""
+    app = create_app()
+
+    async def _override_get_db() -> AsyncIterator[AsyncSession]:
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_get_db
+    return app
+
+
+@pytest.fixture
+async def api_client(test_app: FastAPI) -> AsyncIterator[AsyncClient]:
+    """Provide an async HTTPX client wired to `test_app`."""
+    transport = ASGITransport(app=test_app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+        yield client

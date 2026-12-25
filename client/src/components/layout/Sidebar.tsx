@@ -1,15 +1,15 @@
 import { NavLink } from 'react-router-dom';
 import { Logo } from '@/components/shared/Logo';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Label } from '@/components/ui/label';
-import { useRole } from '@/hooks/useRole';
+import { useAuth } from '@/hooks/useAuth';
 import { NAVIGATION } from '@/lib/navigation';
-import { ROLES, ROLE_LABELS, type Role } from '@/lib/roles';
+import { ROLE_LABELS } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const { role, setRole } = useRole();
-  const items = NAVIGATION[role];
+  const { user } = useAuth();
+  if (!user) return null;
+
+  const items = NAVIGATION[user.role];
 
   return (
     <div className="flex h-full flex-col bg-sidebar">
@@ -51,28 +51,9 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </ul>
       </nav>
 
-      <div className="flex shrink-0 flex-col gap-2 border-t p-4">
-        {import.meta.env.DEV ? (
-          <>
-            <Label htmlFor="preview-role" className="text-xs font-normal text-muted-foreground">
-              Preview role
-            </Label>
-            <Select value={role} onValueChange={(value) => setRole(value as Role)}>
-              <SelectTrigger id="preview-role" className="h-8 bg-card text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {ROLES.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {ROLE_LABELS[value]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </>
-        ) : (
-          <p className="text-xs text-muted-foreground">{ROLE_LABELS[role]}</p>
-        )}
+      <div className="flex shrink-0 flex-col gap-0.5 border-t p-4">
+        <p className="truncate text-xs font-medium text-foreground">{user.full_name}</p>
+        <p className="truncate text-xs text-muted-foreground">{ROLE_LABELS[user.role]}</p>
       </div>
     </div>
   );

@@ -121,3 +121,32 @@ Execute **Phase 3 (`Task 3`) — PostgreSQL Schema, ORM Models, and Alembic Migr
 ### Handoff Notes
 - All 12 operational tables are live in `public_fund_db` (ready to inspect in DBeaver).
 - Ready to execute **Phase 4 (`Task 4`) — Authentication, Live-DB RBAC, and Platform Admin Users** (both Server auth/RBAC + Client login & Platform Admin UI).
+
+
+---
+
+## Session: 2026-12-25 20:55–21:22
+
+### Objective
+Execute **Phase 4 (`Task 4`) — Authentication, Live-DB RBAC, and Platform Admin Users** across `server/` and `client/`.
+
+### Accomplished
+- ✅ Implemented `server/app/core/security.py` (direct `bcrypt` 12-round hashing + `PyJWT` HS256 with 60-minute expiry) and `server/app/core/dependencies.py` (`get_current_user` live-PostgreSQL query + `require_role` RBAC factory).
+- ✅ Implemented `server/app/schemas/{auth,user}.py`, `server/app/services/{user_service,bootstrap}.py`, `server/app/scripts/bootstrap_admin.py`, and `server/app/api/v1/{auth,users}.py` (`/api/v1/auth/login`, `/auth/me`, `/auth/logout`, `/admin/users` CRUD + `/status` toggle with FRD-ASS-06, self-deactivation, and last-active-admin guardrails).
+- ✅ Bootstrapped initial `PLATFORM_ADMIN` (`admin@publicfunds.gov`) into live PostgreSQL `public_fund_db` and confirmed idempotent re-run.
+- ✅ Aligned `client/src/lib/roles.ts` to canonical uppercase Server roles, built `client/src/services/{api,authService,adminUserService}.ts` with Axios JWT/401/403 interceptors and RFC 7807 error parser, replaced Phase 1 preview `RoleProvider` with real `AuthProvider` (`client/src/contexts/AuthProvider.tsx`), and wired `<ProtectedRoute />` + `<UnauthorizedPage />` across `client/src/App.tsx`.
+- ✅ Implemented live **Sign In** (`client/src/pages/LoginPage.tsx`) and **Platform Admin Users** management screen (`client/src/pages/admin/UsersPage.tsx`) with search/role/status filters, Create/Edit/Status confirmation dialogs, wallet copy, and loading/empty/error states.
+- ✅ Added 6 Server pytest tests (`server/tests/test_auth_rbac.py`) and 6 new Client Vitest tests (`client/src/App.test.tsx`, `client/src/pages/admin/UsersPage.test.tsx`), and hardened `window.matchMedia` in `client/src/test/setup.ts` against `vi.restoreAllMocks()`.
+
+### Verification (Empirical Evidence)
+- [x] Live PostgreSQL bootstrap idempotency (`python -m app.scripts.bootstrap_admin` from `server/`):
+  - First run: `[bootstrap] Created: admin@publicfunds.gov (role=PLATFORM_ADMIN, active=True)` (exit `0`).
+  - Second run: `[bootstrap] Already exists: admin@publicfunds.gov (role=PLATFORM_ADMIN, active=True)` (exit `0`).
+- [x] `npm run typecheck`: exited `0` (`Client: tsc --noEmit`).
+- [x] `npm run lint`: exited `0` (`Server: Ruff All checks passed!`, `Client: eslint .`).
+- [x] `npm run build`: exited `0` (`Hardhat compile`, `Python compileall`, `Client: tsc -b && vite build -> 1769 modules transformed`).
+- [x] `npm run test`: exited `0` (`Contracts: 0 passing`, `Server: 18 passed in 10.17s`, `Client: 16 passed across 3 test files`).
+
+### Handoff Notes
+- Users can now start Server + Client and sign in at `/login` as `admin@publicfunds.gov` / `Admin@123456` to manage operational accounts live in PostgreSQL.
+- Ready to execute **Phase 5 (`Task 5`) — Solidity Smart Contract (`PublicFundTracker.sol`) and Hardhat Tests**.

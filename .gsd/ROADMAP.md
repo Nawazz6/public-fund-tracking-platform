@@ -1,18 +1,18 @@
 ---
 milestone: MVP-Prototype-v1.0
 version: 1.0.0
-updated: 2026-12-25T20:30:00+05:30
+updated: 2026-12-25T21:22:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** Phase 4 - Authentication and RBAC
+> **Current Phase:** Phase 5 - Smart Contract and Hardhat
 > **Status:** planning
 > **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.1)
 
 ## Must-Haves (from SPEC)
 
-- [ ] Phase 0–4: Monorepo scaffold, Client shell, Server foundation, PostgreSQL 11-table Alembic schema, and JWT + live-DB RBAC
+- [x] Phase 0–4: Monorepo scaffold, Client shell, Server foundation, PostgreSQL 11-table Alembic schema, and JWT + live-DB RBAC
 - [ ] Phase 5–7: `PublicFundTracker.sol` (10 events, 10 methods), Server Relayer + MetaMask wallet integration, and in-process Blockchain Indexer
 - [ ] Phase 8–12: Project management, milestones & physical progress, IPFS evidence upload, fund release lifecycle, notifications, and APScheduler overdue detection
 - [ ] Phase 13–15: Hybrid AI anomaly detection (`IsolationForest` + rules), Auditor MetaMask finding & Gov Admin escalation workflows, and Public Citizen portal
@@ -42,7 +42,7 @@ updated: 2026-12-25T20:30:00+05:30
 **Objective:** Implement all 11 SQLAlchemy 2.0 ORM models (`users`, `projects`, `milestones`, `project_progress`, `fund_releases`, `documents`, `blockchain_events`, `ai_flags`, `audit_findings`, `escalations`, `notifications`, plus `system_state` indexer watermark) and initial Alembic migration.
 
 ### Phase 4: Authentication and RBAC
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 1, Phase 3
 **Objective:** Implement `bcrypt` password hashing, `PyJWT` HS256 auth (`60-min` expiry), live-PostgreSQL role/active verification dependencies, Platform Admin user management APIs, and Client login + `<ProtectedRoute />`.
 

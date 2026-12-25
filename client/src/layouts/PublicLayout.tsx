@@ -2,8 +2,12 @@ import { Link, Outlet } from 'react-router-dom';
 import { Logo } from '@/components/shared/Logo';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
+import { DEFAULT_ROLE_ROUTE } from '@/lib/roles';
 
 export function PublicLayout() {
+  const { isAuthenticated, user } = useAuth();
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <a
@@ -19,9 +23,15 @@ export function PublicLayout() {
           </Link>
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <Button variant="secondary" size="sm" asChild>
-              <Link to="/login">Sign in</Link>
-            </Button>
+            {isAuthenticated && user ? (
+              <Button variant="secondary" size="sm" asChild>
+                <Link to={DEFAULT_ROLE_ROUTE[user.role]}>Workspace</Link>
+              </Button>
+            ) : (
+              <Button variant="secondary" size="sm" asChild>
+                <Link to="/login">Sign in</Link>
+              </Button>
+            )}
           </div>
         </div>
       </header>

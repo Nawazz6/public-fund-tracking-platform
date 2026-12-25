@@ -10,17 +10,25 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useRole } from '@/hooks/useRole';
+import { useAuth } from '@/hooks/useAuth';
 import { buildBreadcrumbs } from '@/lib/breadcrumbs';
 import { ROLE_LABELS, WALLET_ROLES } from '@/lib/roles';
 import { MobileNav } from './MobileNav';
 
 export function TopNav() {
-  const { role } = useRole();
+  const { user, logout } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const crumbs = buildBreadcrumbs(pathname);
-  const showWallet = WALLET_ROLES.includes(role);
+
+  if (!user) return null;
+
+  const showWallet = WALLET_ROLES.includes(user.role);
+
+  async function handleSignOut() {
+    await logout();
+    navigate('/login', { replace: true });
+  }
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background px-4 lg:px-8">
@@ -69,15 +77,19 @@ export function TopNav() {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="secondary" size="sm" className="gap-1.5">
-            <span className="hidden sm:inline">{ROLE_LABELS[role]}</span>
+            <span className="hidden max-w-[160px] truncate sm:inline">{user.full_name}</span>
             <span className="sm:hidden">Account</span>
             <ChevronDown className="text-muted-foreground" aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Signed in as {ROLE_LABELS[role]}</DropdownMenuLabel>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuLabel className="flex flex-col gap-0.5 font-normal">
+            <span className="truncate text-sm font-medium text-foreground">{user.full_name}</span>
+            <span className="truncate text-xs text-muted-foreground">{user.email}</span>
+            <span className="text-xs text-subtle">{ROLE_LABELS[user.role]}</span>
+          </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => navigate('/login')}>
+          <DropdownMenuItem onSelect={() => void handleSignOut()}>
             <LogOut aria-hidden="true" />
             Sign out
           </DropdownMenuItem>

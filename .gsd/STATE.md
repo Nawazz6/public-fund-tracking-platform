@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-25T20:30:00+05:30
+updated: 2026-12-25T21:22:00+05:30
 ---
 
 # Project State
@@ -7,18 +7,18 @@ updated: 2026-12-25T20:30:00+05:30
 ## Current Position
 
 **Milestone:** MVP-Prototype-v1.0
-**Phase:** Phase 4 - Authentication and RBAC (ready to start; Phases 0–3 ✅ Complete)
+**Phase:** Phase 5 - Smart Contract and Hardhat (ready to start; Phases 0–4 ✅ Complete)
 **Status:** planning
-**Plan:** Ready for Phase 4 (`Task 4` in `TASKS.md`)
+**Plan:** Ready for Phase 5 (`Task 5` in `TASKS.md`)
 
 ## Last Action
 
-Completed **Phase 3 (PostgreSQL Schema, ORM Models, and Alembic Migrations)** in `server/`: added deterministic constraint `NAMING_CONVENTION` to `Base.metadata`, implemented all 12 SQLAlchemy 2.0 ORM models + 8 domain enums (`users`, `projects`, `milestones`, `project_progress`, `fund_releases`, `documents`, `blockchain_events`, `ai_flags`, `escalations`, `audit_findings`, `notifications`, `system_state`), configured Alembic (`alembic.ini`, `app/db/migrations/env.py`) and generated `bc7ca7975e75_initial_schema.py`, verified full reversibility (`alembic upgrade head` -> `downgrade base` -> `upgrade head`) on live PostgreSQL 16 (`127.0.0.1:5432/public_fund_db`), created an isolated `public_fund_test_db` Alembic-backed pytest fixture (`tests/conftest.py`) and 4 schema/constraint tests (`tests/test_schema.py`), and verified `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run test` (`Server: 12 passed`, `Client: 10 passed`).
+Completed **Phase 4 (Authentication, Live-DB RBAC, and Platform Admin Users)** across `server/` and `client/`: implemented `bcrypt` (12 rounds) password hashing + `PyJWT` HS256 (`60-min` expiry) in `server/app/core/security.py`, live-PostgreSQL `get_current_user` and `require_role` dependencies in `server/app/core/dependencies.py`, `/api/v1/auth/{login,me,logout}` + `/api/v1/admin/users` CRUD/status endpoints with FRD-ASS-06/self-deactivation/last-admin guardrails, idempotent Platform Admin bootstrap (`app.scripts.bootstrap_admin`, live `admin@publicfunds.gov` created in `public_fund_db`), Client `AuthProvider` + Axios JWT/401 interceptors + `<ProtectedRoute />` + `UnauthorizedPage`, live `/login` page (AUTH-01), and live `/admin/users` management console (ADMIN-02). Verified `npm run typecheck`, `npm run lint`, `npm run build`, and `npm run test` (`Server: 18 passed`, `Client: 16 passed`).
 
 ## Next Steps
 
-1. Execute **Phase 4 / Task 4** (`Authentication, Live-DB RBAC, and Platform Admin Users` in `server/` and `client/`): implement `bcrypt` password hashing, `PyJWT` HS256 auth (`60-min` expiry), live-PostgreSQL role/active verification dependencies, Platform Admin user management APIs, and Client real Login + `<ProtectedRoute />` + Platform Admin user management UI.
-2. Execute **Phase 5 / Task 5** (`Smart Contract and Hardhat` in `contracts/`).
+1. Execute **Phase 5 / Task 5** (`Solidity Smart Contract PublicFundTracker.sol and Hardhat Tests` in `contracts/`): implement `PublicFundTracker.sol` (`^0.8.20`, OpenZeppelin 5.x `Ownable(initialOwner)` & `ReentrancyGuard`, 10 frozen events, 10 frozen methods), local deployment script exporting ABI/address JSON, and full Hardhat Mocha/Chai test suite.
+2. Execute **Phase 6 / Task 6** (`Server Relayer, On-Chain Receipt Verifier, and Client MetaMask Context` — remind user to configure MetaMask Localhost 8545 `chainId: 31337` before live wallet testing).
 
 ## Active Decisions
 
@@ -41,4 +41,4 @@ None — PostgreSQL 16 is already live and verified on `127.0.0.1:5432/public_fu
 
 ## Session Context
 
-Phases 0, 1, 2, and 3 are verified and complete. All 12 operational PostgreSQL tables + `alembic_version` are live in `public_fund_db`. Ready to proceed directly into **Phase 4 (`Task 4`)**.
+Phases 0, 1, 2, 3, and 4 are verified and complete. Initial Platform Admin (`admin@publicfunds.gov`) is bootstrapped in `public_fund_db`, and Client Sign In (`/login`) + Platform Admin User Management (`/admin/users`) are live. Ready to proceed directly into **Phase 5 (`Task 5`)**.

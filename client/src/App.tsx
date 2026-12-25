@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/layouts/AppShell';
 import { PublicLayout } from '@/layouts/PublicLayout';
+import { UsersPage } from '@/pages/admin/UsersPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PublicLandingPage } from '@/pages/PublicLandingPage';
@@ -17,8 +18,8 @@ import {
   ProjectManagePage,
   PublicProjectPage,
   SettingsPage,
-  UsersPage,
 } from '@/pages/screens';
+import { ProtectedRoute } from '@/routes/ProtectedRoute';
 
 export default function App() {
   return (
@@ -29,19 +30,48 @@ export default function App() {
         <Route path="login" element={<LoginPage />} />
       </Route>
 
-      <Route element={<AppShell />}>
-        <Route path="dashboard" element={<DashboardPage />} />
-        <Route path="projects" element={<ProjectListPage />} />
-        <Route path="projects/new" element={<ProjectCreatePage />} />
-        <Route path="projects/:id/manage" element={<ProjectManagePage />} />
-        <Route path="releases/submit" element={<FundSubmitPage />} />
-        <Route path="releases/review" element={<FundReviewPage />} />
-        <Route path="auditor/queue" element={<AuditorQueuePage />} />
-        <Route path="auditor/investigate/:flagId" element={<InvestigationPage />} />
-        <Route path="escalations" element={<EscalationsPage />} />
-        <Route path="notifications" element={<NotificationsPage />} />
-        <Route path="admin/users" element={<UsersPage />} />
-        <Route path="admin/settings" element={<SettingsPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppShell />}>
+          <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={['GOVERNMENT_ADMIN', 'DEPARTMENT_OFFICER', 'CONTRACTOR', 'AUDITOR']}
+              />
+            }
+          >
+            <Route path="projects" element={<ProjectListPage />} />
+            <Route path="projects/:id/manage" element={<ProjectManagePage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={['GOVERNMENT_ADMIN']} />}>
+            <Route path="projects/new" element={<ProjectCreatePage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={['CONTRACTOR']} />}>
+            <Route path="releases/submit" element={<FundSubmitPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={['DEPARTMENT_OFFICER', 'GOVERNMENT_ADMIN']} />}>
+            <Route path="releases/review" element={<FundReviewPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={['GOVERNMENT_ADMIN', 'AUDITOR']} />}>
+            <Route path="escalations" element={<EscalationsPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={['AUDITOR']} />}>
+            <Route path="auditor/queue" element={<AuditorQueuePage />} />
+            <Route path="auditor/investigate/:flagId" element={<InvestigationPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={['PLATFORM_ADMIN']} />}>
+            <Route path="admin/users" element={<UsersPage />} />
+            <Route path="admin/settings" element={<SettingsPage />} />
+          </Route>
+        </Route>
       </Route>
 
       <Route element={<PublicLayout />}>
