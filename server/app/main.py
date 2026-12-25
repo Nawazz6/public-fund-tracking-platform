@@ -1,32 +1,78 @@
-from collections.abc import AsyncIterator
+import time
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.api_router import api_router
+from app.api.v1.health import router as health_router
+from app.core.config import Settings, get_settings
+from app.core.exceptions import register_exception_handlers
+from app.core.logging import configure_logging, get_stream_logger
+from app.db.session import dispose_engine
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Application startup and shutdown lifecycle hook."""
-    yield
+    """Application startup and shutdown lifecycle hook.
+
+    Later phases attach the Blockchain Indexer (Phase 7), APScheduler (Phase 12),
+    and Isolation Forest model loader (Phase 13) inside this lifespan.
+    """
+    lifecycle_logger = get_stream_logger("app.lifecycle")
+    lifecycle_logger.info("Server startup initialized.")
+    try:
+        yield
+    finally:
+        await dispose_engine()
+        lifecycle_logger.info("Server shutdown complete; database engine disposed.")
 
 
-app = FastAPI(
-    title="Public Fund Tracking & Anomaly Detection Server",
-    version="0.1.0",
-    lifespan=lifespan,
-)
+def create_app(app_settings: Settings | None = None) -> FastAPI:
+    """Build and configure the FastAPI Server application."""
+    cfg = app_settings or get_settings()
+    configure_logging(cfg)
+    access_logger = get_stream_logger("app.access")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["Authorization", "Content-Type"],
-)
+    application = FastAPI(
+        title="Public Fund Tracking & Anomaly Detection Server",
+        version="0.1.0",
+        lifespan=lifespan,
+    )
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=cfg.CORS_ORIGINS,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+
+    @application.middleware("http")
+    async def log_requests(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        start = time.perf_counter()
+        response = await call_next(request)
+        latency_ms = (time.perf_counter() - start) * 1000
+        access_logger.info(
+            "%s %s -> %d (%.1fms)",
+            request.method,
+            request.url.path,
+            response.status_code,
+            latency_ms,
+        )
+        return response
+
+    register_exception_handlers(application)
+
+    # Expose /health (Implementation Plan §14) and /api/v1/* (TRD §10)
+    application.include_router(health_router)
+    application.include_router(api_router)
+
+    return application
 
 
-@app.get("/api/v1/health", tags=["system"])
-async def health_check() -> dict[str, str]:
-    """Liveness health check endpoint for Phase 0 readiness verification."""
-    return {"status": "ok", "service": "public-fund-tracking-server"}
+app = create_app()

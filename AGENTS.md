@@ -3,8 +3,8 @@
 ## Current state
 
 - Git repo on branch `main`. All design and planning documents (`docs/00-PROJECT-DEFINITION.md` through `docs/06-IMPLEMENTATION-PLAN.md`) are **APPROVED**.
-- **Phase 0 (Repository and Environment Readiness) and Phase 1 (Client Foundation, Design System, and App Shell) are COMPLETE and empirically verified.** Monorepo directories (`client/`, `server/`, `contracts/`, `ml/`, `data/`), Python 3.12 virtualenv (`server/.venv`), Hardhat 2.x workspace, Client design tokens + Radix UI primitives + light/dark theme + `AppShell` + `PublicLayout` + route skeletons (`10` passing Vitest tests), `docker-compose.yml` (PostgreSQL 16), `.gsd/` state files, and Ralph Loop files (`TASKS.md`, `prompt.md`, `progress.txt`, `.vscode/settings.json`) are initialized.
-- **Next step**: **Phase 2 (Server Foundation, Config, Logging, and RFC 7807 Errors)** — see `docs/06-IMPLEMENTATION-PLAN.md` §14, `.gsd/ROADMAP.md`, and `TASKS.md` (`Task 2`).
+- **Phases 0, 1, and 2 are COMPLETE and empirically verified.** Monorepo directories (`client/`, `server/`, `contracts/`, `ml/`, `data/`), Python 3.12 virtualenv (`server/.venv`), Hardhat 2.x workspace, Client design tokens + Radix UI primitives + light/dark theme + `AppShell` + `PublicLayout` + route skeletons (`10` passing Vitest tests), Server foundation (`config.py`, 4-stream redacted `logging.py`, RFC 7807 `exceptions.py`, async SQLAlchemy `db/session.py`, `/health` & `/api/v1/health`, `8` passing pytest tests + live PostgreSQL 16 verification), `docker-compose.yml`, `.gsd/` state files, and Ralph Loop files (`TASKS.md`, `prompt.md`, `progress.txt`, `.vscode/settings.json`) are initialized.
+- **Next step**: **Phase 3 (PostgreSQL Schema, ORM Models, and Alembic Migrations)** — see `docs/06-IMPLEMENTATION-PLAN.md` §15, `.gsd/ROADMAP.md`, and `TASKS.md` (`Task 3`).
 
 ## Selected stack (approved & scaffolded baseline)
 
