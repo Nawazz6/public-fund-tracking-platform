@@ -15,7 +15,8 @@ Follow these non-negotiable project rules in every iteration:
    - Host shell is Windows PowerShell 5.1: **NEVER use `&&` or `||`** in shell commands. Run one command per call and check output/exit status.
    - Always use the Server Python 3.12 virtualenv executable: `server\.venv\Scripts\python.exe` (never global `python`, which is 3.15).
    - Use **Context7 MCP** (`context7_context7`) when checking library APIs (OpenZeppelin 5.x, Hardhat 2.x, `web3.py` v6, SQLAlchemy 2.0 async, Alembic, `ethers.js` v6, `shadcn/ui`, `recharts`).
-   - For UI tasks when dev servers are running, verify visually with **Chrome DevTools** / `browser` subagent.
+   - For ALL Client UI tasks (especially Phase 1 design system and every dashboard/screen through Phase 16), read and apply **`.agents/skills/unslop/SKILL.md`** (`references/tokens.md`, `references/signs.md`): quiet neutral chrome, one purposeful accent, strict 4px spacing grid, `lucide-react` icons at consistent size/stroke (no emojis as icons), sentence-case labels (no uppercase wide-tracked labels), `tabular-nums` on all monetary/metric values, no hue gradients/glows/blobs/pulsing decoration, and deliberate visual hierarchy.
+   - For UI tasks when dev servers are running, verify visually in light & dark mode with **Chrome DevTools** / `browser` subagent and audit contrast/accessibility.
 
 4. **Empirical Verification & Backpressure Before Completing an Iteration**:
    - Run all root backpressure commands and confirm exit code `0`:
