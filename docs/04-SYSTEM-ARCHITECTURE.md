@@ -5,15 +5,15 @@
 *   **Document Title:** System Architecture
 *   **File:** `docs/04-SYSTEM-ARCHITECTURE.md`
 *   **Project:** AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform
-*   **Version:** 1.0.3
+*   **Version:** 1.0.4
 *   **Status:** APPROVED
 *   **Author:** AI Engineering Agent
-*   **Date:** 2026-09-28
+*   **Date:** 2026-12-25
 *   **Source Baselines:**
     *   `docs/00-PROJECT-DEFINITION.md` (v0.3.0, BASELINE APPROVED)
     *   `docs/01-PRD.md` (v1.1.0, APPROVED)
-    *   `docs/02-FRD.md` (v1.0.1, APPROVED)
-    *   `docs/03-TRD.md` (v1.0.1, APPROVED)
+    *   `docs/02-FRD.md` (v1.0.2, APPROVED)
+    *   `docs/03-TRD.md` (v1.0.2, APPROVED)
 
 ## 2. Architecture Purpose and Scope
 
@@ -706,9 +706,9 @@ Data consistency follows a staged, eventual-consistency model managed by the Ser
 
 ## 28. Deferred Architecture Items
 
-*   Detailed UI/UX component library structure → **UI/UX Design**
-*   Detailed AI/ML algorithms, data schemas, math → **AI/ML Design**
-*   Step-by-step implementation build order → **Implementation Plan**
+*   Detailed UI/UX component library structure → **UI/UX Design Specification (`docs/05-UI-UX-DESIGN-SPECIFICATION.md`)**
+*   Detailed AI/ML feature weights, hyperparameters, and synthetic calibration → **Implementation Plan Phase 13 (`docs/06-IMPLEMENTATION-PLAN.md`) & `ml/`**
+*   Step-by-step implementation build order → **Implementation Plan (`docs/06-IMPLEMENTATION-PLAN.md`)**
 
 ## 29. Architecture Review Checklist
 
@@ -732,6 +732,7 @@ Data consistency follows a staged, eventual-consistency model managed by the Ser
 
 | Version | Date | Author | Summary |
 | :--- | :--- | :--- | :--- |
+| 1.0.4 | 2026-12-25 | AI Engineering Agent | Routed deferred AI/ML calibration item directly to Implementation Plan Phase 13 & `ml/` (no standalone `AI-ML-DESIGN.md` required) and updated baseline references. |
 | 1.0.3 | 2026-09-28 | AI Engineering Agent | Clarified IPFS sequence diagram to explicitly separate Server-Relayed vs Browser-Wallet verified blockchain actions. |
 | 1.0.2 | 2026-09-28 | AI Engineering Agent | Final consistency corrections: Clarified in-process Indexer, explicit auth sequence checking DB status, fixed End-to-End Fund Lifecycle diagram, removed direct DB/Blockchain mirror claims. |
 | 1.0.1 | 2026-09-28 | AI Engineering Agent | Corrected architectural models for hybrid wallet signing, asynchronous AI execution, failure boundaries, and exact actor responsibilities to align with approved baselines. |

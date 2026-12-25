@@ -7,11 +7,11 @@
 | **Document Title** | Implementation Plan |
 | **File** | `docs/06-IMPLEMENTATION-PLAN.md` |
 | **Project** | AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform |
-| **Version** | 1.1.0 |
-| **Status** | DRAFT — IMPLEMENTATION PLAN REVIEW |
+| **Version** | 1.1.1 |
+| **Status** | APPROVED |
 | **Author** | AI Engineering Agent |
-| **Date** | 2026-09-28 |
-| **Source Baselines** | Project Definition v0.3.0 · PRD v1.1.0 · FRD v1.0.1 · TRD v1.0.1 · System Architecture v1.0.3 · UI/UX Design Spec v1.0.2 |
+| **Date** | 2026-12-25 |
+| **Source Baselines** | Project Definition v0.3.0 · PRD v1.1.0 · FRD v1.0.2 · TRD v1.0.2 · System Architecture v1.0.4 · UI/UX Design Spec v1.0.3 |
 
 ---
 
@@ -29,10 +29,10 @@ All implementation decisions derive from the following approved documents, treat
 
 1. `docs/00-PROJECT-DEFINITION.md` — v0.3.0 BASELINE APPROVED
 2. `docs/01-PRD.md` — v1.1.0 APPROVED
-3. `docs/02-FRD.md` — v1.0.1 APPROVED
-4. `docs/03-TRD.md` — v1.0.1 APPROVED
-5. `docs/04-SYSTEM-ARCHITECTURE.md` — v1.0.3 APPROVED/FROZEN
-6. `docs/05-UI-UX-DESIGN-SPECIFICATION.md` — v1.0.2 APPROVED/FROZEN
+3. `docs/02-FRD.md` — v1.0.2 APPROVED
+4. `docs/03-TRD.md` — v1.0.2 APPROVED
+5. `docs/04-SYSTEM-ARCHITECTURE.md` — v1.0.4 APPROVED/FROZEN
+6. `docs/05-UI-UX-DESIGN-SPECIFICATION.md` — v1.0.3 APPROVED/FROZEN
 
 **No upstream document is modified by this Implementation Plan.**
 
@@ -81,7 +81,7 @@ All of the following are **APPROVED / FROZEN** unless explicitly noted otherwise
 
 | Layer | Technology | Status |
 | :--- | :--- | :--- |
-| Client framework | React + Vite | FROZEN |
+| Client framework | React + Vite + TypeScript | FROZEN |
 | Client styling | Tailwind CSS | FROZEN |
 | Client components | shadcn/ui | FROZEN |
 | Server framework | Python + FastAPI (single process) | FROZEN |
@@ -91,7 +91,7 @@ All of the following are **APPROVED / FROZEN** unless explicitly noted otherwise
 | Smart contract libraries | OpenZeppelin 5.x (`Ownable`, `ReentrancyGuard`) | FROZEN |
 | IPFS provider | Pinata API | FROZEN |
 | AI/ML | scikit-learn (Isolation Forest) + rule-based hybrid | FROZEN |
-| Auth | JWT HS256, 256-bit secret, 60-min expiry | FROZEN |
+| Auth | JWT HS256 (`PyJWT` + direct `bcrypt`), 256-bit secret, 60-min expiry | FROZEN |
 | Browser wallet | MetaMask | FROZEN |
 | Scheduler | APScheduler `AsyncIOScheduler` in FastAPI lifespan | FROZEN |
 | Async AI execution | FastAPI `BackgroundTasks` (non-durable) | FROZEN |
@@ -193,11 +193,11 @@ All of the following are **APPROVED / FROZEN** unless explicitly noted otherwise
 │
 ├── contracts/                    (Hardhat project)
 │   ├── contracts/
-│   │   └── FundTracker.sol
+│   │   └── PublicFundTracker.sol
 │   ├── scripts/
 │   │   └── deploy.js
 │   ├── test/
-│   │   └── FundTracker.test.js
+│   │   └── PublicFundTracker.test.js
 │   ├── hardhat.config.js
 │   └── package.json
 │
@@ -266,26 +266,33 @@ Real secrets must never be committed. Each package directory will have a `.env.e
 | `VITE_API_BASE_URL` | Base URL for Server REST API (e.g., `http://localhost:8000`) |
 | `VITE_BLOCKCHAIN_RPC_URL` | Local Hardhat node RPC (e.g., `http://127.0.0.1:8545`) |
 | `VITE_CHAIN_ID` | `31337` (FROZEN) |
-| `VITE_CONTRACT_ADDRESS` | Address of deployed `FundTracker.sol` |
+| `VITE_CONTRACT_ADDRESS` | Address of deployed `PublicFundTracker.sol` |
 
 **Server (`backend/.env`):**
 
 | Variable | Purpose |
 | :--- | :--- |
-| `DATABASE_URL` | Async PostgreSQL connection string |
-| `JWT_SECRET` | 256-bit random secret (NEVER commit real value) |
-| `JWT_EXPIRY_MINUTES` | `60` (FROZEN) |
-| `BLOCKCHAIN_RPC_URL` | Local Hardhat RPC URL |
-| `RELAYER_PRIVATE_KEY` | Hardhat Account #0 private key (NEVER commit real value) |
-| `CONTRACT_ADDRESS` | Deployed contract address |
-| `CHAIN_ID` | `31337` |
+| `ENVIRONMENT` | `development` / `test` |
+| `HOST` | Server bind host (default `127.0.0.1`) |
+| `PORT` | Server bind port (default `8000`) |
+| `CORS_ORIGINS` | Allowed Client origins (`["http://localhost:5173", "http://127.0.0.1:5173"]`) |
+| `DATABASE_URL` | Async PostgreSQL connection string (`postgresql+asyncpg://...`) |
+| `DATABASE_SYNC_URL` | Sync PostgreSQL connection string for Alembic migrations |
+| `JWT_SECRET_KEY` | 256-bit random secret (NEVER commit real value) |
+| `JWT_ALGORITHM` | `HS256` (FROZEN) |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `60` (FROZEN) |
+| `BLOCKCHAIN_RPC_URL` | Local Hardhat RPC URL (`http://127.0.0.1:8545`) |
+| `BLOCKCHAIN_CHAIN_ID` | `31337` (FROZEN) |
+| `CONTRACT_ADDRESS` | Deployed `PublicFundTracker` contract address |
+| `BLOCKCHAIN_SIGNER_PRIVATE_KEY` | Hardhat Account #0 private key (NEVER commit real value) |
+| `INDEXER_POLL_INTERVAL_SECONDS` | `15` default, `2` for demo (IMPLEMENTATION CHOICE) |
+| `IPFS_STORAGE_MODE` | `pinata` (primary) or `local` (offline viva fallback) |
 | `PINATA_JWT` | Pinata API JWT Bearer token |
 | `PINATA_GATEWAY_URL` | Dedicated Pinata gateway URL for evidence retrieval |
 | `IPFS_GATEWAY_URL` | Public IPFS gateway for fallback / retrieval |
+| `AI_RISK_THRESHOLD` | IMPLEMENTATION CHOICE — calibrated during Phase 13 (default `65`) |
+| `AI_MODEL_PATH` | Path to serialized Isolation Forest artifact (`../ml/models/isolation_forest.joblib`) |
 | `DEADLINE_CHECK_INTERVAL_MINUTES` | `60` default, `1` for demo (FROZEN — per TRD) |
-| `INDEXER_POLL_INTERVAL_SECONDS` | `15` default, `2` for demo (IMPLEMENTATION CHOICE) |
-| `AI_RISK_THRESHOLD` | IMPLEMENTATION CHOICE — calibrated during Phase 13 |
-| `ENVIRONMENT` | `development` / `test` |
 
 ---
 
@@ -517,8 +524,8 @@ Phase 19 (Hardening / Finalization) — Final
 - `backend/app/services/user_service.py` — User CRUD, role management
 
 **Tasks:**
-1. Implement `hash_password()` using `bcrypt`.
-2. Implement JWT creation: HS256, 256-bit secret from env, 60-minute expiry (FROZEN).
+1. Implement `hash_password()` and `verify_password()` directly using the maintained `bcrypt` package (do NOT use unmaintained `passlib`).
+2. Implement JWT creation and verification using `PyJWT` (do NOT use unmaintained `python-jose`): HS256, 256-bit secret from `JWT_SECRET_KEY`, 60-minute expiry (`ACCESS_TOKEN_EXPIRE_MINUTES=60`, FROZEN).
 3. Implement `get_current_user()` FastAPI dependency:
    - Extract and validate JWT from `Authorization: Bearer` header.
    - Decode user ID from token payload.
@@ -562,16 +569,16 @@ Phase 19 (Hardening / Finalization) — Final
 
 ## 17. Phase 5 — Smart Contract and Hardhat
 
-**Objective:** Write, test, and locally deploy the Solidity `FundTracker` smart contract.
+**Objective:** Write, test, and locally deploy the Solidity `PublicFundTracker` smart contract.
 
 **Why this phase exists:** All blockchain integration phases depend on a verified, deployable contract.
 
 **Prerequisites:** Phase 0 complete. Node.js and Hardhat installed.
 
 **Components/files expected:**
-- `contracts/contracts/FundTracker.sol`
+- `contracts/contracts/PublicFundTracker.sol`
 - `contracts/scripts/deploy.js`
-- `contracts/test/FundTracker.test.js`
+- `contracts/test/PublicFundTracker.test.js`
 - `contracts/hardhat.config.js`
 
 **Smart contract design (per TRD Sections 11–12):**
@@ -662,14 +669,15 @@ event AIAnomalyRecorded(
 event AuditFindingRecorded(
     uint256 indexed projectId,
     uint256 indexed findingId,
-    uint256 indexed flagId,
+    uint256 flagId,
     address indexed auditorWallet,
     uint8 findingOutcome, // 0 = NoAction, 1 = EscalatedExternal
     string reportCid,
     uint256 timestamp
 );
-// Note: flagId = associated AI flag's on_chain_id. flagId = 0 when finding
-// originates from a Government Admin escalation without an AI flag.
+// Note: Solidity permits at most 3 indexed parameters per event; projectId, findingId,
+// and auditorWallet are indexed while flagId is emitted in event data.
+// flagId = associated AI flag's on_chain_id (0 when finding originates from a Gov Admin escalation without an AI flag).
 
 event ProjectCompleted(
     uint256 indexed projectId,
@@ -1176,7 +1184,7 @@ OR
 ```
 Client → POST /api/v1/documents/upload (multipart/form-data)
 → Server: validate file (MIME type, size)
-→ Server: upload to Pinata API → receive CID
+→ Server: upload to Pinata API (when IPFS_STORAGE_MODE=pinata; or local content-hashed fallback when IPFS_STORAGE_MODE=local for offline viva safety) → receive CID
 → Server: INSERT document record (cid, filename, mime_type, file_size, uploaded_by)
 → Server: return { document_id, cid, filename }
 ```
@@ -2268,6 +2276,7 @@ The following decisions are intentionally deferred to the implementation phase a
 | :--- | :--- | :--- | :--- |
 | 1.0.0 | 2026-09-28 | AI Engineering Agent | Initial complete Implementation Plan derived from approved project baselines (Project Definition v0.3.0, PRD v1.1.0, FRD v1.0.1, TRD v1.0.1, System Architecture v1.0.3, UI/UX Design Spec v1.0.2). Covers 20 implementation phases, full API roadmap, database migration sequence, smart contract design, AI/ML implementation roadmap, risk register, traceability matrix, and project-level Definition of Done. |
 | 1.1.0 | 2026-09-28 | AI Engineering Agent | Final targeted reconciliation with approved project baselines. Corrections: (1) replaced all stale blockchain event signatures with TRD-authoritative definitions (removed nameHash, descHash, ipfsCidHash, factorsHash, narrativeHash, outcomeHash, reportCidHash, authorizedBy); (2) corrected smart-contract function call references in phase flows to match approved TRD signatures; (3) replaced factorsHash with anomalyType in AIAnomalyRecorded recording; (4) fixed IPFS constraints to PDF/JPEG/PNG and 15 MB (removed WebP and 10 MB); (5) corrected Auditor finding flow to single browser-wallet transaction, removed stale "optional Server Relayer" wording; (6) clarified Indexer as sole authoritative blockchain_index writer; (7) aligned ai_flags status terminology with TRD (Open/Under Review/Reviewed — No Action/Escalated Externally); (8) demoted notified_overdue_at to implementation detail; (9) softened UI/API sequencing principle to allow design-system work before APIs; (10) removed already-frozen items (MIME types, file size) from Deferred Decisions; (11) corrected FundReleaseApproved/Rejected call parameters in fund lifecycle flow. |
+| 1.1.1 | 2026-12-25 | AI Engineering Agent | Pre-implementation readiness & approval pass: promoted status to `APPROVED`; aligned contract filenames on `PublicFundTracker.sol` / `PublicFundTracker.test.js`; fixed `AuditFindingRecorded` event to 3 `indexed` parameters (`projectId`, `findingId`, `auditorWallet`) with `flagId` non-indexed per Solidity 3-topic limit; unified `.env` variable names with TRD v1.0.2 (`JWT_SECRET_KEY`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `BLOCKCHAIN_SIGNER_PRIVATE_KEY`, `BLOCKCHAIN_CHAIN_ID`, `IPFS_STORAGE_MODE`); and specified maintained `PyJWT` + `bcrypt` auth packages. |
 
 ---
 

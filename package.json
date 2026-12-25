@@ -1,0 +1,12 @@
+{
+  "name": "public-fund-tracking-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform (Monorepo Root)",
+  "scripts": {
+    "test": "node scripts/monorepo-runner.mjs test",
+    "lint": "node scripts/monorepo-runner.mjs lint",
+    "build": "node scripts/monorepo-runner.mjs build",
+    "typecheck": "node scripts/monorepo-runner.mjs typecheck"
+  }
+}

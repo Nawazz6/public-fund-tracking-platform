@@ -7,7 +7,7 @@
 **Date (created):** 2026-09-28
 **Date (last updated):** 2026-09-28
 **Author:** AI Engineering Agent
-**Source Baseline:** Project Definition v0.3.0 (`docs/PROJECT-DEFINITION.md`)
+**Source Baseline:** Project Definition v0.3.0 (`docs/00-PROJECT-DEFINITION.md`)
 
 ---
 

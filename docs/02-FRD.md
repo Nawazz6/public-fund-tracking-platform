@@ -2,10 +2,10 @@
 
 **Document Type:** Functional Requirements Document (FRD)
 **Project:** AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform
-**Version:** 1.0.1
-**Status:** DRAFT — PENDING REVIEW
+**Version:** 1.0.2
+**Status:** APPROVED
 **Date (created):** 2026-09-28
-**Date (last updated):** 2026-09-28
+**Date (last updated):** 2026-12-25
 **Author:** AI Engineering Agent
 **Source Baselines:**
   - Project Definition v0.3.0 (`docs/00-PROJECT-DEFINITION.md`) — BASELINE APPROVED
@@ -19,6 +19,7 @@
 |---|---|---|---|
 | 1.0.0 | 2026-09-28 | AI Engineering Agent | Initial FRD created from approved PRD v1.1.0 and Project Definition v0.3.0. Resolves PDQ-01 and PDQ-05. |
 | 1.0.1 | 2026-09-28 | AI Engineering Agent | Targeted correction pass: clarified blockchain consistency and failure reporting (functional behavior without implying database/blockchain atomic commits); made Server-side AI analysis execution mandatory across all eligible triggers regardless of threshold score; clarified external escalation terminology as off-platform referrals; updated notification generation to Server workflow without atomic guarantees; reinforced explicit labeling of assumptions and deferred decisions; and clarified project completion conditions resolving PDQ-05. |
+| 1.0.2 | 2026-12-25 | AI Engineering Agent | Promoted status from DRAFT to APPROVED; aligned FRD-DEF-09 delegation directly with Implementation Plan Phase 13 (`docs/06-IMPLEMENTATION-PLAN.md`) and `ml/` so no separate standalone AI/ML Design document is required. |
 
 ---
 
@@ -32,7 +33,7 @@
 > - **REQUIREMENT** — Explicitly required by approved source documents.
 > - **DECISION** — Resolved in source documents; not to be reopened.
 > - **ASSUMPTION** — Assumed where source documents do not fully specify behavior; clearly labeled.
-> - **DEFERRED** — Belongs to a downstream document (TRD, System Architecture, UI/UX Design, AI/ML Design).
+> - **DEFERRED** — Belongs to a downstream document or phase (TRD, System Architecture, UI/UX Design Specification, Implementation Plan Phase 13).
 
 ---
 
@@ -96,7 +97,7 @@ This FRD covers the functional behavior of all six actor roles across all platfo
 - Blockchain signing architecture — which wallet signs which event (DEFERRED → TRD/System Architecture)
 - Background task technology or scheduler configuration (DEFERRED → TRD)
 - Infrastructure, deployment, or environment configuration (DEFERRED → System Architecture)
-- ML model hyperparameters, feature engineering code, or training pipeline (DEFERRED → AI/ML Design)
+- ML model hyperparameters, feature engineering code, or training pipeline (DEFERRED → Implementation Plan Phase 13 & `ml/`)
 - CSS implementation, component library configuration, or responsive breakpoints (DEFERRED → UI/UX Design)
 
 ### 1.3 Authoritative Sources
@@ -1007,7 +1008,7 @@ The trigger and execution mechanism (synchronous vs. asynchronous, background ta
 - AI module produces a **risk score as an integer in the range 0–100** for each analysis run.
 - Alongside the score, AI produces **contributing factors**: human-readable explanations identifying which signals drove the score (e.g., "Financial utilization: 82% vs Physical progress: 25% — mismatch threshold exceeded by 35 percentage points").
 - Each contributing factor identifies: the capability (AI-CAP-01 through AI-CAP-05), relevant feature values, and a human-readable description of the anomaly.
-- SHAP values may optionally be used for Isolation Forest explainability (AI/ML Design decision); rule-based explanations are sufficient for deterministic signals.
+- SHAP values may optionally be used for Isolation Forest explainability (Implementation Plan Phase 13 decision); rule-based explanations are sufficient for deterministic signals.
 **Related PRD:** FR-092, FR-093, CR-13
 
 ---
@@ -1619,7 +1620,7 @@ The relevant lifecycle action generates the appropriate in-app notification as p
 | FR-096 | AIFlag creation + AIAnomalyRecorded | FRD-AI-005 | §19 |
 | FR-097 | Auditor flag queue | FRD-AUD-001 | §10 |
 | FR-098 | AI disclaimer mandatory | FRD-AI-006, FRD-CROSS-004 | §19, §28 |
-| FR-099 | AI validation on synthetic data | AI/ML Design scope; noted in §19 | §19 |
+| FR-099 | AI validation on synthetic data | Implementation Plan Phase 13 scope; noted in §19 | §19 |
 | FR-100 | Auditor investigation queue | FRD-AUD-001 | §10 |
 | FR-101 | Investigation detail view | FRD-AUD-002 | §20 |
 | FR-102 | Blockchain audit trail from investigation | FRD-AUD-002 | §20 |
@@ -1680,7 +1681,7 @@ The relevant lifecycle action generates the appropriate in-app notification as p
 | FRD-DEF-06 | PostgreSQL database schema (tables, columns, indexes, foreign keys) | TRD / System Architecture |
 | FRD-DEF-07 | API endpoint paths, HTTP methods, request/response schemas | TRD |
 | FRD-DEF-08 | Solidity function signatures, struct definitions, event parameters | TRD / System Architecture |
-| FRD-DEF-09 | Isolation Forest hyperparameters, feature set, training pipeline | AI/ML Design |
+| FRD-DEF-09 | Isolation Forest hyperparameters, feature set, training pipeline | Implementation Plan Phase 13 (`docs/06-IMPLEMENTATION-PLAN.md`) & `ml/` |
 | FRD-DEF-10 | IPFS gateway URL configuration (Pinata dedicated vs. public gateway) | TRD |
 
 ---
@@ -1700,8 +1701,6 @@ The following design choices are explicitly designated as functional assumptions
 
 ---
 
-*End of Document — FRD v1.0.1*
+*End of Document — FRD v1.0.2*
 
-*This FRD is based on the approved Project Definition v0.3.0 and PRD v1.1.0. It is a draft pending review. No application code, scaffolding, or dependency installation shall begin until the subsequent TRD is approved.*
-
-*The next document in the sequence is: `docs/03-TRD.md` (Technical Requirements Document). Do NOT begin the TRD until this FRD is reviewed and approved.*
+*This FRD is based on the approved Project Definition v0.3.0 and PRD v1.1.0. It is formally approved as part of the completed documentation baseline alongside `docs/03-TRD.md`, `docs/04-SYSTEM-ARCHITECTURE.md`, `docs/05-UI-UX-DESIGN-SPECIFICATION.md`, and `docs/06-IMPLEMENTATION-PLAN.md`.*

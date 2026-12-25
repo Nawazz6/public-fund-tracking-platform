@@ -1,0 +1,49 @@
+# Dependencies & virtual environments
+node_modules/
+**/node_modules/
+.venv/
+venv/
+backend/.venv/
+backend/venv/
+
+# Python bytecode & tool caches
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Environment variables & secrets (keep *.env.example tracked)
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+backend/.env
+backend/.env.local
+contracts/.env
+
+# Client build outputs
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Hardhat build & cache outputs
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+contracts/coverage/
+contracts/coverage.json
+
+# Runtime & ML binary artifacts
+backend/local_ipfs_storage/
+ml/models/*.joblib
+
+# Logs & OS / editor files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

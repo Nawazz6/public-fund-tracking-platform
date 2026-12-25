@@ -2,10 +2,10 @@
 
 **Document Type:** Technical Requirements Document (TRD)  
 **Project:** AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform  
-**Version:** 1.0.1  
+**Version:** 1.0.2  
 **Status:** APPROVED  
 **Date (created):** 2026-09-28  
-**Date (last updated):** 2026-09-28  
+**Date (last updated):** 2026-12-25  
 **Author:** AI Engineering Agent  
 **Source Baselines:**  
 - Project Definition v0.3.0 (`docs/00-PROJECT-DEFINITION.md`) — BASELINE APPROVED  
@@ -20,6 +20,7 @@
 |---|---|---|---|
 | 1.0.0 | 2026-09-28 | AI Engineering Agent | Initial TRD created from approved PRD v1.1.0 and FRD v1.0.1. Resolves technical design questions PDQ-02, PDQ-03, PDQ-04, PDQ-08, and FRD deferred items (FRD-DEF-01 through FRD-DEF-10). Establishes technical architectures for Client, Server, PostgreSQL data model, Solidity smart contracts, hybrid signing model, blockchain event indexer, Pinata IPFS integration, AI/ML pipeline, and local dev/test environment. |
 | 1.0.1 | 2026-09-28 | AI Engineering Agent | Targeted technical consistency correction pass: clarified AI/ML design boundary, PostgreSQL-to-blockchain identifier mapping, RFC 7807 Problem Details, PostgreSQL testing terminology, FastAPI BackgroundTasks limitations, performance target status, OpenZeppelin 5.x Ownable initialization, JWT role-change authorization behavior, blockchain consistency wording, Section 2.2 AI/ML scope wording alignment, and distinct AuditFinding findingId vs. flagId on-chain identification. |
+| 1.0.2 | 2026-12-25 | AI Engineering Agent | Pre-implementation readiness pass: fixed `AuditFindingRecorded` Solidity event to 3 `indexed` parameters (`projectId`, `findingId`, `auditorWallet`) with `flagId` non-indexed to satisfy EVM 3-topic compilation limit; replaced unmaintained `python-jose` and `passlib[bcrypt]` with `PyJWT` and direct `bcrypt`; standardized Client filenames on TypeScript (`.tsx`/`.ts`); unified `.env.example` variables with Implementation Plan (`IPFS_GATEWAY_URL`, `IPFS_STORAGE_MODE` local fallback, `INDEXER_POLL_INTERVAL_SECONDS`); and routed `FRD-DEF-09` directly to Implementation Plan Phase 13 instead of a separate `AI-ML-DESIGN.md` document. |
 
 ---
 
@@ -75,7 +76,7 @@
 ### 1.1 Identification
 - **Document Title:** Technical Requirements Document (TRD)
 - **Document File:** `docs/03-TRD.md`
-- **Document Version:** 1.0.1
+- **Document Version:** 1.0.2
 - **Release Status:** APPROVED
 - **Author:** AI Engineering Agent
 - **Target Audience:** Engineering team, academic evaluators, and downstream AI implementation agents.
@@ -221,8 +222,8 @@ flowchart TD
 
 | Layer | Component | Technology / Library | Version | Technical Justification |
 |---|---|---|---|---|
-| **Client** | Runtime / Bundler | Node.js / Vite | 5.x | Ultra-fast HMR, ES modules, optimal bundling for React. |
-| **Client** | UI Framework | React | 18.2+ | Component-driven architecture, robust hook ecosystem. |
+| **Client** | Runtime / Bundler | Node.js / Vite | 5.x | Ultra-fast HMR, ES modules, optimal bundling for React + TypeScript. |
+| **Client** | UI Framework | React + TypeScript | 18.2+ / 5.x | Type-safe component-driven architecture, out-of-the-box shadcn/ui support. |
 | **Client** | Routing | React Router DOM | 6.22+ | Declarative nested routing, route guards, public/auth separation. |
 | **Client** | Styling | Tailwind CSS | 3.4+ | Utility-first, predictable design tokens, dark mode support. |
 | **Client** | Component Primitives | shadcn/ui (Radix UI) | Latest | Accessible, unstyled primitives, high aesthetic quality. |
@@ -235,7 +236,7 @@ flowchart TD
 | **Server** | ASGI Server | Uvicorn | 0.28+ | Lightning-fast async server implementation for FastAPI. |
 | **Server** | ORM / DB Access | SQLAlchemy | 2.0+ | Modern async/sync declarative ORM, unit-of-work, connection pooling. |
 | **Server** | DB Migrations | Alembic | 1.13+ | Version-controlled, deterministic schema migrations. |
-| **Server** | Auth / Crypto | python-jose / passlib[bcrypt] | Latest | Robust JWT encoding/decoding, secure password hashing. |
+| **Server** | Auth / Crypto | PyJWT / bcrypt | 2.8+ / 4.1+ | Actively maintained JWT encoding/decoding and direct bcrypt password hashing (Python 3.12+ compatible). |
 | **Server** | Web3 Integration | web3.py | 6.15+ | Comprehensive Ethereum RPC interaction, contract wrapping, log parsing. |
 | **Server** | HTTP / Pinata Client | httpx | 0.27+ | Async HTTP client for streaming multipart uploads to Pinata API. |
 | **Server** | Scheduler | APScheduler / asyncio loop | 3.10+ | In-process lightweight periodic job execution for milestone checks. |
@@ -280,12 +281,13 @@ frontend/
 │   ├── services/         # API abstraction layer (Axios instances, endpoint methods)
 │   ├── types/            # TypeScript interfaces / type definitions
 │   ├── utils/            # Helper functions (currency formatters, date formatters)
-│   ├── App.jsx           # Root application component with Context Providers
-│   ├── main.jsx          # Entry point mounting to DOM
+│   ├── App.tsx           # Root application component with Context Providers
+│   ├── main.tsx          # Entry point mounting to DOM
 │   └── index.css         # Tailwind directives and CSS variables
 ├── package.json
-├── tailwind.config.js
-└── vite.config.js
+├── tsconfig.json
+├── tailwind.config.ts
+└── vite.config.ts
 ```
 
 ### 6.2 Routing Architecture and Route Protection
@@ -420,7 +422,7 @@ FastAPI lifespan context manager handles graceful startup and shutdown within th
 ## 8. Authentication and Authorization Technical Design
 
 ### 8.1 Password Hashing Specification
-- **Algorithm:** bcrypt via `passlib.context.CryptContext(schemes=["bcrypt"], deprecated="auto")`.
+- **Algorithm:** bcrypt via the maintained `bcrypt` Python package directly (`bcrypt.hashpw` / `bcrypt.checkpw` with `bcrypt.gensalt(rounds=12)`), avoiding unmaintained `passlib`.
 - **Work Factor (Rounds):** 12 rounds (provides robust security without causing noticeable latency during login verification).
 - **Storage:** Stored in `users.password_hash` as a 60-character ASCII string. Plaintext passwords are never logged or stored.
 
@@ -650,7 +652,7 @@ To bridge the technical identity impedance mismatch between PostgreSQL (which us
    - For `recordAuditFinding`, the transaction explicitly passes the finding's own distinct `findingId` (`audit_findings.on_chain_id`) and the associated `flagId` (`ai_flags.on_chain_id`, or `0` if originated from a Government Admin escalation rather than an AI flag).
    - The Server **never** attempts to cast, truncate, or hash UUID strings into `uint256` values.
 4. **Event Indexer Reverse Resolution:**
-   - When the blockchain event indexer captures on-chain events emitting numeric identifiers (e.g. `ProjectCreated(uint256 indexed projectId, ...)`, `MilestoneDefined(..., uint256 indexed milestoneId, ...)`, `AIAnomalyRecorded(..., uint256 indexed flagId, ...)`, `AuditFindingRecorded(..., uint256 indexed findingId, uint256 indexed flagId, ...)`), it resolves each numeric on-chain ID back to the canonical PostgreSQL UUID independently via indexed lookups:
+   - When the blockchain event indexer captures on-chain events emitting numeric identifiers (e.g. `ProjectCreated(uint256 indexed projectId, ...)`, `MilestoneDefined(..., uint256 indexed milestoneId, ...)`, `AIAnomalyRecorded(..., uint256 indexed flagId, ...)`, `AuditFindingRecorded(..., uint256 indexed findingId, uint256 flagId, ...)`), it resolves each numeric on-chain ID back to the canonical PostgreSQL UUID independently via indexed lookups:
      ```sql
      -- Resolve project identity:
      SELECT id FROM projects WHERE on_chain_id = :numeric_project_id;
@@ -826,13 +828,14 @@ event AIAnomalyRecorded(
 event AuditFindingRecorded(
     uint256 indexed projectId,
     uint256 indexed findingId,
-    uint256 indexed flagId,
+    uint256 flagId,
     address indexed auditorWallet,
     uint8 findingOutcome, // 0 = NoAction, 1 = EscalatedExternal
     string reportCid,
     uint256 timestamp
 );
-// Note: flagId refers to the associated AI anomaly flag. If the audit finding originated from a Government Admin escalation rather than an AI flag, flagId is set to 0 (representing null/unlinked by convention).
+// Note: Solidity permits at most 3 indexed parameters per event; projectId, findingId, and auditorWallet are indexed while flagId is emitted in event data.
+// flagId refers to the associated AI anomaly flag (set to 0 when the finding originated from a Government Admin escalation rather than an AI flag).
 
 event ProjectCompleted(
     uint256 indexed projectId,
@@ -970,10 +973,11 @@ The Client never directly calls the Ethereum JSON-RPC endpoint to reconstruct hi
 - **Maximum File Size Limit:** 15 MB (15,728,640 bytes). Files exceeding this limit are rejected at the Server boundary with `HTTP 413 Payload Too Large`.
 - **Privacy Limitation (CR-23):** Unencrypted storage. All uploaded evidence documents are accessible to anyone possessing the CID. The privacy disclaimer is returned in document metadata APIs.
 
-### 15.3 Gateway Configuration (Technical Decision TD-06 / FRD-DEF-10)
-- **Primary Gateway:** Configured via `PINATA_GATEWAY_URL` in `.env` (e.g. `https://gateway.pinata.cloud/ipfs/` or custom Pinata dedicated gateway).
+### 15.3 Gateway Configuration & Offline Demo Fallback (Technical Decision TD-10 / FRD-DEF-10)
+- **Primary Gateway:** Configured via `PINATA_GATEWAY_URL` in `.env` (e.g. `https://gateway.pinata.cloud/ipfs` or custom Pinata dedicated gateway).
 - **Resolution Strategy:** Document retrieval API returns canonical gateway URL: `${PINATA_GATEWAY_URL}/${ipfs_cid}`.
-- **Fallback Handling:** If dedicated gateway is unreachable, Client can resolve via standard public IPFS gateway (`https://ipfs.io/ipfs/${ipfs_cid}`).
+- **Fallback Handling:** If dedicated gateway is unreachable, Client can resolve via standard public IPFS gateway configured in `IPFS_GATEWAY_URL` (`https://ipfs.io/ipfs/${ipfs_cid}`).
+- **Optional Local Demo Fallback (`IPFS_STORAGE_MODE`):** Defaults to `pinata`. For offline viva environments where external Wi-Fi/Pinata access is restricted, setting `IPFS_STORAGE_MODE=local` permits the Server to persist uploaded files locally under a gitignored runtime directory, generate a deterministic content-hash identifier, and serve them via `/api/v1/documents/{id}/file`. Pinata remains the primary integration mode.
 
 ---
 
@@ -1032,13 +1036,13 @@ The Server extracts the following raw feature signals from PostgreSQL prior to r
 | $f_5$ | Multi-Feature Anomaly Signal | Scaled multi-dimensional vector (amounts, frequencies, velocity) evaluated by Isolation Forest. | Normalized score |
 
 > **Technical Boundary Note (FRD-DEF-09 Delegation):**  
-> The exact mathematical formulas, normalization bounds, feature engineering transformations, and synthetic data preprocessing pipelines are **intentionally deferred to the dedicated AI/ML Design stage (`docs/AI-ML-DESIGN.md`)**. They will be evaluated and tuned using the approved synthetic/semi-synthetic dataset (`data/synthetic_transactions.csv`) and the validation-based calibration approach established in the Project Definition (§14, §19).
+> The exact mathematical formulas, normalization bounds, feature engineering transformations, and synthetic data preprocessing pipelines are **calibrated during Phase 13 (AI/ML Risk and Anomaly Detection) of `docs/06-IMPLEMENTATION-PLAN.md` and documented directly in `ml/`** (no separate `docs/AI-ML-DESIGN.md` document is required). They will be evaluated and tuned using the approved synthetic/semi-synthetic dataset (`data/synthetic_transactions.csv` / `ml/data/`) and the validation-based calibration approach established in the Project Definition (§14, §19).
 
 ### 16.3 Composite Risk Score & Configurable Threshold Contract
 - **Score Interface:** The AI module produces an integer composite risk score $R$ strictly within the range **0 to 100**.
-- **Scoring Architecture:** $R$ synthesizes signals from deterministic rules ($f_1$ through $f_4$) with the unsupervised Isolation Forest decision score ($f_5$). Detailed feature weighting coefficients and score blending calibration are deferred to the AI/ML Design stage (`FRD-DEF-09`).
+- **Scoring Architecture:** $R$ synthesizes signals from deterministic rules ($f_1$ through $f_4$) with the unsupervised Isolation Forest decision score ($f_5$). Detailed feature weighting coefficients and score blending calibration are finalized during Implementation Plan Phase 13 (`FRD-DEF-09`).
 - **Configurable Risk Threshold:**
-  - The threshold for triggering an anomaly flag is configuration-driven via `AI_RISK_THRESHOLD` in `.env` (baseline demonstration default: `65`, with precise empirical calibration deferred to AI/ML Design).
+  - The threshold for triggering an anomaly flag is configuration-driven via `AI_RISK_THRESHOLD` in `.env` (baseline demonstration default: `65`, with empirical calibration performed during Implementation Plan Phase 13).
   - **When $R \ge \text{AI\_RISK\_THRESHOLD}$:**
     1. Creates an `ai_flags` record with status `Open`.
     2. Triggers on-chain transaction emitting `AIAnomalyRecorded(projectId, flagId, riskScore, anomalyType, timestamp)`.
@@ -1053,7 +1057,7 @@ The Server extracts the following raw feature signals from PostgreSQL prior to r
 ### 16.4 Isolation Forest Technical Integration & Artifact Loading
 - **Algorithm Implementation:** Python `sklearn.ensemble.IsolationForest` executed in-process.
 - **Hyperparameters and Training Boundary (FRD-DEF-09 Delegation):**
-  - Model hyperparameters (such as `n_estimators`, `contamination`, `max_samples`, and `random_state`), training scripts (`ml/train_isolation_forest.py`), cross-validation splits, and performance metrics are **deferred to the AI/ML Design stage**.
+  - Model hyperparameters (such as `n_estimators`, `contamination`, `max_samples`, and `random_state`), training scripts (`ml/train_isolation_forest.py`), cross-validation splits, and performance metrics are **calibrated and documented directly in `ml/` during Implementation Plan Phase 13**.
   - Training will be conducted offline against `data/synthetic_transactions.csv` using the validation-based calibration methodology specified in the Project Definition.
 - **Model Artifact Management:**
   - Serialized model artifact is stored at `ml/models/isolation_forest.joblib` via `joblib.dump()`.
@@ -1344,19 +1348,22 @@ BLOCKCHAIN_CHAIN_ID=31337
 CONTRACT_ADDRESS=0x5FbDB2315678afecb367f032d93F642f64180aa3
 # Account #0 private key from Hardhat local node
 BLOCKCHAIN_SIGNER_PRIVATE_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+INDEXER_POLL_INTERVAL_SECONDS=2
 
 # ==========================================
 # PINATA IPFS STORAGE
 # ==========================================
+IPFS_STORAGE_MODE=pinata
 PINATA_API_KEY=your_pinata_api_key_here
 PINATA_API_SECRET=your_pinata_api_secret_here
 PINATA_JWT=your_pinata_jwt_token_here
 PINATA_GATEWAY_URL=https://gateway.pinata.cloud/ipfs
+IPFS_GATEWAY_URL=https://ipfs.io/ipfs
 
 # ==========================================
 # AI / ML CONFIGURATION
 # ==========================================
-# Baseline demonstration threshold; empirical calibration deferred to AI/ML Design (FRD-DEF-09)
+# Baseline demonstration threshold; empirical calibration finalized during Implementation Plan Phase 13 (FRD-DEF-09)
 AI_RISK_THRESHOLD=65
 AI_MODEL_PATH=../ml/models/isolation_forest.joblib
 
@@ -1401,7 +1408,7 @@ DEADLINE_CHECK_INTERVAL_MINUTES=60
 3. **AI/ML Validation (`backend/tests/test_ai.py`):**
    - Unit tests verifying deterministic score calculations across edge feature combinations.
    - Regression tests verifying threshold crossing triggers `AIFlag` generation.
-4. **Client Testing (`frontend/src/**/*.test.jsx`):**
+4. **Client Testing (`frontend/src/**/*.test.tsx`):**
    - Vitest + React Testing Library for form validation rules, route guards, and disclaimer display.
 
 ---
@@ -1462,7 +1469,7 @@ Consistent with academic prototype guidelines, hard real-time latency SLAs are n
 | **TD-06** | FRD-DEF-06 | Database Schema & Constraints | 11 core tables specified with explicit constraints, foreign keys, indexes, and field types in §9. |
 | **TD-07** | FRD-DEF-07 | Server REST API Contract | Structured JSON REST API defined with 35+ endpoints, standard HTTP verbs, and RFC 7807 error schemas in §10 & §21. |
 | **TD-08** | FRD-DEF-08 | Smart Contract Interface & Events | 10 confirmed event signatures, state structs, OpenZeppelin 5.x Ownable constructor, and `PublicFundTracker.sol` function signatures defined in §11 & §12. |
-| **TD-09** | FRD-DEF-09 (Partial / Execution Architecture) | AI Execution Architecture & Technical Interface | In-process hybrid model interface, async BackgroundTasks execution, input/output schemas, 0-100 risk score concept, configurable threshold, and error isolation defined in §16 & §17. Detailed model hyperparameters, feature weighting formulas, and calibration are deferred to AI/ML Design. |
+| **TD-09** | FRD-DEF-09 (Partial / Execution Architecture) | AI Execution Architecture & Technical Interface | In-process hybrid model interface, async BackgroundTasks execution, input/output schemas, 0-100 risk score concept, configurable threshold, and error isolation defined in §16 & §17. Detailed model hyperparameters, feature weighting formulas, and calibration are finalized in `ml/` during Implementation Plan Phase 13. |
 | **TD-10** | FRD-DEF-10 | IPFS Gateway Resolution | Direct Pinata dedicated gateway URL with fallback to public gateway in §15. |
 
 ### 29.2 Technical Assumptions
@@ -1471,14 +1478,14 @@ Consistent with academic prototype guidelines, hard real-time latency SLAs are n
 - **T-ASS-03:** Single-officer assignment per project (`FRD-ASS-02`) is implemented as a 1:1 foreign key in `projects.assigned_officer_id`.
 - **T-ASS-04:** Single active fund release request per milestone (`FRD-ASS-01`) is enforced by checking milestone active release status before insert.
 
-### 29.3 Items Deferred to Downstream Artifacts
-- **Deferred to AI/ML Design Document (FRD-DEF-09):** Isolation Forest detailed hyperparameters (n_estimators, contamination, random_state), detailed feature set formulas and transformations, training pipeline specification, and validation-based risk calibration against the approved synthetic/semi-synthetic dataset from the Project Definition.
-- **Deferred to System Architecture Document (`docs/04-SYSTEM-ARCHITECTURE.md`):** Detailed sequence diagrams, process thread models, network port topologies, and physical deployment specs.
-- **Deferred to UI/UX Design (`docs/05-UI-UX-DESIGN.md`):** Complete screen wireframes, component trees, typography hierarchies, design system color codes, and responsive layouts.
-- **Deferred to Implementation Plan (`docs/06-IMPLEMENTATION-PLAN.md`):** Phase-by-phase development sprint tasks, file scaffolding sequence, and verification milestones.
+### 29.3 Items Covered by Downstream Artifacts
+- **Implementation Plan Phase 13 & `ml/` (FRD-DEF-09):** Isolation Forest hyperparameters (`n_estimators`, `contamination`, `random_state`), feature weighting formulas, training pipeline (`ml/train_isolation_forest.py`), and validation-based risk calibration against the synthetic dataset (no separate `docs/AI-ML-DESIGN.md` document is required).
+- **System Architecture Document (`docs/04-SYSTEM-ARCHITECTURE.md`):** Detailed sequence diagrams, process thread models, network port topologies, and physical deployment specs.
+- **UI/UX Design Specification (`docs/05-UI-UX-DESIGN-SPECIFICATION.md`):** Complete screen inventory, component patterns, typography hierarchies, design system color tokens, and responsive layouts.
+- **Implementation Plan (`docs/06-IMPLEMENTATION-PLAN.md`):** Phase-by-phase development sprint tasks, file scaffolding sequence, and verification milestones.
 
 ---
 
-*End of Document — TRD v1.0.1*
+*End of Document — TRD v1.0.2*
 
-*This TRD is based on the approved Project Definition v0.3.0, PRD v1.1.0, and FRD v1.0.1. It is formally approved as the technical baseline. No application implementation code or project scaffolding shall begin until downstream system architecture and implementation planning are complete.*
+*This TRD is based on the approved Project Definition v0.3.0, PRD v1.1.0, and FRD v1.0.2. All downstream design and planning documents (`04-SYSTEM-ARCHITECTURE.md`, `05-UI-UX-DESIGN-SPECIFICATION.md`, and `06-IMPLEMENTATION-PLAN.md`) are complete and approved.*

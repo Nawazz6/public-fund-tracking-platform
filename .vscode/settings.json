@@ -1,0 +1,14 @@
+{
+  "ralphLoop.taskFile": "TASKS.md",
+  "ralphLoop.promptFile": "prompt.md",
+  "ralphLoop.progressFile": "progress.txt",
+  "ralphLoop.testCommand": "npm run test",
+  "ralphLoop.lintCommand": "npm run lint",
+  "ralphLoop.buildCommand": "npm run build",
+  "ralphLoop.enabledBackpressure": [
+    "test",
+    "lint",
+    "build"
+  ],
+  "python-envs.defaultEnvManager": "ms-python.python:system"
+}
