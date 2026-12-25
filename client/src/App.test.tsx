@@ -6,6 +6,7 @@ import { AuthProvider } from './contexts/AuthProvider';
 import { ThemeProvider } from './contexts/ThemeProvider';
 import type { Role } from './lib/roles';
 import { authService } from './services/authService';
+import { projectService } from './services/projectService';
 import type { AuthUser } from './types/auth';
 import { WalletProvider } from './wallet/WalletContext';
 
@@ -113,11 +114,18 @@ describe('App routing and authentication guards', () => {
     expect(screen.getByText('403 Forbidden')).toBeInTheDocument();
   });
 
-  it('shows government admin navigation on /projects', () => {
+  it('shows government admin navigation on /projects', async () => {
+    vi.spyOn(projectService, 'list').mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      page_size: 15,
+    });
     renderAt('/projects', makeUser('GOVERNMENT_ADMIN'));
     const nav = screen.getByRole('navigation', { name: 'Primary' });
     expect(within(nav).getByRole('link', { name: 'Approvals' })).toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
+    expect((await screen.findAllByRole('link', { name: 'New project' })).length).toBeGreaterThan(0);
   });
 
   it('clears the active session when returning to the homepage so Sign in asks for credentials again', async () => {

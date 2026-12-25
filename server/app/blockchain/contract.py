@@ -1,4 +1,5 @@
 import json
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 
@@ -8,6 +9,16 @@ from web3.contract import Contract
 from app.core.config import Settings, get_settings
 
 DEFAULT_ABI_PATH = Path(__file__).resolve().parent / "abi" / "PublicFundTracker.json"
+ON_CHAIN_AMOUNT_SCALE = 100  # Store currency amounts in exact 2-decimal minor units on-chain
+
+
+def decimal_to_on_chain_units(amount: Decimal) -> int:
+    """Convert a 2-decimal currency amount to positive uint256 minor units (cents/paise)."""
+    quantized = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    units = int((quantized * ON_CHAIN_AMOUNT_SCALE).to_integral_value(rounding=ROUND_HALF_UP))
+    if units <= 0:
+        raise ValueError("On-chain amount must be greater than zero.")
+    return units
 
 
 def normalize_tx_hash(value: bytes | str) -> str:

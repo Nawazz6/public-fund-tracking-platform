@@ -1,12 +1,12 @@
 ---
 milestone: MVP-Prototype-v1.0
 version: 1.0.0
-updated: 2026-12-26T01:36:00+05:30
+updated: 2026-12-26T02:26:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** Phase 8 - Project Management and Budget Allocation
+> **Current Phase:** Phase 9 - Milestone and Physical Progress Management
 > **Status:** planning
 > **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.1)
 
@@ -62,7 +62,7 @@ updated: 2026-12-26T01:36:00+05:30
 **Objective:** Implement in-process async `indexer_service` polling confirmed contract logs, resolving `on_chain_id -> UUID`, writing idempotently (`(tx_hash, log_index)` unique), and serving `GET /api/v1/projects/{id}/audit-trail`.
 
 ### Phase 8: Project Management and Budget Allocation
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 4, Phase 6, Phase 7
 **Objective:** Implement Government Admin project creation (`Draft`, `ProjectCreated`), Officer assignment + budget allocation (`BudgetAllocated`, transition `Draft -> Active`), project completion (`ProjectCompleted`), and Client project views.
 

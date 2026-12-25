@@ -22,6 +22,7 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { AuditTrailEvent } from '@/types/auditTrail';
 
@@ -63,21 +64,28 @@ function formatTimestamp(iso: string): string {
   }).format(date);
 }
 
+function formatOnChainAmount(value: unknown): string {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return '—';
+  // Smart contract stores exact 2-decimal currency amounts in minor units (x100).
+  return formatCurrency(num / 100);
+}
+
 function summarizeEvent(event: AuditTrailEvent): string {
   const d = event.event_data;
   switch (event.event_type) {
     case 'ProjectCreated':
-      return `Project #${String(d.projectId ?? '—')} anchored with budget ${String(d.totalBudget ?? '—')}.`;
+      return `Project #${String(d.projectId ?? '—')} anchored with budget ${formatOnChainAmount(d.totalBudget)}.`;
     case 'BudgetAllocated':
-      return `Allocated ${String(d.amount ?? '—')} to project #${String(d.projectId ?? '—')}.`;
+      return `Allocated ${formatOnChainAmount(d.amount)} to project #${String(d.projectId ?? '—')}.`;
     case 'MilestoneDefined':
-      return `Milestone #${String(d.milestoneId ?? '—')} defined with budget portion ${String(d.budgetPortion ?? '—')}.`;
+      return `Milestone #${String(d.milestoneId ?? '—')} defined with budget portion ${formatOnChainAmount(d.budgetPortion)}.`;
     case 'FundReleaseRequested':
-      return `Requested ${String(d.requestedAmount ?? '—')} for milestone #${String(d.milestoneId ?? '—')}.`;
+      return `Requested ${formatOnChainAmount(d.requestedAmount)} for milestone #${String(d.milestoneId ?? '—')}.`;
     case 'OfficerVerified':
       return `Verification recorded (${Number(d.recommendationOutcome) === 1 ? 'Recommended' : 'Rejected'}) for milestone #${String(d.milestoneId ?? '—')}.`;
     case 'FundReleaseApproved':
-      return `Approved ${String(d.approvedAmount ?? '—')} for milestone #${String(d.milestoneId ?? '—')}.`;
+      return `Approved ${formatOnChainAmount(d.approvedAmount)} for milestone #${String(d.milestoneId ?? '—')}.`;
     case 'FundReleaseRejected':
       return `Fund release rejected for milestone #${String(d.milestoneId ?? '—')}.`;
     case 'AIAnomalyRecorded':
@@ -91,7 +99,7 @@ function summarizeEvent(event: AuditTrailEvent): string {
       return `Finding #${String(d.findingId ?? '—')} (${source}): ${outcome}.`;
     }
     case 'ProjectCompleted':
-      return `Project marked completed with final disbursed amount ${String(d.finalDisbursedAmount ?? '—')}.`;
+      return `Project marked completed with final disbursed amount ${formatOnChainAmount(d.finalDisbursedAmount)}.`;
     default:
       return `On-chain event ${event.event_type} anchored in block #${event.block_number}.`;
   }

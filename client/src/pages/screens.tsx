@@ -39,40 +39,6 @@ export function DashboardPage() {
   return <ScreenPlaceholder screen={screen} title={title} description={description} phase={16} />;
 }
 
-export function ProjectListPage() {
-  return (
-    <ScreenPlaceholder
-      screen="PROJ-01"
-      title="Projects"
-      description="Filter and open infrastructure projects you have access to."
-      phase={8}
-    />
-  );
-}
-
-export function ProjectCreatePage() {
-  return (
-    <ScreenPlaceholder
-      screen="PROJ-03"
-      title="New project"
-      description="Set up a project with its details, budget and assigned officer."
-      phase={8}
-    />
-  );
-}
-
-export function ProjectManagePage() {
-  const { id } = useParams();
-  return (
-    <ScreenPlaceholder
-      screen={`PROJ-02 / ${id ?? ''}`}
-      title="Project details"
-      description="Overview, milestones, finances and the blockchain audit trail for one project."
-      phase={8}
-    />
-  );
-}
-
 export function FundSubmitPage() {
   return (
     <ScreenPlaceholder

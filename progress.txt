@@ -37,3 +37,9 @@
 [2026-12-26 01:33] Implemented BlockchainEventIndexer (server/app/blockchain/indexer.py) wired into FastAPI lifespan, GET /api/v1/projects/{id}/audit-trail endpoint (PDQ-07 RBAC), Client auditTrailService + reusable <AuditTrailTimeline /> with progressive disclosure, and Server/Client test suites
 [2026-12-26 01:35] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 27 passed, Client 26 passed)
 [2026-12-26 01:36] Completed: Task 7 - Phase 7 — In-Process Blockchain Event Indexer and Audit Trail API
+
+
+[2026-12-26 01:45] Started: Task 8 - Phase 8 — Government Project Management and Budget Allocation
+[2026-12-26 02:21] Implemented Server project management APIs (/api/v1/projects*, sequence allocator, Draft->Active->Completed lifecycle, relayer anchoring & DB rollback, PDQ-05 completion checks, computed financial_utilization_pct & physical_progress_pct, role-scoped RBAC) and Client PROJ-01/PROJ-02/PROJ-03 screens with live AuditTrailTimeline and Vitest tests
+[2026-12-26 02:25] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 30 passed, Client 29 passed)
+[2026-12-26 02:26] Completed: Task 8 - Phase 8 — Government Project Management and Budget Allocation

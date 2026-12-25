@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-26T01:36:00+05:30
+updated: 2026-12-26T02:26:00+05:30
 ---
 
 # Project State
@@ -7,18 +7,18 @@ updated: 2026-12-26T01:36:00+05:30
 ## Current Position
 
 **Milestone:** MVP-Prototype-v1.0
-**Phase:** Phase 8 - Project Management and Budget Allocation (ready to start; Phases 0–7 ✅ Complete)
+**Phase:** Phase 9 - Milestone and Physical Progress Management (ready to start; Phases 0–8 ✅ Complete)
 **Status:** planning
-**Plan:** Ready for Phase 8 (`Task 8` in `TASKS.md`)
+**Plan:** Ready for Phase 9 (`Task 9` in `TASKS.md`)
 
 ## Last Action
 
-Completed **Phase 7 (In-Process Blockchain Event Indexer and Audit Trail API)** across `server/` and `client/`: implemented `BlockchainEventIndexer` (`server/app/blockchain/indexer.py`) polling all 10 frozen `PublicFundTracker` events in `(blockNumber, logIndex)` order, resolving numeric `on_chain_id -> PostgreSQL UUID`, inserting idempotently (`ON CONFLICT (tx_hash, log_index) DO NOTHING`), persisting `system_state.last_indexed_block` with local chain-reset recovery, and running cleanly inside FastAPI `lifespan` (`server/app/main.py`, skipped in `ENVIRONMENT=test`); added `GET /api/v1/projects/{project_id}/audit-trail` (`server/app/api/v1/audit_trail.py`, PDQ-07 RBAC enforced); built Client `auditTrailService` + reusable `<AuditTrailTimeline />` with progressive disclosure and copyable tx hashes. Verified all 4 root validators (`Contracts: 12 passing`, `Server: 27 passed`, `Client: 26 passed`).
+Completed **Phase 8 (Government Project Management and Budget Allocation)** across `server/` and `client/`: added exact 2-decimal minor-unit currency scaling (`decimal_to_on_chain_units`, x100) and monotonic `system_state` sequence allocation (`server/app/services/sequence_service.py`); implemented `server/app/schemas/project.py`, `server/app/services/project_service.py`, and `server/app/api/v1/projects.py` covering project creation (`Draft` + `ProjectCreated`), budget allocation (`BudgetAllocated`), officer assignment + automatic `Draft -> Active` activation, metadata edits, PDQ-05 project completion (`ProjectCompleted`, allowing `Missed/Overdue` milestones while blocking active milestones / unresolved releases), computed `financial_utilization_pct` (`SUM(approved releases) / total_budget * 100`) & `physical_progress_pct`, and role-scoped visibility (PDQ-07 blocks `PLATFORM_ADMIN`); built live Client screens `PROJ-01` (`ProjectListPage`), `PROJ-03` (2-step `ProjectCreatePage`), and `PROJ-02` (tabbed `ProjectManagePage` with Draft activation checklist, Budget/Officer/Edit/Complete modals, and live `<AuditTrailTimeline />`). Verified all 4 root validators (`Contracts: 12 passing`, `Server: 30 passed`, `Client: 29 passed`).
 
 ## Next Steps
 
-1. Execute **Phase 8 / Task 8** (`Government Project Management and Budget Allocation` in `server/` and `client/`): implement `POST /api/v1/projects` (`Draft` + `ProjectCreated`), `POST /api/v1/projects/{id}/budget` (`BudgetAllocated`), `POST /api/v1/projects/{id}/assign-officer` (`Draft -> Active` auto-transition once budget allocated & officer assigned), `POST /api/v1/projects/{id}/complete` (`ProjectCompleted`), `GET /api/v1/projects` & `GET /api/v1/projects/{id}`, plus live Client project list, Create Project form, Budget & Officer assignment modal, and Project Detail view with live `<AuditTrailTimeline />`.
-2. Execute **Phase 9 / Task 9** (`Milestone Definition and Physical Progress Tracking`).
+1. Execute **Phase 9 / Task 9** (`Milestone Definition and Physical Progress Tracking` in `server/` and `client/`): implement Department Officer (`ACT-03`) milestone creation (`POST /api/v1/projects/{id}/milestones` anchoring `MilestoneDefined` with budget-cap check & due-date hash), monotonic physical progress updates (`POST /api/v1/milestones/{id}/progress`), explicit Officer milestone completion (`POST /api/v1/milestones/{id}/complete`), and Client Milestones tab UI keeping Physical Progress % visually separate from Financial Utilization %.
+2. Execute **Task 10 / Phase 11** (`Evidence and IPFS Document Management`) prior to Phase 10 Fund Releases per the approved dependency order.
 
 ## Active Decisions
 

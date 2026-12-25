@@ -227,3 +227,28 @@ Execute **Phase 7 (`Task 7`) — In-Process Blockchain Event Indexer and Audit T
 
 ### Handoff Notes
 - Ready to execute **Phase 8 (`Task 8`) — Government Project Management and Budget Allocation** (brings live Projects UI + live `<AuditTrailTimeline />`).
+
+
+---
+
+## Session: 2026-12-26 01:45–02:26
+
+### Objective
+Execute **Phase 8 (`Task 8`) — Government Project Management and Budget Allocation** across `server/` and `client/`.
+
+### Accomplished
+- ✅ Added `ON_CHAIN_AMOUNT_SCALE = 100` & `decimal_to_on_chain_units` in `server/app/blockchain/contract.py` and monotonic sequence allocator `allocate_on_chain_id` in `server/app/services/sequence_service.py`.
+- ✅ Implemented `server/app/schemas/project.py`, `server/app/services/project_service.py`, and `server/app/api/v1/projects.py` (`/api/v1/projects`, `/officers`, `/{id}`, `/{id}/budget`, `/{id}/assign-officer`, `/{id}/complete`) with Server Relayer anchoring (`ProjectCreated`, `BudgetAllocated`, `ProjectCompleted`), staged DB rollback on blockchain failure, automatic `Draft -> Active` transition once both Officer assigned and budget allocated, PDQ-05 completion checks, computed `financial_utilization_pct` (`SUM(approved fund releases) / total_budget * 100`) & `physical_progress_pct`, and strict role-scoped visibility (PDQ-07).
+- ✅ Added 3 comprehensive pytest suites in `server/tests/test_projects.py` covering full `Draft -> Active -> Completed` lifecycle + PDQ-05 + metrics, relayer failure rollback, and multi-role RBAC/visibility.
+- ✅ Built Client `client/src/components/ui/textarea.tsx`, `client/src/lib/format.ts`, `client/src/types/project.ts`, `client/src/services/projectService.ts`, and live screens `ProjectListPage` (`PROJ-01`), 2-step `ProjectCreatePage` (`PROJ-03`), and tabbed `ProjectManagePage` (`PROJ-02`: Overview, Milestones, Finances, Audit Trail with live `<AuditTrailTimeline />`, Draft activation checklist, and Budget/Officer/Edit/Complete dialogs).
+- ✅ Updated `AuditTrailTimeline.tsx` to format scaled on-chain minor-unit amounts into readable currency, wired real pages in `client/src/App.tsx`, and added 3 Vitest suites in `client/src/pages/projects/ProjectPages.test.tsx`.
+
+### Verification (Empirical Evidence)
+- [x] `npm run typecheck`: exited `0` (`Client: tsc --noEmit`).
+- [x] `npm run lint`: exited `0` (`Server: Ruff All checks passed!`, `Client: eslint .`).
+- [x] `npm run build`: exited `0` (`Hardhat compile`, `Python compileall`, `Client: tsc -b && vite build -> 1936 modules`).
+- [x] `npm run test`: exited `0` (`Contracts: 12 passing`, `Server: 30 passed`, `Client: 29 passed across 6 test files`).
+- [x] Live local environment verified: Hardhat Local (`127.0.0.1:8545`, `PublicFundTracker` deployed `CODE_LEN: 5448`), PostgreSQL 16 (`127.0.0.1:5432`), FastAPI Server (`127.0.0.1:8000/api/v1/health` `db: connected`, all 7 `/api/v1/projects*` routes live), Vite Client (`127.0.0.1:5173`).
+
+### Handoff Notes
+- Ready to execute **Phase 9 (`Task 9`) — Milestone Definition and Physical Progress Tracking**.
