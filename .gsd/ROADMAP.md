@@ -1,12 +1,12 @@
 ---
 milestone: MVP-Prototype-v1.0
 version: 1.0.0
-updated: 2026-12-25T16:36:00+05:30
+updated: 2026-12-25T20:30:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** Phase 3 - PostgreSQL Schema and Migrations
+> **Current Phase:** Phase 4 - Authentication and RBAC
 > **Status:** planning
 > **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.1)
 
@@ -37,7 +37,7 @@ updated: 2026-12-25T16:36:00+05:30
 **Objective:** Configure FastAPI app factory, lifespan manager, Pydantic `BaseSettings`, async SQLAlchemy session setup, structured logging (4 streams + secret redaction), RFC 7807 Problem Details exception handlers, and `/api/v1/health`.
 
 ### Phase 3: PostgreSQL Schema and Migrations
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 2
 **Objective:** Implement all 11 SQLAlchemy 2.0 ORM models (`users`, `projects`, `milestones`, `project_progress`, `fund_releases`, `documents`, `blockchain_events`, `ai_flags`, `audit_findings`, `escalations`, `notifications`, plus `system_state` indexer watermark) and initial Alembic migration.
 

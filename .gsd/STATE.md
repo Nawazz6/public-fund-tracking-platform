@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-25T19:55:00+05:30
+updated: 2026-12-25T20:30:00+05:30
 ---
 
 # Project State
@@ -7,18 +7,18 @@ updated: 2026-12-25T19:55:00+05:30
 ## Current Position
 
 **Milestone:** MVP-Prototype-v1.0
-**Phase:** Phase 3 - PostgreSQL Schema and Migrations (ready to start; Phases 0–2 ✅ Complete)
+**Phase:** Phase 4 - Authentication and RBAC (ready to start; Phases 0–3 ✅ Complete)
 **Status:** planning
-**Plan:** Ready for Phase 3 (`Task 3` in `TASKS.md`)
+**Plan:** Ready for Phase 4 (`Task 4` in `TASKS.md`)
 
 ## Last Action
 
-Completed **Phase 2 (Server Foundation, Config, Logging, and RFC 7807 Errors)** in `server/app/`: Pydantic `Settings` (`core/config.py`), 4-stream structured logging with sensitive-data redaction (`core/logging.py`), RFC 7807 Problem Details exception handlers (`core/exceptions.py`), SQLAlchemy 2.0 async engine + session factory + `DeclarativeBase` + DB health probe (`db/session.py`), `/api/v1` router registry (`api/api_router.py`, `api/v1/health.py`), and FastAPI `create_app()` factory (`main.py`). Verified live PostgreSQL 16 connectivity (`SELECT 1` -> `True`) plus `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run test` (`Server: 8 passed`, `Client: 10 passed`).
+Completed **Phase 3 (PostgreSQL Schema, ORM Models, and Alembic Migrations)** in `server/`: added deterministic constraint `NAMING_CONVENTION` to `Base.metadata`, implemented all 12 SQLAlchemy 2.0 ORM models + 8 domain enums (`users`, `projects`, `milestones`, `project_progress`, `fund_releases`, `documents`, `blockchain_events`, `ai_flags`, `escalations`, `audit_findings`, `notifications`, `system_state`), configured Alembic (`alembic.ini`, `app/db/migrations/env.py`) and generated `bc7ca7975e75_initial_schema.py`, verified full reversibility (`alembic upgrade head` -> `downgrade base` -> `upgrade head`) on live PostgreSQL 16 (`127.0.0.1:5432/public_fund_db`), created an isolated `public_fund_test_db` Alembic-backed pytest fixture (`tests/conftest.py`) and 4 schema/constraint tests (`tests/test_schema.py`), and verified `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run test` (`Server: 12 passed`, `Client: 10 passed`).
 
 ## Next Steps
 
-1. Execute **Phase 3 / Task 3** (`PostgreSQL Schema, ORM Models, and Alembic Migrations` in `server/`): define all 11 SQLAlchemy 2.0 ORM models (`users`, `projects`, `milestones`, `project_progress`, `fund_releases`, `documents`, `blockchain_events`, `ai_flags`, `audit_findings`, `escalations`, `notifications`, plus `system_state`), initialize Alembic, apply `alembic upgrade head` against PostgreSQL 16 (`127.0.0.1:5432/public_fund_db`), and verify tables & constraints via `pytest`.
-2. Execute **Phase 4 / Task 4** (`Authentication, Live-DB RBAC, and Platform Admin Users`).
+1. Execute **Phase 4 / Task 4** (`Authentication, Live-DB RBAC, and Platform Admin Users` in `server/` and `client/`): implement `bcrypt` password hashing, `PyJWT` HS256 auth (`60-min` expiry), live-PostgreSQL role/active verification dependencies, Platform Admin user management APIs, and Client real Login + `<ProtectedRoute />` + Platform Admin user management UI.
+2. Execute **Phase 5 / Task 5** (`Smart Contract and Hardhat` in `contracts/`).
 
 ## Active Decisions
 
@@ -41,4 +41,4 @@ None — PostgreSQL 16 is already live and verified on `127.0.0.1:5432/public_fu
 
 ## Session Context
 
-Phases 0, 1, and 2 are verified and complete. Ready to proceed directly into **Phase 3 (`Task 3`)**.
+Phases 0, 1, 2, and 3 are verified and complete. All 12 operational PostgreSQL tables + `alembic_version` are live in `public_fund_db`. Ready to proceed directly into **Phase 4 (`Task 4`)**.

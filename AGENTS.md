@@ -3,8 +3,8 @@
 ## Current state
 
 - Git repo on branch `main`. All design and planning documents (`docs/00-PROJECT-DEFINITION.md` through `docs/06-IMPLEMENTATION-PLAN.md`) are **APPROVED**.
-- **Phases 0, 1, and 2 are COMPLETE and empirically verified.** Monorepo directories (`client/`, `server/`, `contracts/`, `ml/`, `data/`), Python 3.12 virtualenv (`server/.venv`), Hardhat 2.x workspace, Client design tokens + Radix UI primitives + light/dark theme + `AppShell` + `PublicLayout` + route skeletons (`10` passing Vitest tests), Server foundation (`config.py`, 4-stream redacted `logging.py`, RFC 7807 `exceptions.py`, async SQLAlchemy `db/session.py`, `/health` & `/api/v1/health`, `8` passing pytest tests + live PostgreSQL 16 verification), `docker-compose.yml`, `.gsd/` state files, and Ralph Loop files (`TASKS.md`, `prompt.md`, `progress.txt`, `.vscode/settings.json`) are initialized.
-- **Next step**: **Phase 3 (PostgreSQL Schema, ORM Models, and Alembic Migrations)** — see `docs/06-IMPLEMENTATION-PLAN.md` §15, `.gsd/ROADMAP.md`, and `TASKS.md` (`Task 3`).
+- **Phases 0, 1, 2, and 3 are COMPLETE and empirically verified.** Monorepo directories (`client/`, `server/`, `contracts/`, `ml/`, `data/`), Python 3.12 virtualenv (`server/.venv`), Hardhat 2.x workspace, Client design tokens + Radix UI primitives + light/dark theme + `AppShell` + `PublicLayout` + route skeletons (`10` passing Vitest tests), Server foundation (`config.py`, 4-stream redacted `logging.py`, RFC 7807 `exceptions.py`, async SQLAlchemy `db/session.py`, `/health` & `/api/v1/health`), PostgreSQL 16 schema + 12 SQLAlchemy 2.0 ORM models + reversible Alembic migration (`bc7ca7975e75_initial_schema.py`, live in `public_fund_db` + isolated `public_fund_test_db` fixture, `12` passing pytest tests), `docker-compose.yml`, `.gsd/` state files, and Ralph Loop files (`TASKS.md`, `prompt.md`, `progress.txt`, `.vscode/settings.json`) are initialized.
+- **Next step**: **Phase 4 (Authentication, Live-DB RBAC, and Platform Admin Users)** — see `docs/06-IMPLEMENTATION-PLAN.md` §16, `.gsd/ROADMAP.md`, and `TASKS.md` (`Task 4`).
 
 ## Selected stack (approved & scaffolded baseline)
 
@@ -58,6 +58,8 @@ npm --prefix contracts run compile
 npm --prefix contracts run test
 server\.venv\Scripts\python.exe -m pytest server\tests
 server\.venv\Scripts\python.exe -m ruff check server\app server\tests
+# Run Alembic migrations (from server/)
+Set-Location server; .\.venv\Scripts\python.exe -m alembic upgrade head
 npm --prefix client run typecheck
 npm --prefix client run lint
 npm --prefix client run test

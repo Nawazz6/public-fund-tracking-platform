@@ -92,3 +92,32 @@ Execute **Phase 2 (`Task 2`) — Server Foundation, Config, Logging, and RFC 780
 
 ### Handoff Notes
 - PostgreSQL 16 is live and verified; ready to execute **Phase 3 (`Task 3`) — PostgreSQL Schema, ORM Models, and Alembic Migrations**.
+
+
+---
+
+## Session: 2026-12-25 20:15–20:30
+
+### Objective
+Execute **Phase 3 (`Task 3`) — PostgreSQL Schema, ORM Models, and Alembic Migrations** in `server/`.
+
+### Accomplished
+- ✅ Added deterministic SQLAlchemy constraint naming conventions (`pk_`, `uq_`, `ck_`, `fk_`, `ix_`) to `Base.metadata` in `server/app/db/session.py`.
+- ✅ Implemented 8 domain enums (`server/app/models/enums.py`) and all 12 SQLAlchemy 2.0 ORM models (`users`, `projects`, `milestones`, `project_progress`, `fund_releases`, `documents`, `blockchain_events`, `ai_flags`, `escalations`, `audit_findings`, `notifications`, `system_state`) in `server/app/models/`, preserving PostgreSQL `UUID` PKs (`gen_random_uuid()`) separate from unique `BIGINT on_chain_id` columns, `CHECK` constraints, `JSONB` AI factor storage, and `(tx_hash, log_index)` idempotency uniqueness.
+- ✅ Configured Alembic (`server/alembic.ini`, `server/app/db/migrations/env.py` with `-x db_url=...` override, `script.py.mako`) and generated `server/app/db/migrations/versions/bc7ca7975e75_initial_schema.py`.
+- ✅ Built isolated Alembic-migrated PostgreSQL test database fixture (`public_fund_test_db`) in `server/tests/conftest.py` and 4 relational/constraint tests in `server/tests/test_schema.py`.
+
+### Verification (Empirical Evidence)
+- [x] Alembic reversibility on live PostgreSQL 16 (`127.0.0.1:5432/public_fund_db`):
+  - `alembic upgrade head` -> exit `0`
+  - `alembic downgrade base` -> exit `0`
+  - `alembic upgrade head` -> exit `0`
+  - Live `information_schema.tables` confirmed all 13 tables: `ai_flags`, `alembic_version`, `audit_findings`, `blockchain_events`, `documents`, `escalations`, `fund_releases`, `milestones`, `notifications`, `project_progress`, `projects`, `system_state`, `users`.
+- [x] `npm run lint`: exited `0` (`Server: Ruff All checks passed!`, `Client: eslint .`).
+- [x] `npm run typecheck`: exited `0` (`Client: tsc --noEmit`).
+- [x] `npm run build`: exited `0` (`Hardhat compile`, `Python compileall`, `Client: tsc -b && vite build -> 1690 modules transformed`).
+- [x] `npm run test`: exited `0` (`Contracts: 0 passing`, `Server: 12 passed in 9.07s`, `Client: 10 passed`).
+
+### Handoff Notes
+- All 12 operational tables are live in `public_fund_db` (ready to inspect in DBeaver).
+- Ready to execute **Phase 4 (`Task 4`) — Authentication, Live-DB RBAC, and Platform Admin Users** (both Server auth/RBAC + Client login & Platform Admin UI).

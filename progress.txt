@@ -12,3 +12,8 @@
 [2026-12-25 19:54] Built server/app/core/ (config.py, 4-stream redacted logging.py, RFC 7807 exceptions.py), server/app/db/session.py (SQLAlchemy 2.0 async + check_db_connection), api_router + /health & /api/v1/health, and create_app() factory
 [2026-12-25 19:54] Verified live PostgreSQL 16 SELECT 1 (True) and root backpressure: npm run lint (0), npm run typecheck (0), npm run build (0), npm run test (0 — Server 8 passed, Client 10 passed)
 [2026-12-25 19:55] Completed: Task 2 - Phase 2 — Server Foundation, Config, Logging, and RFC 7807 Errors
+
+[2026-12-25 20:15] Started: Task 3 - Phase 3 — PostgreSQL Schema, ORM Models, and Alembic Migrations
+[2026-12-25 20:28] Built 8 domain enums + 12 SQLAlchemy 2.0 ORM models in server/app/models/, configured Alembic (alembic.ini, env.py, bc7ca7975e75_initial_schema.py), verified upgrade head -> downgrade base -> upgrade head on live PostgreSQL 16 (public_fund_db), and added isolated public_fund_test_db fixture + 4 schema/constraint pytest tests
+[2026-12-25 20:29] Verified root backpressure: npm run lint (0), npm run typecheck (0), npm run build (0), npm run test (0 — Server 12 passed, Client 10 passed)
+[2026-12-25 20:30] Completed: Task 3 - Phase 3 — PostgreSQL Schema, ORM Models, and Alembic Migrations
