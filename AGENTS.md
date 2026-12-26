@@ -36,6 +36,9 @@ docker compose up -d
 # Local Hardhat blockchain node (http://127.0.0.1:8545, chainId 31337)
 npm --prefix contracts run node
 
+# Deploy PublicFundTracker.sol onto the running Hardhat node (once after every Hardhat restart)
+npm --prefix contracts run deploy:local
+
 # Server (http://127.0.0.1:8000) — run from server/
 Set-Location server
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

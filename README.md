@@ -36,13 +36,19 @@ docker compose up -d
 npm --prefix contracts run node
 ```
 
-### 3. Start FastAPI Server (`http://127.0.0.1:8000`)
+### 3. Deploy Smart Contract to Local Hardhat Node (run once after every Hardhat restart)
+In another terminal (while Hardhat node is running):
+```powershell
+npm --prefix contracts run deploy:local
+```
+
+### 4. Start FastAPI Server (`http://127.0.0.1:8000`)
 ```powershell
 Set-Location server
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-### 4. Start Vite Client (`http://127.0.0.1:5173`)
+### 5. Start Vite Client (`http://127.0.0.1:5173`)
 ```powershell
 npm --prefix client run dev
 ```
