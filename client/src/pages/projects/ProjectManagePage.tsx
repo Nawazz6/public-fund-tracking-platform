@@ -1079,9 +1079,6 @@ export function ProjectManagePage() {
                 disabled={allocating}
                 invalid={Boolean(budgetError)}
               />
-              <span className="text-xs text-muted-foreground">
-                Digits 0–9 only · adjuster steps by 1,000
-              </span>
             </div>
 
             <DialogFooter className="pt-2">

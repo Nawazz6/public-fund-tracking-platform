@@ -574,14 +574,11 @@ export function ProjectCreatePage() {
                         className="flex-1"
                       />
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                      <span>Digits 0–9 only · adjuster steps by 1,000</span>
-                      {totalBudget && Number(totalBudget) > 0 ? (
-                        <span className="font-medium text-foreground tabular-nums">
-                          {formatCurrency(totalBudget, currency)}
-                        </span>
-                      ) : null}
-                    </div>
+                    {totalBudget && Number(totalBudget) > 0 ? (
+                      <p className="text-xs font-medium text-foreground tabular-nums">
+                        {formatCurrency(totalBudget, currency)}
+                      </p>
+                    ) : null}
                     {fieldErrors.total_budget ? (
                       <p className="text-xs text-danger">{fieldErrors.total_budget}</p>
                     ) : null}
