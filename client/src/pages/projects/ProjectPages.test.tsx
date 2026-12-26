@@ -33,7 +33,11 @@ function makeProject(overrides: Partial<Project> = {}): Project {
     name: 'East Ring Road Upgrade',
     description: 'Four-lane resurfacing and stormwater drainage upgrade along East Ring Road.',
     category: 'Roads',
+    state: 'Maharashtra',
+    city: 'Pune',
     region_district: 'Pune District',
+    site_address: 'Survey No. 42, East Ring Road Corridor, Hadapsar, Pune 411028',
+    currency: 'INR',
     total_budget: '1000000.00',
     allocated_budget: '600000.00',
     disbursed_amount: '250000.00',
@@ -87,7 +91,7 @@ describe('Phase 8 project management pages', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders project list metrics and hides New project for Auditors', async () => {
+  it('renders project list metrics in INR with city/state location and hides New project for Auditors', async () => {
     vi.spyOn(projectService, 'list').mockResolvedValue({
       items: [makeProject()],
       total: 1,
@@ -99,13 +103,15 @@ describe('Phase 8 project management pages', () => {
 
     expect(await screen.findByText('East Ring Road Upgrade')).toBeInTheDocument();
     expect(screen.getByText('PRJ-RD-101 · #7')).toBeInTheDocument();
+    expect(screen.getByText('Pune, Maharashtra')).toBeInTheDocument();
+    expect(screen.getByText('₹6,00,000')).toBeInTheDocument();
     expect(screen.getByText('25%')).toBeInTheDocument();
     expect(screen.getByText('40%')).toBeInTheDocument();
     expect(screen.getByText('Rajesh Sharma')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'New project' })).not.toBeInTheDocument();
   });
 
-  it('validates project creation form fields across both steps and navigates on submit', async () => {
+  it('clears red field warnings on typing, enforces digits-only budget with +/-1000 stepper and INR default', async () => {
     const createdProject = makeProject({
       id: '33333333-3333-3333-3333-333333333333',
       status: 'Draft',
@@ -116,32 +122,55 @@ describe('Phase 8 project management pages', () => {
     });
     const createSpy = vi.spyOn(projectService, 'create').mockResolvedValue(createdProject);
     vi.spyOn(projectService, 'get').mockResolvedValue(createdProject);
+    vi.spyOn(projectService, 'listOfficers').mockResolvedValue([]);
 
     renderRoutes('/projects/new', 'GOVERNMENT_ADMIN');
 
-    // Step 1 empty submit shows client validation errors and stays on Step 1
+    // Step 1 empty submit shows per-field red warnings
     fireEvent.click(screen.getByRole('button', { name: 'Continue to budget' }));
     expect(await screen.findByText('Project name must be at least 3 characters.')).toBeInTheDocument();
+    expect(screen.getByText('State must be at least 2 characters.')).toBeInTheDocument();
+    expect(screen.getByText('City must be at least 2 characters.')).toBeInTheDocument();
+    expect(screen.getByText('Enter the street or site address (at least 5 characters).')).toBeInTheDocument();
     expect(createSpy).not.toHaveBeenCalled();
 
-    // Fill Step 1 validly and advance
-    fireEvent.change(screen.getByLabelText('Project name'), {
-      target: { value: 'East Ring Road Upgrade' },
-    });
-    fireEvent.change(screen.getByLabelText('Region / district'), {
+    // Typing into Project name immediately clears its red warning while others remain
+    const nameInput = screen.getByLabelText('Project name');
+    fireEvent.change(nameInput, { target: { value: 'East Ring Road Upgrade' } });
+    expect(screen.queryByText('Project name must be at least 3 characters.')).not.toBeInTheDocument();
+    expect(screen.getByText('State must be at least 2 characters.')).toBeInTheDocument();
+
+    // Fill remaining Step 1 structured address + scope fields and advance
+    fireEvent.change(screen.getByLabelText('State'), { target: { value: 'Maharashtra' } });
+    expect(screen.queryByText('State must be at least 2 characters.')).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Pune' } });
+    fireEvent.change(screen.getByLabelText('District / region'), {
       target: { value: 'Pune District' },
+    });
+    fireEvent.change(screen.getByLabelText('Site / project address'), {
+      target: { value: 'Survey No. 42, East Ring Road Corridor, Hadapsar, Pune 411028' },
     });
     fireEvent.change(screen.getByLabelText('Scope description'), {
       target: { value: 'Four-lane resurfacing and stormwater drainage upgrade along East Ring Road.' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Continue to budget' }));
 
-    expect(await screen.findByLabelText('Total approved budget (USD)')).toBeInTheDocument();
+    const budgetInput = await screen.findByLabelText('Total approved budget');
+    expect(screen.getByLabelText('Budget currency')).toHaveTextContent('INR (₹)');
 
-    // Step 2 invalid date range blocks submission
-    fireEvent.change(screen.getByLabelText('Total approved budget (USD)'), {
-      target: { value: '1000000' },
-    });
+    // Digits-only enforcement strips letters, decimals, and symbols
+    fireEvent.change(budgetInput, { target: { value: '99ab$!@#9000.55e+' } });
+    expect(budgetInput).toHaveValue('99900055');
+
+    // Step adjuster increases and decreases strictly by 1,000
+    fireEvent.change(budgetInput, { target: { value: '1000000' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Increase amount by 1,000' }));
+    expect(budgetInput).toHaveValue('1001000');
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease amount by 1,000' }));
+    expect(budgetInput).toHaveValue('1000000');
+
+    // Step 2 invalid date range blocks submission, then clears immediately when fixed
     fireEvent.change(screen.getByLabelText('Start date'), {
       target: { value: '2026-06-01' },
     });
@@ -155,17 +184,24 @@ describe('Phase 8 project management pages', () => {
     ).toBeInTheDocument();
     expect(createSpy).not.toHaveBeenCalled();
 
-    // Fix date and submit
     fireEvent.change(screen.getByLabelText('Expected end date'), {
       target: { value: '2026-12-31' },
     });
+    expect(
+      screen.queryByText('Expected end date must be on or after the start date.'),
+    ).not.toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: 'Create project' }));
 
     await waitFor(() => {
       expect(createSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'East Ring Road Upgrade',
+          state: 'Maharashtra',
+          city: 'Pune',
           region_district: 'Pune District',
+          site_address: 'Survey No. 42, East Ring Road Corridor, Hadapsar, Pune 411028',
+          currency: 'INR',
           total_budget: '1000000.00',
           start_date: '2026-06-01',
           expected_end_date: '2026-12-31',
@@ -178,7 +214,7 @@ describe('Phase 8 project management pages', () => {
     ).toBeInTheDocument();
   });
 
-  it('allocates budget to activate a Draft project and loads the Audit Trail tab', async () => {
+  it('preloads officers for smooth modal, allocates INR budget, and loads the Audit Trail tab', async () => {
     const draftWithOfficer = makeProject({
       status: 'Draft',
       allocated_budget: '0.00',
@@ -193,6 +229,13 @@ describe('Phase 8 project management pages', () => {
     });
 
     vi.spyOn(projectService, 'get').mockResolvedValue(draftWithOfficer);
+    const officersSpy = vi.spyOn(projectService, 'listOfficers').mockResolvedValue([
+      {
+        id: '22222222-2222-2222-2222-222222222222',
+        full_name: 'Rajesh Sharma',
+        email: 'officer@publicfunds.gov',
+      },
+    ]);
     const allocSpy = vi
       .spyOn(projectService, 'allocateBudget')
       .mockResolvedValue(activeAfterBudget);
@@ -200,6 +243,7 @@ describe('Phase 8 project management pages', () => {
       project_id: draftWithOfficer.id,
       project_on_chain_id: 7,
       project_name: draftWithOfficer.name,
+      project_currency: 'INR',
       total: 1,
       page: 1,
       page_size: 50,
@@ -224,6 +268,11 @@ describe('Phase 8 project management pages', () => {
     expect(await screen.findByText('East Ring Road Upgrade')).toBeInTheDocument();
     expect(screen.getByText(/Project activation prerequisites/i)).toBeInTheDocument();
 
+    // Officers are pre-fetched on mount so opening Assign Officer dialog has zero layout jump
+    await waitFor(() => {
+      expect(officersSpy).toHaveBeenCalledTimes(1);
+    });
+
     // Open Allocate budget dialog and submit
     fireEvent.click(screen.getByRole('button', { name: 'Allocate budget' }));
     const dialog = await screen.findByRole('dialog');
@@ -234,10 +283,10 @@ describe('Phase 8 project management pages', () => {
     });
 
     expect(
-      await screen.findByText(/Allocated \$1,000,000 on-chain\. Project is now Active\./i),
+      await screen.findByText(/Allocated ₹10,00,000 on-chain\. Project is now Active\./i),
     ).toBeInTheDocument();
 
-    // Switch to Audit trail tab and verify timeline loads
+    // Switch to Audit trail tab and verify timeline renders INR amount
     const auditTab = screen.getByRole('tab', { name: 'Audit trail' });
     fireEvent.mouseDown(auditTab, { button: 0, ctrlKey: false });
     fireEvent.click(auditTab);
@@ -251,5 +300,6 @@ describe('Phase 8 project management pages', () => {
     });
 
     expect(await screen.findByText('Project created')).toBeInTheDocument();
+    expect(screen.getByText(/anchored with budget ₹10,00,000\./i)).toBeInTheDocument();
   });
 });

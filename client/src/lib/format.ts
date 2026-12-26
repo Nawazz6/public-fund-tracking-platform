@@ -1,3 +1,5 @@
+import type { ProjectCurrency } from '@/types/project';
+
 export function toNumber(value: string | number | null | undefined): number {
   if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
   if (typeof value === 'string') {
@@ -7,14 +9,37 @@ export function toNumber(value: string | number | null | undefined): number {
   return 0;
 }
 
-export function formatCurrency(value: string | number | null | undefined): string {
+export function normalizeCurrency(currency?: string | null): ProjectCurrency {
+  return currency === 'USD' ? 'USD' : 'INR';
+}
+
+export function currencySymbol(currency?: string | null): string {
+  return normalizeCurrency(currency) === 'USD' ? '$' : '₹';
+}
+
+export function formatCurrency(
+  value: string | number | null | undefined,
+  currency: string | null | undefined = 'INR',
+): string {
   const num = toNumber(value);
-  return new Intl.NumberFormat('en-US', {
+  const code = normalizeCurrency(currency);
+  const locale = code === 'INR' ? 'en-IN' : 'en-US';
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: 'USD',
+    currency: code,
     minimumFractionDigits: num % 1 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(num);
+}
+
+export function formatProjectLocation(project: {
+  city?: string;
+  state?: string;
+  region_district?: string;
+}): string {
+  const parts = [project.city?.trim(), project.state?.trim()].filter(Boolean);
+  if (parts.length > 0) return parts.join(', ');
+  return project.region_district?.trim() || '—';
 }
 
 export function formatDate(value: string | null | undefined): string {

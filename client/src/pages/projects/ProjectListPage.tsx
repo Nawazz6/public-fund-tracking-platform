@@ -24,7 +24,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
-import { formatCurrency, formatPercent } from '@/lib/format';
+import { formatCurrency, formatPercent, formatProjectLocation } from '@/lib/format';
 import type { Role } from '@/lib/roles';
 import { projectStatusVariant } from '@/pages/projects/projectStatus';
 import { extractApiError } from '@/services/api';
@@ -197,7 +197,7 @@ export function ProjectListPage() {
                   setSearchInput(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Search by project name, code, or region"
+                placeholder="Search by project name, code, city, state, or district"
                 aria-label="Search projects"
                 className="pl-9"
               />
@@ -250,8 +250,8 @@ export function ProjectListPage() {
                   setRegionInput(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Region / district"
-                aria-label="Filter by region"
+                placeholder="State / city / district"
+                aria-label="Filter by location"
                 className="w-[160px]"
               />
 
@@ -309,7 +309,7 @@ export function ProjectListPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Project</TableHead>
-                    <TableHead>Category &amp; region</TableHead>
+                    <TableHead>Category &amp; location</TableHead>
                     <TableHead>Allocated / budget</TableHead>
                     <TableHead>Financial vs physical</TableHead>
                     <TableHead>Officer</TableHead>
@@ -338,17 +338,17 @@ export function ProjectListPage() {
                         <div className="flex flex-col gap-0.5">
                           <span className="text-sm text-foreground">{project.category}</span>
                           <span className="text-xs text-muted-foreground">
-                            {project.region_district}
+                            {formatProjectLocation(project)}
                           </span>
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col gap-0.5 tabular-nums">
                           <span className="text-sm font-medium text-foreground">
-                            {formatCurrency(project.allocated_budget)}
+                            {formatCurrency(project.allocated_budget, project.currency)}
                           </span>
                           <span className="text-xs text-muted-foreground">
-                            of {formatCurrency(project.total_budget)}
+                            of {formatCurrency(project.total_budget, project.currency)}
                           </span>
                         </div>
                       </TableCell>

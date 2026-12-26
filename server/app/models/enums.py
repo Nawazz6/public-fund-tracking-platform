@@ -15,6 +15,11 @@ class ProjectStatus(StrEnum):
     COMPLETED = "Completed"
 
 
+class ProjectCurrency(StrEnum):
+    INR = "INR"
+    USD = "USD"
+
+
 class MilestoneStatus(StrEnum):
     ACTIVE = "Active"
     MISSED_OVERDUE = "Missed/Overdue"

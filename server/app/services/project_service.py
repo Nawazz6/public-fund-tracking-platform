@@ -14,7 +14,13 @@ from app.blockchain.relayer import (
 )
 from app.core.exceptions import AppError
 from app.core.logging import get_stream_logger
-from app.models.enums import FundReleaseStatus, MilestoneStatus, ProjectStatus, UserRole
+from app.models.enums import (
+    FundReleaseStatus,
+    MilestoneStatus,
+    ProjectCurrency,
+    ProjectStatus,
+    UserRole,
+)
 from app.models.fund_release import FundRelease
 from app.models.milestone import Milestone
 from app.models.progress import ProjectProgress
@@ -197,7 +203,11 @@ def _serialize_project(
         name=project.name,
         description=project.description,
         category=project.category,
+        state=project.state,
+        city=project.city,
         region_district=project.region_district,
+        site_address=project.site_address,
+        currency=ProjectCurrency(project.currency),
         total_budget=project.total_budget,
         allocated_budget=project.allocated_budget,
         disbursed_amount=effective_disbursed,
@@ -284,8 +294,13 @@ async def list_projects(
 
     if region_district:
         region_term = f"%{region_district.strip()}%"
-        stmt = stmt.where(Project.region_district.ilike(region_term))
-        count_stmt = count_stmt.where(Project.region_district.ilike(region_term))
+        location_clause = or_(
+            Project.region_district.ilike(region_term),
+            Project.state.ilike(region_term),
+            Project.city.ilike(region_term),
+        )
+        stmt = stmt.where(location_clause)
+        count_stmt = count_stmt.where(location_clause)
 
     if search:
         term = f"%{search.strip()}%"
@@ -293,6 +308,9 @@ async def list_projects(
             Project.name.ilike(term),
             Project.project_code.ilike(term),
             Project.region_district.ilike(term),
+            Project.state.ilike(term),
+            Project.city.ilike(term),
+            Project.site_address.ilike(term),
             Project.category.ilike(term),
         )
         stmt = stmt.where(search_clause)
@@ -377,7 +395,11 @@ async def create_project(
             name=payload.name,
             description=payload.description,
             category=payload.category,
+            state=payload.state,
+            city=payload.city,
             region_district=payload.region_district,
+            site_address=payload.site_address,
+            currency=payload.currency.value,
             total_budget=payload.total_budget,
             allocated_budget=Decimal("0.00"),
             disbursed_amount=Decimal("0.00"),
@@ -458,8 +480,14 @@ async def update_project(
         project.description = payload.description
     if "category" in fields_set and payload.category is not None:
         project.category = payload.category
+    if "state" in fields_set and payload.state is not None:
+        project.state = payload.state
+    if "city" in fields_set and payload.city is not None:
+        project.city = payload.city
     if "region_district" in fields_set and payload.region_district is not None:
         project.region_district = payload.region_district
+    if "site_address" in fields_set and payload.site_address is not None:
+        project.site_address = payload.site_address
 
     await db.commit()
     loaded = await _load_project_or_404(db, project.id)

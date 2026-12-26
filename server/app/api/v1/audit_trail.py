@@ -79,6 +79,7 @@ async def get_project_audit_trail(
         project_id=project.id,
         project_on_chain_id=project.on_chain_id,
         project_name=project.name,
+        project_currency=project.currency,
         items=[AuditTrailEventItem.model_validate(event) for event in events],
         total=total,
         page=page,

@@ -21,6 +21,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { AuditTrailTimeline } from '@/components/shared/AuditTrailTimeline';
+import { BudgetAmountInput } from '@/components/shared/BudgetAmountInput';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -46,7 +47,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/useAuth';
-import { formatCurrency, formatDate, formatPercent, toNumber, truncateHex } from '@/lib/format';
+import {
+  formatCurrency,
+  formatDate,
+  formatPercent,
+  formatProjectLocation,
+  toNumber,
+  truncateHex,
+} from '@/lib/format';
 import { projectStatusVariant } from '@/pages/projects/projectStatus';
 import { extractApiError } from '@/services/api';
 import { auditTrailService } from '@/services/auditTrailService';
@@ -65,13 +73,24 @@ interface NavigationState {
   txHash?: string | null;
 }
 
-const DECIMAL_AMOUNT_REGEX = /^\d+(\.\d{1,2})?$/;
+const DIGITS_ONLY_REGEX = /^[0-9]+$/;
 
 const editProjectSchema = z.object({
   name: z.string().trim().min(3, 'Project name must be at least 3 characters.').max(255),
   description: z.string().trim().min(10, 'Description must be at least 10 characters.').max(4000),
   category: z.string().trim().min(2, 'Select a category.'),
-  region_district: z.string().trim().min(2, 'Region must be at least 2 characters.').max(100),
+  state: z.string().trim().min(2, 'State must be at least 2 characters.').max(100),
+  city: z.string().trim().min(2, 'City must be at least 2 characters.').max(100),
+  region_district: z
+    .string()
+    .trim()
+    .min(2, 'District or region must be at least 2 characters.')
+    .max(100),
+  site_address: z
+    .string()
+    .trim()
+    .min(5, 'Enter the street or site address (at least 5 characters).')
+    .max(500),
   expected_end_date: z.string().min(1, 'Select an expected end date.'),
 });
 
@@ -111,9 +130,10 @@ export function ProjectManagePage() {
   const [budgetError, setBudgetError] = useState<string | null>(null);
   const [allocating, setAllocating] = useState(false);
 
-  // Assign officer dialog state
+  // Assign officer dialog state (officers pre-fetched on mount so dialog opens smoothly)
   const [officerOpen, setOfficerOpen] = useState(false);
   const [officers, setOfficers] = useState<OfficerOption[]>([]);
+  const [officersLoaded, setOfficersLoaded] = useState(false);
   const [officersLoading, setOfficersLoading] = useState(false);
   const [selectedOfficerId, setSelectedOfficerId] = useState('');
   const [officerError, setOfficerError] = useState<string | null>(null);
@@ -124,7 +144,10 @@ export function ProjectManagePage() {
   const [editName, setEditName] = useState('');
   const [editDescription, setEditDescription] = useState('');
   const [editCategory, setEditCategory] = useState('');
+  const [editStateName, setEditStateName] = useState('');
+  const [editCity, setEditCity] = useState('');
   const [editRegion, setEditRegion] = useState('');
+  const [editSiteAddress, setEditSiteAddress] = useState('');
   const [editEndDate, setEditEndDate] = useState('');
   const [editFieldErrors, setEditFieldErrors] = useState<Record<string, string>>({});
   const [editError, setEditError] = useState<string | null>(null);
@@ -149,6 +172,20 @@ export function ProjectManagePage() {
       setLoading(false);
     }
   }, [id]);
+
+  const prefetchOfficers = useCallback(async () => {
+    if (!isGovAdmin) return;
+    setOfficersLoading(true);
+    try {
+      const list = await projectService.listOfficers();
+      setOfficers(list);
+      setOfficersLoaded(true);
+    } catch {
+      // Errors will be surfaced if the user explicitly opens the Assign Officer modal.
+    } finally {
+      setOfficersLoading(false);
+    }
+  }, [isGovAdmin]);
 
   const fetchAuditTrail = useCallback(async () => {
     if (!id) return;
@@ -176,10 +213,26 @@ export function ProjectManagePage() {
   }, [fetchProject]);
 
   useEffect(() => {
+    if (isGovAdmin && project && project.status !== 'Completed' && !officersLoaded) {
+      void prefetchOfficers();
+    }
+  }, [isGovAdmin, project, officersLoaded, prefetchOfficers]);
+
+  useEffect(() => {
     if (activeTab === 'audit-trail' && !auditLoaded && !auditLoading) {
       void fetchAuditTrail();
     }
   }, [activeTab, auditLoaded, auditLoading, fetchAuditTrail]);
+
+  function clearEditFieldError(field: string) {
+    setEditError(null);
+    setEditFieldErrors((prev) => {
+      if (!(field in prev)) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
 
   async function handleCopyTx(txHash: string) {
     try {
@@ -195,30 +248,40 @@ export function ProjectManagePage() {
     if (!project) return;
     const remaining = Math.max(
       0,
-      toNumber(project.total_budget) - toNumber(project.allocated_budget),
+      Math.floor(toNumber(project.total_budget) - toNumber(project.allocated_budget)),
     );
-    setBudgetAmount(remaining > 0 ? remaining.toFixed(2) : '');
+    setBudgetAmount(remaining > 0 ? String(remaining) : '');
     setBudgetError(null);
     setBudgetOpen(true);
   }
 
-  async function openOfficerDialog() {
+  function openOfficerDialog() {
     if (!project) return;
-    setSelectedOfficerId(project.assigned_officer_id ?? '');
+    const defaultId =
+      project.assigned_officer_id ?? (officers.length === 1 ? officers[0].id : '');
+    setSelectedOfficerId(defaultId);
     setOfficerError(null);
     setOfficerOpen(true);
-    setOfficersLoading(true);
-    try {
-      const list = await projectService.listOfficers();
-      setOfficers(list);
-      if (!project.assigned_officer_id && list.length === 1) {
-        setSelectedOfficerId(list[0].id);
-      }
-    } catch (error) {
-      const parsed = extractApiError(error, 'Failed to load active Department Officers.');
-      setOfficerError(parsed.message);
-    } finally {
-      setOfficersLoading(false);
+
+    // Only fetch if not preloaded yet, avoiding mid-animation layout shifts.
+    if (!officersLoaded && !officersLoading) {
+      setOfficersLoading(true);
+      void projectService
+        .listOfficers()
+        .then((list) => {
+          setOfficers(list);
+          setOfficersLoaded(true);
+          if (!project.assigned_officer_id && list.length === 1) {
+            setSelectedOfficerId(list[0].id);
+          }
+        })
+        .catch((error) => {
+          const parsed = extractApiError(error, 'Failed to load active Department Officers.');
+          setOfficerError(parsed.message);
+        })
+        .finally(() => {
+          setOfficersLoading(false);
+        });
     }
   }
 
@@ -227,7 +290,10 @@ export function ProjectManagePage() {
     setEditName(project.name);
     setEditDescription(project.description);
     setEditCategory(project.category);
+    setEditStateName(project.state);
+    setEditCity(project.city);
     setEditRegion(project.region_district);
+    setEditSiteAddress(project.site_address);
     setEditEndDate(project.expected_end_date);
     setEditFieldErrors({});
     setEditError(null);
@@ -240,8 +306,8 @@ export function ProjectManagePage() {
     setBudgetError(null);
 
     const trimmed = budgetAmount.trim();
-    if (!DECIMAL_AMOUNT_REGEX.test(trimmed) || Number(trimmed) <= 0) {
-      setBudgetError('Enter a positive amount with up to 2 decimal places.');
+    if (!DIGITS_ONLY_REGEX.test(trimmed) || Number(trimmed) <= 0) {
+      setBudgetError('Enter a positive whole-number amount using digits 0–9 only.');
       return;
     }
 
@@ -250,7 +316,7 @@ export function ProjectManagePage() {
     );
     if (Number(trimmed) > remaining) {
       setBudgetError(
-        `Amount exceeds remaining unallocated budget (${formatCurrency(remaining)}).`,
+        `Amount exceeds remaining unallocated budget (${formatCurrency(remaining, project.currency)}).`,
       );
       return;
     }
@@ -266,8 +332,8 @@ export function ProjectManagePage() {
       setFeedback({
         tone: 'success',
         message: becameActive
-          ? `Allocated ${formatCurrency(trimmed)} on-chain. Project is now Active.`
-          : `Allocated ${formatCurrency(trimmed)} and anchored BudgetAllocated on-chain.`,
+          ? `Allocated ${formatCurrency(trimmed, updated.currency)} on-chain. Project is now Active.`
+          : `Allocated ${formatCurrency(trimmed, updated.currency)} and anchored BudgetAllocated on-chain.`,
         txHash: updated.latest_tx_hash,
       });
       if (activeTab === 'audit-trail') {
@@ -322,7 +388,10 @@ export function ProjectManagePage() {
       name: editName,
       description: editDescription,
       category: editCategory,
+      state: editStateName,
+      city: editCity,
       region_district: editRegion,
+      site_address: editSiteAddress,
       expected_end_date: editEndDate,
     });
     if (!parsed.success) {
@@ -434,6 +503,7 @@ export function ProjectManagePage() {
   );
   const hasOfficer = project.assigned_officer !== null;
   const hasBudget = allocatedBudgetNum > 0;
+  const currency = project.currency;
 
   return (
     <div className="flex flex-col gap-6">
@@ -451,7 +521,7 @@ export function ProjectManagePage() {
             ) : null}
             <span className="inline-flex items-center gap-1">
               <MapPin className="size-3.5" aria-hidden="true" />
-              {project.region_district}
+              {formatProjectLocation(project)}
             </span>
             <span>{project.category}</span>
             <span className="inline-flex items-center gap-1 tabular-nums">
@@ -476,7 +546,7 @@ export function ProjectManagePage() {
               <Wallet aria-hidden="true" />
               Allocate budget
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => void openOfficerDialog()}>
+            <Button variant="secondary" size="sm" onClick={openOfficerDialog}>
               <UserCheck aria-hidden="true" />
               {hasOfficer ? 'Reassign officer' : 'Assign officer'}
             </Button>
@@ -578,7 +648,7 @@ export function ProjectManagePage() {
                   </div>
                 </div>
                 {isGovAdmin && !hasOfficer ? (
-                  <Button variant="secondary" size="sm" onClick={() => void openOfficerDialog()}>
+                  <Button variant="secondary" size="sm" onClick={openOfficerDialog}>
                     Assign
                   </Button>
                 ) : null}
@@ -597,7 +667,7 @@ export function ProjectManagePage() {
                     </span>
                     <span className="text-xs text-muted-foreground tabular-nums">
                       {hasBudget
-                        ? `${formatCurrency(project.allocated_budget)} allocated`
+                        ? `${formatCurrency(project.allocated_budget, currency)} allocated`
                         : 'No budget allocated yet'}
                     </span>
                   </div>
@@ -632,9 +702,9 @@ export function ProjectManagePage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Card>
               <CardContent className="flex flex-col gap-1 p-5">
-                <span className="text-xs text-muted-foreground">Total budget</span>
+                <span className="text-xs text-muted-foreground">Total budget ({currency})</span>
                 <span className="text-2xl font-medium tabular-nums">
-                  {formatCurrency(project.total_budget)}
+                  {formatCurrency(project.total_budget, currency)}
                 </span>
               </CardContent>
             </Card>
@@ -642,7 +712,7 @@ export function ProjectManagePage() {
               <CardContent className="flex flex-col gap-1 p-5">
                 <span className="text-xs text-muted-foreground">Allocated budget</span>
                 <span className="text-2xl font-medium tabular-nums">
-                  {formatCurrency(project.allocated_budget)}
+                  {formatCurrency(project.allocated_budget, currency)}
                 </span>
                 <span className="text-xs text-muted-foreground tabular-nums">
                   {formatPercent(allocatedPct)} of ceiling
@@ -653,7 +723,7 @@ export function ProjectManagePage() {
               <CardContent className="flex flex-col gap-1 p-5">
                 <span className="text-xs text-muted-foreground">Approved disbursed</span>
                 <span className="text-2xl font-medium tabular-nums">
-                  {formatCurrency(project.approved_released_amount)}
+                  {formatCurrency(project.approved_released_amount, currency)}
                 </span>
                 <span className="text-xs text-muted-foreground tabular-nums">
                   {formatPercent(project.financial_utilization_pct)} utilization
@@ -700,8 +770,8 @@ export function ProjectManagePage() {
                   />
                 </div>
                 <p className="text-xs text-muted-foreground tabular-nums">
-                  {formatCurrency(project.approved_released_amount)} approved releases ÷{' '}
-                  {formatCurrency(project.total_budget)} total budget
+                  {formatCurrency(project.approved_released_amount, currency)} approved releases ÷{' '}
+                  {formatCurrency(project.total_budget, currency)} total budget
                 </p>
               </div>
 
@@ -729,7 +799,7 @@ export function ProjectManagePage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Project profile</CardTitle>
+              <CardTitle>Project profile &amp; site address</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-5">
               <div>
@@ -740,6 +810,26 @@ export function ProjectManagePage() {
               </div>
 
               <dl className="grid grid-cols-1 gap-4 border-t pt-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                <div className="sm:col-span-2 lg:col-span-3">
+                  <dt className="text-xs text-muted-foreground">Site / project address</dt>
+                  <dd className="mt-1 text-foreground">
+                    {project.site_address || (
+                      <span className="text-muted-foreground">Not specified yet</span>
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">State</dt>
+                  <dd className="mt-1 text-foreground">{project.state || '—'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">City</dt>
+                  <dd className="mt-1 text-foreground">{project.city || '—'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">District / region</dt>
+                  <dd className="mt-1 text-foreground">{project.region_district}</dd>
+                </div>
                 <div>
                   <dt className="text-xs text-muted-foreground">Assigned Department Officer</dt>
                   <dd className="mt-1 font-medium text-foreground">
@@ -781,8 +871,8 @@ export function ProjectManagePage() {
                   <dd className="mt-1 text-foreground">{project.category}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Region / district</dt>
-                  <dd className="mt-1 text-foreground">{project.region_district}</dd>
+                  <dt className="text-xs text-muted-foreground">Budget currency</dt>
+                  <dd className="mt-1 font-mono text-xs text-foreground">{currency}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-muted-foreground">Last updated</dt>
@@ -840,7 +930,7 @@ export function ProjectManagePage() {
           <Card>
             <CardHeader className="flex flex-row items-start justify-between gap-4">
               <div>
-                <CardTitle>Budget allocation &amp; disbursement summary</CardTitle>
+                <CardTitle>Budget allocation &amp; disbursement summary ({currency})</CardTitle>
                 <CardDescription>
                   Financial utilization is computed strictly from approved fund releases divided by
                   total project budget.
@@ -858,25 +948,25 @@ export function ProjectManagePage() {
                 <div className="rounded-lg border p-4">
                   <dt className="text-xs text-muted-foreground">Total budget ceiling</dt>
                   <dd className="mt-1 text-xl font-medium tabular-nums text-foreground">
-                    {formatCurrency(project.total_budget)}
+                    {formatCurrency(project.total_budget, currency)}
                   </dd>
                 </div>
                 <div className="rounded-lg border p-4">
                   <dt className="text-xs text-muted-foreground">Allocated budget</dt>
                   <dd className="mt-1 text-xl font-medium tabular-nums text-foreground">
-                    {formatCurrency(project.allocated_budget)}
+                    {formatCurrency(project.allocated_budget, currency)}
                   </dd>
                 </div>
                 <div className="rounded-lg border p-4">
                   <dt className="text-xs text-muted-foreground">Remaining unallocated</dt>
                   <dd className="mt-1 text-xl font-medium tabular-nums text-subtle">
-                    {formatCurrency(remainingBudgetNum)}
+                    {formatCurrency(remainingBudgetNum, currency)}
                   </dd>
                 </div>
                 <div className="rounded-lg border p-4">
                   <dt className="text-xs text-muted-foreground">Approved fund releases</dt>
                   <dd className="mt-1 text-xl font-medium tabular-nums text-success">
-                    {formatCurrency(project.approved_released_amount)}
+                    {formatCurrency(project.approved_released_amount, currency)}
                   </dd>
                 </div>
                 <div className="rounded-lg border p-4">
@@ -923,6 +1013,7 @@ export function ProjectManagePage() {
 
           <AuditTrailTimeline
             events={auditEvents}
+            currency={currency}
             loading={auditLoading}
             error={auditError}
             onRetry={() => void fetchAuditTrail()}
@@ -956,36 +1047,41 @@ export function ProjectManagePage() {
               <div>
                 <dt className="text-muted-foreground">Total ceiling</dt>
                 <dd className="mt-0.5 font-medium text-foreground">
-                  {formatCurrency(project.total_budget)}
+                  {formatCurrency(project.total_budget, currency)}
                 </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Allocated</dt>
                 <dd className="mt-0.5 font-medium text-foreground">
-                  {formatCurrency(project.allocated_budget)}
+                  {formatCurrency(project.allocated_budget, currency)}
                 </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Remaining</dt>
                 <dd className="mt-0.5 font-medium text-accent">
-                  {formatCurrency(remainingBudgetNum)}
+                  {formatCurrency(remainingBudgetNum, currency)}
                 </dd>
               </div>
             </dl>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="allocate-amount">Allocation amount (USD)</Label>
-              <Input
+              <Label htmlFor="allocate-amount">Allocation amount ({currency})</Label>
+              <BudgetAmountInput
                 id="allocate-amount"
-                type="number"
-                step="0.01"
-                min="0.01"
-                max={remainingBudgetNum}
                 value={budgetAmount}
-                onChange={(e) => setBudgetAmount(e.target.value)}
-                className="tabular-nums"
+                onChange={(digits) => {
+                  setBudgetAmount(digits);
+                  setBudgetError(null);
+                }}
+                currency={currency}
+                step={1000}
+                max={remainingBudgetNum}
                 disabled={allocating}
+                invalid={Boolean(budgetError)}
               />
+              <span className="text-xs text-muted-foreground">
+                Digits 0–9 only · adjuster steps by 1,000
+              </span>
             </div>
 
             <DialogFooter className="pt-2">
@@ -1036,34 +1132,43 @@ export function ProjectManagePage() {
               </div>
             ) : null}
 
-            {officersLoading ? (
-              <Skeleton className="h-9 w-full rounded-md" />
-            ) : officers.length === 0 ? (
-              <div className="rounded-lg border bg-muted/40 p-3.5 text-xs text-subtle">
-                No active Department Officer accounts were found. Ask the Platform Admin to create a
-                Department Officer account under Users first.
-              </div>
-            ) : (
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="select-officer">Department Officer</Label>
-                <Select
-                  value={selectedOfficerId}
-                  onValueChange={setSelectedOfficerId}
-                  disabled={assigning}
-                >
-                  <SelectTrigger id="select-officer">
-                    <SelectValue placeholder="Choose an active Department Officer" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {officers.map((officer) => (
-                      <SelectItem key={officer.id} value={officer.id}>
-                        {officer.full_name} ({officer.email})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
+            {/* Fixed min-height prevents layout jump during dialog-in animation */}
+            <div className="min-h-[68px]">
+              {officersLoading && !officersLoaded ? (
+                <div className="flex flex-col gap-1.5">
+                  <Label>Department Officer</Label>
+                  <Skeleton className="h-9 w-full rounded-md" />
+                </div>
+              ) : officers.length === 0 ? (
+                <div className="rounded-lg border bg-muted/40 p-3.5 text-xs text-subtle">
+                  No active Department Officer accounts were found. Ask the Platform Admin to create
+                  a Department Officer account under Users first.
+                </div>
+              ) : (
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="select-officer">Department Officer</Label>
+                  <Select
+                    value={selectedOfficerId}
+                    onValueChange={(value) => {
+                      setSelectedOfficerId(value);
+                      setOfficerError(null);
+                    }}
+                    disabled={assigning}
+                  >
+                    <SelectTrigger id="select-officer">
+                      <SelectValue placeholder="Choose an active Department Officer" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {officers.map((officer) => (
+                        <SelectItem key={officer.id} value={officer.id}>
+                          {officer.full_name} ({officer.email})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+            </div>
 
             <DialogFooter className="pt-2">
               <Button
@@ -1074,7 +1179,10 @@ export function ProjectManagePage() {
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={assigning || officersLoading || officers.length === 0}>
+              <Button
+                type="submit"
+                disabled={assigning || (officersLoading && !officersLoaded) || officers.length === 0}
+              >
                 {assigning ? (
                   <>
                     <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -1091,11 +1199,11 @@ export function ProjectManagePage() {
 
       {/* Edit Project Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit project details</DialogTitle>
             <DialogDescription>
-              Update descriptive metadata or extend the expected completion date.
+              Update descriptive metadata, site address, or extend the expected completion date.
             </DialogDescription>
           </DialogHeader>
 
@@ -1115,7 +1223,11 @@ export function ProjectManagePage() {
               <Input
                 id="edit-project-name"
                 value={editName}
-                onChange={(e) => setEditName(e.target.value)}
+                onChange={(e) => {
+                  setEditName(e.target.value);
+                  clearEditFieldError('name');
+                }}
+                aria-invalid={Boolean(editFieldErrors.name)}
                 disabled={savingEdit}
               />
               {editFieldErrors.name ? (
@@ -1126,7 +1238,14 @@ export function ProjectManagePage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="edit-project-category">Category</Label>
-                <Select value={editCategory} onValueChange={setEditCategory} disabled={savingEdit}>
+                <Select
+                  value={editCategory}
+                  onValueChange={(value) => {
+                    setEditCategory(value);
+                    clearEditFieldError('category');
+                  }}
+                  disabled={savingEdit}
+                >
                   <SelectTrigger id="edit-project-category">
                     <SelectValue />
                   </SelectTrigger>
@@ -1140,30 +1259,92 @@ export function ProjectManagePage() {
                 </Select>
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="edit-project-region">Region / district</Label>
+                <Label htmlFor="edit-project-end-date">Expected end date</Label>
                 <Input
-                  id="edit-project-region"
-                  value={editRegion}
-                  onChange={(e) => setEditRegion(e.target.value)}
+                  id="edit-project-end-date"
+                  type="date"
+                  value={editEndDate}
+                  onChange={(e) => {
+                    setEditEndDate(e.target.value);
+                    clearEditFieldError('expected_end_date');
+                  }}
+                  aria-invalid={Boolean(editFieldErrors.expected_end_date)}
                   disabled={savingEdit}
                 />
-                {editFieldErrors.region_district ? (
-                  <p className="text-xs text-danger">{editFieldErrors.region_district}</p>
+                {editFieldErrors.expected_end_date ? (
+                  <p className="text-xs text-danger">{editFieldErrors.expected_end_date}</p>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="edit-project-state">State</Label>
+                <Input
+                  id="edit-project-state"
+                  value={editStateName}
+                  onChange={(e) => {
+                    setEditStateName(e.target.value);
+                    clearEditFieldError('state');
+                  }}
+                  aria-invalid={Boolean(editFieldErrors.state)}
+                  disabled={savingEdit}
+                />
+                {editFieldErrors.state ? (
+                  <p className="text-xs text-danger">{editFieldErrors.state}</p>
+                ) : null}
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="edit-project-city">City</Label>
+                <Input
+                  id="edit-project-city"
+                  value={editCity}
+                  onChange={(e) => {
+                    setEditCity(e.target.value);
+                    clearEditFieldError('city');
+                  }}
+                  aria-invalid={Boolean(editFieldErrors.city)}
+                  disabled={savingEdit}
+                />
+                {editFieldErrors.city ? (
+                  <p className="text-xs text-danger">{editFieldErrors.city}</p>
                 ) : null}
               </div>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="edit-project-end-date">Expected end date</Label>
+              <Label htmlFor="edit-project-region">District / region</Label>
               <Input
-                id="edit-project-end-date"
-                type="date"
-                value={editEndDate}
-                onChange={(e) => setEditEndDate(e.target.value)}
+                id="edit-project-region"
+                value={editRegion}
+                onChange={(e) => {
+                  setEditRegion(e.target.value);
+                  clearEditFieldError('region_district');
+                }}
+                aria-invalid={Boolean(editFieldErrors.region_district)}
                 disabled={savingEdit}
               />
-              {editFieldErrors.expected_end_date ? (
-                <p className="text-xs text-danger">{editFieldErrors.expected_end_date}</p>
+              {editFieldErrors.region_district ? (
+                <p className="text-xs text-danger">{editFieldErrors.region_district}</p>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="edit-project-site-address">Site / project address</Label>
+              <Textarea
+                id="edit-project-site-address"
+                rows={2}
+                className="min-h-[68px]"
+                value={editSiteAddress}
+                onChange={(e) => {
+                  setEditSiteAddress(e.target.value);
+                  clearEditFieldError('site_address');
+                }}
+                aria-invalid={Boolean(editFieldErrors.site_address)}
+                disabled={savingEdit}
+              />
+              {editFieldErrors.site_address ? (
+                <p className="text-xs text-danger">{editFieldErrors.site_address}</p>
               ) : null}
             </div>
 
@@ -1173,7 +1354,11 @@ export function ProjectManagePage() {
                 id="edit-project-description"
                 rows={3}
                 value={editDescription}
-                onChange={(e) => setEditDescription(e.target.value)}
+                onChange={(e) => {
+                  setEditDescription(e.target.value);
+                  clearEditFieldError('description');
+                }}
+                aria-invalid={Boolean(editFieldErrors.description)}
                 disabled={savingEdit}
               />
               {editFieldErrors.description ? (

@@ -2,6 +2,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, Check, Landmark, Loader2 } from 'lu
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
+import { BudgetAmountInput } from '@/components/shared/BudgetAmountInput';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,10 +20,14 @@ import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { extractApiError } from '@/services/api';
 import { projectService } from '@/services/projectService';
-import { APPROVED_PROJECT_CATEGORIES } from '@/types/project';
+import {
+  APPROVED_PROJECT_CATEGORIES,
+  PROJECT_CURRENCIES,
+  type ProjectCurrency,
+} from '@/types/project';
 
 const PROJECT_CODE_REGEX = /^[A-Za-z0-9][A-Za-z0-9_-]{1,49}$/;
-const DECIMAL_AMOUNT_REGEX = /^\d+(\.\d{1,2})?$/;
+const DIGITS_ONLY_REGEX = /^[0-9]+$/;
 
 const detailsStepSchema = z.object({
   name: z
@@ -37,11 +42,26 @@ const detailsStepSchema = z.object({
       message: 'Code must be 2–50 letters, digits, hyphens, or underscores.',
     }),
   category: z.string().trim().min(2, 'Select a project category.'),
+  state: z
+    .string()
+    .trim()
+    .min(2, 'State must be at least 2 characters.')
+    .max(100, 'State must be 100 characters or fewer.'),
+  city: z
+    .string()
+    .trim()
+    .min(2, 'City must be at least 2 characters.')
+    .max(100, 'City must be 100 characters or fewer.'),
   region_district: z
     .string()
     .trim()
-    .min(2, 'Region or district must be at least 2 characters.')
-    .max(100, 'Region or district must be 100 characters or fewer.'),
+    .min(2, 'District or region must be at least 2 characters.')
+    .max(100, 'District or region must be 100 characters or fewer.'),
+  site_address: z
+    .string()
+    .trim()
+    .min(5, 'Enter the street or site address (at least 5 characters).')
+    .max(500, 'Address must be 500 characters or fewer.'),
   description: z
     .string()
     .trim()
@@ -51,19 +71,23 @@ const detailsStepSchema = z.object({
 
 const budgetStepSchema = z
   .object({
+    currency: z.enum(['INR', 'USD']),
     total_budget: z
       .string()
       .trim()
-      .refine((val) => DECIMAL_AMOUNT_REGEX.test(val) && Number(val) > 0, {
-        message: 'Enter a positive budget amount with up to 2 decimal places.',
+      .refine((val) => DIGITS_ONLY_REGEX.test(val) && Number(val) > 0, {
+        message: 'Enter a positive whole-number budget using digits 0–9 only.',
       }),
     start_date: z.string().min(1, 'Select a start date.'),
     expected_end_date: z.string().min(1, 'Select an expected end date.'),
   })
-  .refine((data) => !data.start_date || !data.expected_end_date || data.expected_end_date >= data.start_date, {
-    message: 'Expected end date must be on or after the start date.',
-    path: ['expected_end_date'],
-  });
+  .refine(
+    (data) => !data.start_date || !data.expected_end_date || data.expected_end_date >= data.start_date,
+    {
+      message: 'Expected end date must be on or after the start date.',
+      path: ['expected_end_date'],
+    },
+  );
 
 export function ProjectCreatePage() {
   const navigate = useNavigate();
@@ -74,10 +98,14 @@ export function ProjectCreatePage() {
   const [name, setName] = useState('');
   const [projectCode, setProjectCode] = useState('');
   const [category, setCategory] = useState<string>(APPROVED_PROJECT_CATEGORIES[0]);
+  const [stateName, setStateName] = useState('');
+  const [city, setCity] = useState('');
   const [regionDistrict, setRegionDistrict] = useState('');
+  const [siteAddress, setSiteAddress] = useState('');
   const [description, setDescription] = useState('');
 
   // Step 2 fields
+  const [currency, setCurrency] = useState<ProjectCurrency>('INR');
   const [totalBudget, setTotalBudget] = useState('');
   const [startDate, setStartDate] = useState('');
   const [expectedEndDate, setExpectedEndDate] = useState('');
@@ -86,12 +114,25 @@ export function ProjectCreatePage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  function clearFieldError(field: string) {
+    setFormError(null);
+    setFieldErrors((prev) => {
+      if (!(field in prev)) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
+
   function validateStep1(): boolean {
     const parsed = detailsStepSchema.safeParse({
       name,
       project_code: projectCode,
       category,
+      state: stateName,
+      city,
       region_district: regionDistrict,
+      site_address: siteAddress,
       description,
     });
     if (!parsed.success) {
@@ -127,10 +168,14 @@ export function ProjectCreatePage() {
       name,
       project_code: projectCode,
       category,
+      state: stateName,
+      city,
       region_district: regionDistrict,
+      site_address: siteAddress,
       description,
     });
     const parsedBudget = budgetStepSchema.safeParse({
+      currency,
       total_budget: totalBudget,
       start_date: startDate,
       expected_end_date: expectedEndDate,
@@ -161,7 +206,11 @@ export function ProjectCreatePage() {
         name: parsedDetails.data.name,
         description: parsedDetails.data.description,
         category: parsedDetails.data.category,
+        state: parsedDetails.data.state,
+        city: parsedDetails.data.city,
         region_district: parsedDetails.data.region_district,
+        site_address: parsedDetails.data.site_address,
+        currency: parsedBudget.data.currency,
         total_budget: Number(parsedBudget.data.total_budget).toFixed(2),
         start_date: parsedBudget.data.start_date,
         expected_end_date: parsedBudget.data.expected_end_date,
@@ -179,7 +228,16 @@ export function ProjectCreatePage() {
       setFormError(apiErr.message);
       if (Object.keys(apiErr.fieldErrors).length > 0) {
         setFieldErrors(apiErr.fieldErrors);
-        const step1Keys = ['name', 'project_code', 'category', 'region_district', 'description'];
+        const step1Keys = [
+          'name',
+          'project_code',
+          'category',
+          'state',
+          'city',
+          'region_district',
+          'site_address',
+          'description',
+        ];
         if (step1Keys.some((k) => k in apiErr.fieldErrors)) {
           setStep(1);
         }
@@ -206,10 +264,7 @@ export function ProjectCreatePage() {
 
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
         {/* Step indicator */}
-        <ol
-          aria-label="Project creation steps"
-          className="grid grid-cols-2 gap-3"
-        >
+        <ol aria-label="Project creation steps" className="grid grid-cols-2 gap-3">
           <li>
             <button
               type="button"
@@ -226,16 +281,14 @@ export function ProjectCreatePage() {
               <span
                 className={cn(
                   'flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums',
-                  step === 2
-                    ? 'bg-success/15 text-success'
-                    : 'bg-accent text-accent-foreground',
+                  step === 2 ? 'bg-success/15 text-success' : 'bg-accent text-accent-foreground',
                 )}
               >
                 {step === 2 ? <Check className="size-3.5" aria-hidden="true" /> : '1'}
               </span>
               <div className="flex flex-col">
                 <span className="text-xs font-medium text-foreground">Project details</span>
-                <span className="text-xs text-muted-foreground">Name, category, region, scope</span>
+                <span className="text-xs text-muted-foreground">Name, address, category, scope</span>
               </div>
             </button>
           </li>
@@ -255,9 +308,7 @@ export function ProjectCreatePage() {
               <span
                 className={cn(
                   'flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums',
-                  step === 2
-                    ? 'bg-accent text-accent-foreground'
-                    : 'bg-muted text-muted-foreground',
+                  step === 2 ? 'bg-accent text-accent-foreground' : 'bg-muted text-muted-foreground',
                 )}
               >
                 2
@@ -277,8 +328,8 @@ export function ProjectCreatePage() {
             </CardTitle>
             <CardDescription>
               {step === 1
-                ? 'Define the infrastructure scope and location. All details become visible to authorized roles.'
-                : 'Set the approved total budget ceiling and expected delivery window.'}
+                ? 'Define the infrastructure scope and full site location. All details become visible to authorized roles.'
+                : 'Set the approved total budget ceiling (INR default, USD optional) and expected delivery window.'}
             </CardDescription>
           </CardHeader>
 
@@ -301,7 +352,10 @@ export function ProjectCreatePage() {
                     <Input
                       id="project-name"
                       value={name}
-                      onChange={(e) => setName(e.target.value)}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        clearFieldError('name');
+                      }}
                       placeholder="e.g. East Ring Road Resurfacing & Drainage"
                       aria-invalid={Boolean(fieldErrors.name)}
                       disabled={submitting}
@@ -320,7 +374,10 @@ export function ProjectCreatePage() {
                       <Input
                         id="project-code"
                         value={projectCode}
-                        onChange={(e) => setProjectCode(e.target.value)}
+                        onChange={(e) => {
+                          setProjectCode(e.target.value);
+                          clearFieldError('project_code');
+                        }}
                         placeholder="Auto-generated if blank"
                         className="font-mono text-xs uppercase"
                         aria-invalid={Boolean(fieldErrors.project_code)}
@@ -335,7 +392,10 @@ export function ProjectCreatePage() {
                       <Label htmlFor="project-category">Category</Label>
                       <Select
                         value={category}
-                        onValueChange={(value) => setCategory(value)}
+                        onValueChange={(value) => {
+                          setCategory(value);
+                          clearFieldError('category');
+                        }}
                         disabled={submitting}
                       >
                         <SelectTrigger id="project-category">
@@ -355,12 +415,54 @@ export function ProjectCreatePage() {
                     </div>
                   </div>
 
+                  {/* Structured Address Section */}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor="project-state">State</Label>
+                      <Input
+                        id="project-state"
+                        value={stateName}
+                        onChange={(e) => {
+                          setStateName(e.target.value);
+                          clearFieldError('state');
+                        }}
+                        placeholder="e.g. Maharashtra"
+                        aria-invalid={Boolean(fieldErrors.state)}
+                        disabled={submitting}
+                      />
+                      {fieldErrors.state ? (
+                        <p className="text-xs text-danger">{fieldErrors.state}</p>
+                      ) : null}
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor="project-city">City</Label>
+                      <Input
+                        id="project-city"
+                        value={city}
+                        onChange={(e) => {
+                          setCity(e.target.value);
+                          clearFieldError('city');
+                        }}
+                        placeholder="e.g. Pune"
+                        aria-invalid={Boolean(fieldErrors.city)}
+                        disabled={submitting}
+                      />
+                      {fieldErrors.city ? (
+                        <p className="text-xs text-danger">{fieldErrors.city}</p>
+                      ) : null}
+                    </div>
+                  </div>
+
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="project-region">Region / district</Label>
+                    <Label htmlFor="project-region">District / region</Label>
                     <Input
                       id="project-region"
                       value={regionDistrict}
-                      onChange={(e) => setRegionDistrict(e.target.value)}
+                      onChange={(e) => {
+                        setRegionDistrict(e.target.value);
+                        clearFieldError('region_district');
+                      }}
                       placeholder="e.g. Pune District"
                       aria-invalid={Boolean(fieldErrors.region_district)}
                       disabled={submitting}
@@ -371,11 +473,34 @@ export function ProjectCreatePage() {
                   </div>
 
                   <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="project-site-address">Site / project address</Label>
+                    <Textarea
+                      id="project-site-address"
+                      value={siteAddress}
+                      onChange={(e) => {
+                        setSiteAddress(e.target.value);
+                        clearFieldError('site_address');
+                      }}
+                      placeholder="e.g. Survey No. 42, East Ring Road Corridor, Hadapsar, Pune 411028"
+                      rows={2}
+                      className="min-h-[68px]"
+                      aria-invalid={Boolean(fieldErrors.site_address)}
+                      disabled={submitting}
+                    />
+                    {fieldErrors.site_address ? (
+                      <p className="text-xs text-danger">{fieldErrors.site_address}</p>
+                    ) : null}
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
                     <Label htmlFor="project-description">Scope description</Label>
                     <Textarea
                       id="project-description"
                       value={description}
-                      onChange={(e) => setDescription(e.target.value)}
+                      onChange={(e) => {
+                        setDescription(e.target.value);
+                        clearFieldError('description');
+                      }}
                       placeholder="Describe the civil works, target beneficiaries, and key deliverables."
                       rows={4}
                       aria-invalid={Boolean(fieldErrors.description)}
@@ -401,30 +526,62 @@ export function ProjectCreatePage() {
                   <div className="rounded-lg border bg-muted/40 p-3.5 text-xs">
                     <p className="font-medium text-foreground">{name.trim()}</p>
                     <p className="mt-0.5 text-muted-foreground">
-                      {category} · {regionDistrict.trim()}
+                      {category} · {city.trim()}, {stateName.trim()} ({regionDistrict.trim()})
                       {projectCode.trim() ? ` · ${projectCode.trim().toUpperCase()}` : ''}
                     </p>
+                    <p className="mt-0.5 text-muted-foreground">{siteAddress.trim()}</p>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="project-budget">Total approved budget (USD)</Label>
-                    <Input
-                      id="project-budget"
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      value={totalBudget}
-                      onChange={(e) => setTotalBudget(e.target.value)}
-                      placeholder="e.g. 1000000"
-                      className="tabular-nums"
-                      aria-invalid={Boolean(fieldErrors.total_budget)}
-                      disabled={submitting}
-                    />
-                    {totalBudget && Number(totalBudget) > 0 ? (
-                      <p className="text-xs text-muted-foreground tabular-nums">
-                        Formatted ceiling: {formatCurrency(totalBudget)}
-                      </p>
-                    ) : null}
+                    <Label htmlFor="project-budget">Total approved budget</Label>
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <Select
+                        value={currency}
+                        onValueChange={(value) => {
+                          setCurrency(value as ProjectCurrency);
+                          clearFieldError('currency');
+                        }}
+                        disabled={submitting}
+                      >
+                        <SelectTrigger
+                          id="project-currency"
+                          aria-label="Budget currency"
+                          className="w-full sm:w-[130px]"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {PROJECT_CURRENCIES.map((item) => (
+                            <SelectItem key={item.code} value={item.code}>
+                              {item.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+
+                      <BudgetAmountInput
+                        id="project-budget"
+                        value={totalBudget}
+                        onChange={(digits) => {
+                          setTotalBudget(digits);
+                          clearFieldError('total_budget');
+                        }}
+                        currency={currency}
+                        step={1000}
+                        placeholder="e.g. 1000000"
+                        disabled={submitting}
+                        invalid={Boolean(fieldErrors.total_budget)}
+                        className="flex-1"
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span>Digits 0–9 only · adjuster steps by 1,000</span>
+                      {totalBudget && Number(totalBudget) > 0 ? (
+                        <span className="font-medium text-foreground tabular-nums">
+                          {formatCurrency(totalBudget, currency)}
+                        </span>
+                      ) : null}
+                    </div>
                     {fieldErrors.total_budget ? (
                       <p className="text-xs text-danger">{fieldErrors.total_budget}</p>
                     ) : null}
@@ -437,7 +594,11 @@ export function ProjectCreatePage() {
                         id="project-start-date"
                         type="date"
                         value={startDate}
-                        onChange={(e) => setStartDate(e.target.value)}
+                        onChange={(e) => {
+                          setStartDate(e.target.value);
+                          clearFieldError('start_date');
+                          clearFieldError('expected_end_date');
+                        }}
                         aria-invalid={Boolean(fieldErrors.start_date)}
                         disabled={submitting}
                       />
@@ -452,7 +613,10 @@ export function ProjectCreatePage() {
                         id="project-end-date"
                         type="date"
                         value={expectedEndDate}
-                        onChange={(e) => setExpectedEndDate(e.target.value)}
+                        onChange={(e) => {
+                          setExpectedEndDate(e.target.value);
+                          clearFieldError('expected_end_date');
+                        }}
                         aria-invalid={Boolean(fieldErrors.expected_end_date)}
                         disabled={submitting}
                       />

@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.models.enums import ProjectStatus
+from app.models.enums import ProjectCurrency, ProjectStatus
 
 PROJECT_CODE_REGEX = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{1,49}$")
 
@@ -42,7 +42,11 @@ class ProjectCreateRequest(BaseModel):
     name: str = Field(..., min_length=3, max_length=255)
     description: str = Field(..., min_length=10, max_length=4000)
     category: str = Field(..., min_length=2, max_length=100)
+    state: str = Field(..., min_length=2, max_length=100)
+    city: str = Field(..., min_length=2, max_length=100)
     region_district: str = Field(..., min_length=2, max_length=100)
+    site_address: str = Field(..., min_length=5, max_length=500)
+    currency: ProjectCurrency = Field(default=ProjectCurrency.INR)
     total_budget: Decimal = Field(..., gt=Decimal("0"), max_digits=18, decimal_places=2)
     start_date: date
     expected_end_date: date
@@ -62,7 +66,15 @@ class ProjectCreateRequest(BaseModel):
             )
         return cleaned
 
-    @field_validator("name", "description", "category", "region_district")
+    @field_validator(
+        "name",
+        "description",
+        "category",
+        "state",
+        "city",
+        "region_district",
+        "site_address",
+    )
     @classmethod
     def strip_text(cls, value: str) -> str:
         cleaned = value.strip()
@@ -81,10 +93,21 @@ class ProjectUpdateRequest(BaseModel):
     name: str | None = Field(default=None, min_length=3, max_length=255)
     description: str | None = Field(default=None, min_length=10, max_length=4000)
     category: str | None = Field(default=None, min_length=2, max_length=100)
+    state: str | None = Field(default=None, min_length=2, max_length=100)
+    city: str | None = Field(default=None, min_length=2, max_length=100)
     region_district: str | None = Field(default=None, min_length=2, max_length=100)
+    site_address: str | None = Field(default=None, min_length=5, max_length=500)
     expected_end_date: date | None = None
 
-    @field_validator("name", "description", "category", "region_district")
+    @field_validator(
+        "name",
+        "description",
+        "category",
+        "state",
+        "city",
+        "region_district",
+        "site_address",
+    )
     @classmethod
     def strip_optional_text(cls, value: str | None) -> str | None:
         if value is None:
@@ -110,7 +133,11 @@ class ProjectResponse(BaseModel):
     name: str
     description: str
     category: str
+    state: str
+    city: str
     region_district: str
+    site_address: str
+    currency: ProjectCurrency
     total_budget: Decimal
     allocated_budget: Decimal
     disbursed_amount: Decimal

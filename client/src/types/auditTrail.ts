@@ -27,6 +27,7 @@ export interface AuditTrailResponse {
   project_id: string;
   project_on_chain_id: number | null;
   project_name: string;
+  project_currency?: 'INR' | 'USD';
   items: AuditTrailEvent[];
   total: number;
   page: number;

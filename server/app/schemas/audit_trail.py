@@ -26,6 +26,7 @@ class AuditTrailResponse(BaseModel):
     project_id: uuid.UUID
     project_on_chain_id: int | None = None
     project_name: str
+    project_currency: str = "INR"
     items: list[AuditTrailEventItem]
     total: int
     page: int

@@ -18,9 +18,10 @@ from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
-from app.models.enums import ProjectStatus
+from app.models.enums import ProjectCurrency, ProjectStatus
 
 _PROJECT_STATUS_VALUES = ", ".join(f"'{s.value}'" for s in ProjectStatus)
+_PROJECT_CURRENCY_VALUES = ", ".join(f"'{c.value}'" for c in ProjectCurrency)
 
 
 class Project(Base):
@@ -31,6 +32,7 @@ class Project(Base):
         CheckConstraint("disbursed_amount >= 0", name="disbursed_amount_non_negative"),
         CheckConstraint("expected_end_date >= start_date", name="end_date_gte_start_date"),
         CheckConstraint(f"status IN ({_PROJECT_STATUS_VALUES})", name="valid_status"),
+        CheckConstraint(f"currency IN ({_PROJECT_CURRENCY_VALUES})", name="valid_currency"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -48,8 +50,23 @@ class Project(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     category: Mapped[str] = mapped_column(String(100), nullable=False)
+    state: Mapped[str] = mapped_column(
+        String(100), nullable=False, default="", server_default=text("''"), index=True
+    )
+    city: Mapped[str] = mapped_column(
+        String(100), nullable=False, default="", server_default=text("''")
+    )
     region_district: Mapped[str] = mapped_column(
         String(100), nullable=False, index=True
+    )
+    site_address: Mapped[str] = mapped_column(
+        Text, nullable=False, default="", server_default=text("''")
+    )
+    currency: Mapped[str] = mapped_column(
+        String(3),
+        nullable=False,
+        default=ProjectCurrency.INR.value,
+        server_default=text("'INR'"),
     )
     total_budget: Mapped[Decimal] = mapped_column(Numeric(18, 2), nullable=False)
     allocated_budget: Mapped[Decimal] = mapped_column(

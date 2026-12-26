@@ -64,28 +64,28 @@ function formatTimestamp(iso: string): string {
   }).format(date);
 }
 
-function formatOnChainAmount(value: unknown): string {
+function formatOnChainAmount(value: unknown, currency: string = 'INR'): string {
   const num = Number(value);
   if (!Number.isFinite(num)) return '—';
   // Smart contract stores exact 2-decimal currency amounts in minor units (x100).
-  return formatCurrency(num / 100);
+  return formatCurrency(num / 100, currency);
 }
 
-function summarizeEvent(event: AuditTrailEvent): string {
+function summarizeEvent(event: AuditTrailEvent, currency: string = 'INR'): string {
   const d = event.event_data;
   switch (event.event_type) {
     case 'ProjectCreated':
-      return `Project #${String(d.projectId ?? '—')} anchored with budget ${formatOnChainAmount(d.totalBudget)}.`;
+      return `Project #${String(d.projectId ?? '—')} anchored with budget ${formatOnChainAmount(d.totalBudget, currency)}.`;
     case 'BudgetAllocated':
-      return `Allocated ${formatOnChainAmount(d.amount)} to project #${String(d.projectId ?? '—')}.`;
+      return `Allocated ${formatOnChainAmount(d.amount, currency)} to project #${String(d.projectId ?? '—')}.`;
     case 'MilestoneDefined':
-      return `Milestone #${String(d.milestoneId ?? '—')} defined with budget portion ${formatOnChainAmount(d.budgetPortion)}.`;
+      return `Milestone #${String(d.milestoneId ?? '—')} defined with budget portion ${formatOnChainAmount(d.budgetPortion, currency)}.`;
     case 'FundReleaseRequested':
-      return `Requested ${formatOnChainAmount(d.requestedAmount)} for milestone #${String(d.milestoneId ?? '—')}.`;
+      return `Requested ${formatOnChainAmount(d.requestedAmount, currency)} for milestone #${String(d.milestoneId ?? '—')}.`;
     case 'OfficerVerified':
       return `Verification recorded (${Number(d.recommendationOutcome) === 1 ? 'Recommended' : 'Rejected'}) for milestone #${String(d.milestoneId ?? '—')}.`;
     case 'FundReleaseApproved':
-      return `Approved ${formatOnChainAmount(d.approvedAmount)} for milestone #${String(d.milestoneId ?? '—')}.`;
+      return `Approved ${formatOnChainAmount(d.approvedAmount, currency)} for milestone #${String(d.milestoneId ?? '—')}.`;
     case 'FundReleaseRejected':
       return `Fund release rejected for milestone #${String(d.milestoneId ?? '—')}.`;
     case 'AIAnomalyRecorded':
@@ -99,7 +99,7 @@ function summarizeEvent(event: AuditTrailEvent): string {
       return `Finding #${String(d.findingId ?? '—')} (${source}): ${outcome}.`;
     }
     case 'ProjectCompleted':
-      return `Project marked completed with final disbursed amount ${formatOnChainAmount(d.finalDisbursedAmount)}.`;
+      return `Project marked completed with final disbursed amount ${formatOnChainAmount(d.finalDisbursedAmount, currency)}.`;
     default:
       return `On-chain event ${event.event_type} anchored in block #${event.block_number}.`;
   }
@@ -107,6 +107,7 @@ function summarizeEvent(event: AuditTrailEvent): string {
 
 export interface AuditTrailTimelineProps {
   events: AuditTrailEvent[];
+  currency?: 'INR' | 'USD';
   loading?: boolean;
   error?: string | null;
   onRetry?: () => void;
@@ -115,6 +116,7 @@ export interface AuditTrailTimelineProps {
 
 export function AuditTrailTimeline({
   events,
+  currency = 'INR',
   loading = false,
   error = null,
   onRetry,
@@ -222,7 +224,7 @@ export function AuditTrailTimeline({
                 </time>
               </div>
 
-              <p className="mt-2 text-sm text-foreground">{summarizeEvent(event)}</p>
+              <p className="mt-2 text-sm text-foreground">{summarizeEvent(event, currency)}</p>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 text-xs text-muted-foreground">
                 <div className="inline-flex items-center gap-1.5 font-mono">

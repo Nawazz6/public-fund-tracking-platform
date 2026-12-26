@@ -126,7 +126,10 @@ async def test_project_full_draft_active_completed_lifecycle_and_metrics(
                 "Four-lane resurfacing and stormwater drainage upgrade along East Ring Road."
             ),
             "category": "Roads",
-            "region_district": "Pune",
+            "state": "Maharashtra",
+            "city": "Pune",
+            "region_district": "Pune District",
+            "site_address": "Survey No. 42, East Ring Road Corridor, Hadapsar, Pune 411028",
             "total_budget": "1000000.00",
             "start_date": "2026-01-15",
             "expected_end_date": "2026-12-31",
@@ -136,6 +139,10 @@ async def test_project_full_draft_active_completed_lifecycle_and_metrics(
     created = create_res.json()
     project_id = created["id"]
     assert created["status"] == "Draft"
+    assert created["currency"] == "INR"
+    assert created["state"] == "Maharashtra"
+    assert created["city"] == "Pune"
+    assert created["site_address"].startswith("Survey No. 42")
     assert created["on_chain_id"] >= 1
     assert created["latest_tx_hash"] == _receipt(0xA1).tx_hash
     mock_relayer.create_project.assert_awaited_once_with(
@@ -186,10 +193,11 @@ async def test_project_full_draft_active_completed_lifecycle_and_metrics(
     patch_res = await api_client.patch(
         f"/api/v1/projects/{project_id}",
         headers=gov_headers,
-        json={"region_district": "Pune Metro"},
+        json={"region_district": "Pune Metro", "city": "Pimpri-Chinchwad"},
     )
     assert patch_res.status_code == 200
     assert patch_res.json()["region_district"] == "Pune Metro"
+    assert patch_res.json()["city"] == "Pimpri-Chinchwad"
 
     # 6. Completion preconditions (PDQ-05): Active milestone blocks completion
     m1 = Milestone(
@@ -309,7 +317,10 @@ async def test_project_creation_rolls_back_when_blockchain_relayer_fails(
             "name": "Should Roll Back Project",
             "description": "This project must never persist if Hardhat relay fails.",
             "category": "Water",
+            "state": "Maharashtra",
+            "city": "Nashik",
             "region_district": "Nashik",
+            "site_address": "Plot 9, Godavari Water Treatment Plant, Nashik",
             "total_budget": "500000.00",
             "start_date": "2026-02-01",
             "expected_end_date": "2026-08-01",
@@ -350,7 +361,10 @@ async def test_project_rbac_and_role_scoped_visibility(
                 "name": "Unauthorized Project",
                 "description": "Should be rejected by server-side RBAC.",
                 "category": "Education",
+                "state": "Maharashtra",
+                "city": "Nagpur",
                 "region_district": "Nagpur",
+                "site_address": "Sector 4, Civil Lines, Nagpur",
                 "total_budget": "100000.00",
                 "start_date": "2026-01-01",
                 "expected_end_date": "2026-06-01",
@@ -371,13 +385,18 @@ async def test_project_rbac_and_role_scoped_visibility(
             "name": "Draft Primary School",
             "description": "New classroom wing currently in draft stage.",
             "category": "Education",
+            "state": "Maharashtra",
+            "city": "Satara",
             "region_district": "Satara",
+            "site_address": "Ward 3, Station Road, Satara 415001",
+            "currency": "USD",
             "total_budget": "300000.00",
             "start_date": "2026-03-01",
             "expected_end_date": "2026-11-01",
         },
     )
     assert draft_res.status_code == 201
+    assert draft_res.json()["currency"] == "USD"
     draft_id = draft_res.json()["id"]
 
     active_res = await api_client.post(
@@ -388,7 +407,10 @@ async def test_project_rbac_and_role_scoped_visibility(
             "name": "Active Rural Clinic",
             "description": "District primary healthcare center modernization.",
             "category": "Healthcare",
+            "state": "Maharashtra",
+            "city": "Kolhapur",
             "region_district": "Kolhapur",
+            "site_address": "Main Hospital Road, Karvir, Kolhapur 416002",
             "total_budget": "800000.00",
             "start_date": "2026-02-01",
             "expected_end_date": "2026-10-01",

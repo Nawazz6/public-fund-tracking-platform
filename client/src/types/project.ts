@@ -2,6 +2,13 @@ export type ProjectStatus = 'Draft' | 'Active' | 'Completed';
 
 export const PROJECT_STATUSES: readonly ProjectStatus[] = ['Draft', 'Active', 'Completed'] as const;
 
+export type ProjectCurrency = 'INR' | 'USD';
+
+export const PROJECT_CURRENCIES: readonly { code: ProjectCurrency; label: string }[] = [
+  { code: 'INR', label: 'INR (₹)' },
+  { code: 'USD', label: 'USD ($)' },
+] as const;
+
 export const APPROVED_PROJECT_CATEGORIES = [
   'Roads',
   'Healthcare',
@@ -34,7 +41,11 @@ export interface Project {
   name: string;
   description: string;
   category: string;
+  state: string;
+  city: string;
   region_district: string;
+  site_address: string;
+  currency: ProjectCurrency;
   total_budget: string;
   allocated_budget: string;
   disbursed_amount: string;
@@ -78,7 +89,11 @@ export interface CreateProjectPayload {
   name: string;
   description: string;
   category: string;
+  state: string;
+  city: string;
   region_district: string;
+  site_address: string;
+  currency: ProjectCurrency;
   total_budget: string;
   start_date: string;
   expected_end_date: string;
@@ -88,7 +103,10 @@ export interface UpdateProjectPayload {
   name?: string;
   description?: string;
   category?: string;
+  state?: string;
+  city?: string;
   region_district?: string;
+  site_address?: string;
   expected_end_date?: string;
 }
 
