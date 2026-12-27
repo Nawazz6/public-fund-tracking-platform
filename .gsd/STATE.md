@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-27T15:43:00+05:30
+updated: 2026-12-27T17:49:00+05:30
 ---
 
 # Project State
@@ -7,18 +7,18 @@ updated: 2026-12-27T15:43:00+05:30
 ## Current Position
 
 **Milestone:** MVP-Prototype-v1.0
-**Phase:** Phase 10 - Contractor Fund Release Lifecycle (Task 11; Phases 0–9 & Phase 11 ✅ Complete)
+**Phase:** Phase 12 - Notifications and Deadline Scheduler (Task 12; Phases 0–11 ✅ Complete)
 **Status:** planning
-**Plan:** Ready for Task 11 / Phase 10 (`Contractor Fund Release Lifecycle` — heavy phase, recommend Gemini Carbon)
+**Plan:** Ready for Task 12 / Phase 12 (`In-App Notifications and APScheduler Overdue Milestone Detection`)
 
 ## Last Action
 
-Completed **Phase 11 / Task 10 (Evidence and IPFS Document Management — Pinata + Local Fallback)** across `server/` and `client/`: implemented `server/app/ipfs/pinata.py` (`IPFSStorageService` supporting `pinata` streaming upload via `httpx` and offline `local` content-hashed storage under `server/local_ipfs_storage/` with atomic writes, strict `PDF`/`JPEG`/`PNG` + magic-byte checks + `15 MB` HTTP `413` streaming limit), `server/app/schemas/document.py`, `server/app/services/document_service.py`, and `server/app/api/v1/documents.py` (`POST /api/v1/documents/upload`, `GET /api/v1/documents/{id}`, `GET /api/v1/documents/{id}/file`, `GET /api/v1/projects/{id}/documents`) enforcing role-scoped document types and project visibility; built Client `<EvidenceUploadZone />`, `<EvidenceCard />`, `<DocumentPreviewModal />`, and live `ProjectDocumentsPanel` wired as the **Evidence** tab in `ProjectManagePage`. Verified all validators (`Contracts: 12 passing`, `Server: 37 passed`, `Client: 34 passed`).
+Completed **Phase 10 / Task 11 (Contractor Fund Release Lifecycle — Submit, Verify, Approve/Reject, Resubmit)** across `server/` and `client/`: implemented `server/app/schemas/fund_release.py`, `server/app/services/fund_release_service.py`, and `server/app/api/v1/fund_releases.py` (`POST /api/v1/fund-releases`, `GET /api/v1/fund-releases`, `GET /api/v1/projects/{id}/fund-releases`, `GET /api/v1/fund-releases/{id}`, `POST /api/v1/fund-releases/{id}/start-review`, `/verify`, `/approve`, `/reject`) enforcing topological `Project -> Milestone -> FundRelease` row locking, MetaMask `requestFundRelease` receipt verification, single-active-request `409 Conflict`, cumulative partial milestone & project budget caps, Officer verification with IPFS inspection report CID (`OfficerVerified`) + AI background hook, Gov Admin approval (`FundReleaseApproved` + immediate `disbursed_amount` & `financial_utilization_pct` sync + AI hook), and Gov Admin rejection (`FundReleaseRejected` with permanent history retention and Contractor resubmission); built Client `fundReleaseService.ts`, `FundReleaseModals.tsx`, `ProjectFundReleasesPanel.tsx` (in `ProjectManagePage` Finances tab), `FundReleaseSubmitPage.tsx` (`/releases/submit`), and `FundReleaseReviewPage.tsx` (`/releases/review`). Verified all root checks (`Contracts: 12 passing`, `Server: 41 passed`, `Client: 38 passed`).
 
 ## Next Steps
 
-1. Prompt user to switch to **Gemini Carbon** and execute **Task 11 / Phase 10** (`Contractor Fund Release Lifecycle` — MetaMask `requestFundRelease`, Officer verification + inspection report CID, Gov Admin approve/reject/resubmit, partial releases, and duplicate-active `409` guard).
-2. Execute **Task 12 / Phase 12** (`In-App Notifications and APScheduler Overdue Milestone Detection`).
+1. Execute **Task 12 / Phase 12** (`In-App Notifications and APScheduler Overdue Milestone Detection` — non-blocking `notifications/service.py`, `/api/v1/notifications*`, `APScheduler AsyncIOScheduler` overdue milestone transitions, and Client bell badge + `/notifications` page).
+2. Execute **Task 13 / Phase 13** (`Hybrid AI/ML Risk and Anomaly Detection` — heavy phase, recommend Gemini Carbon).
 
 ## Active Decisions
 

@@ -8,12 +8,12 @@ import { ProjectCreatePage } from '@/pages/projects/ProjectCreatePage';
 import { ProjectListPage } from '@/pages/projects/ProjectListPage';
 import { ProjectManagePage } from '@/pages/projects/ProjectManagePage';
 import { PublicLandingPage } from '@/pages/PublicLandingPage';
+import { FundReleaseReviewPage } from '@/pages/releases/FundReleaseReviewPage';
+import { FundReleaseSubmitPage } from '@/pages/releases/FundReleaseSubmitPage';
 import {
   AuditorQueuePage,
   DashboardPage,
   EscalationsPage,
-  FundReviewPage,
-  FundSubmitPage,
   InvestigationPage,
   NotificationsPage,
   PublicProjectPage,
@@ -51,11 +51,11 @@ export default function App() {
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={['CONTRACTOR']} />}>
-            <Route path="releases/submit" element={<FundSubmitPage />} />
+            <Route path="releases/submit" element={<FundReleaseSubmitPage />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={['DEPARTMENT_OFFICER', 'GOVERNMENT_ADMIN']} />}>
-            <Route path="releases/review" element={<FundReviewPage />} />
+            <Route path="releases/review" element={<FundReleaseReviewPage />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={['GOVERNMENT_ADMIN', 'AUDITOR']} />}>

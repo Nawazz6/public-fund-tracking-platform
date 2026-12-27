@@ -16,7 +16,8 @@ from app.blockchain.relayer import (
 )
 from app.core.exceptions import AppError
 from app.core.logging import get_stream_logger
-from app.models.enums import MilestoneStatus, ProjectStatus, UserRole
+from app.models.enums import FundReleaseStatus, MilestoneStatus, ProjectStatus, UserRole
+from app.models.fund_release import FundRelease
 from app.models.milestone import Milestone
 from app.models.progress import ProjectProgress
 from app.models.project import Project
@@ -111,6 +112,7 @@ async def _compute_milestone_progress_summaries(
             "progress_entry_count": 0,
             "latest_progress_note": None,
             "latest_progress_at": None,
+            "has_active_release": False,
         }
         for m in milestones
     }
@@ -144,6 +146,24 @@ async def _compute_milestone_progress_summaries(
     for mid, pct in max_pct.items():
         summaries[mid]["physical_progress_pct"] = pct
 
+    unresolved_statuses = (
+        FundReleaseStatus.PENDING.value,
+        FundReleaseStatus.UNDER_REVIEW.value,
+        FundReleaseStatus.PENDING_ADMIN_DECISION.value,
+    )
+    active_release_mids = (
+        await db.execute(
+            select(FundRelease.milestone_id)
+            .where(
+                FundRelease.milestone_id.in_(milestone_ids),
+                FundRelease.status.in_(unresolved_statuses),
+            )
+            .distinct()
+        )
+    ).scalars().all()
+    for mid in active_release_mids:
+        summaries[mid]["has_active_release"] = True
+
     return summaries
 
 
@@ -172,6 +192,7 @@ def _serialize_milestone(
             else None
         ),
         latest_progress_at=latest_at if isinstance(latest_at, datetime) else None,
+        has_active_release=bool(summary.get("has_active_release", False)),
         latest_tx_hash=latest_tx_hash,
         created_at=milestone.created_at,
         completed_at=milestone.completed_at,

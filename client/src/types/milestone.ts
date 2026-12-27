@@ -16,6 +16,7 @@ export interface Milestone {
   progress_entry_count: number;
   latest_progress_note: string | null;
   latest_progress_at: string | null;
+  has_active_release?: boolean;
   latest_tx_hash: string | null;
   created_at: string;
   completed_at: string | null;

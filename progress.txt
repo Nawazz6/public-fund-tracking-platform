@@ -55,3 +55,9 @@
 [2026-12-27 15:41] Implemented Server IPFS storage service (server/app/ipfs/pinata.py supporting Pinata API + offline local content-hashed storage with streaming 15 MB HTTP 413 guard and PDF/JPEG/PNG magic-byte checks), document schemas/service/RBAC endpoints (/api/v1/documents/upload, /api/v1/documents/{id}, /api/v1/documents/{id}/file, /api/v1/projects/{id}/documents), reusable Client <EvidenceUploadZone />, <EvidenceCard />, <DocumentPreviewModal />, live Evidence tab in ProjectManagePage, and Server/Client test suites
 [2026-12-27 15:42] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 37 passed, Client 34 passed)
 [2026-12-27 15:43] Completed: Task 10 - Phase 11 — Evidence and IPFS Document Management (Pinata + Local Fallback)
+
+
+[2026-12-27 16:54] Started: Task 11 - Phase 10 — Contractor Fund Release Lifecycle (Submit, Verify, Approve/Reject, Resubmit)
+[2026-12-27 17:45] Implemented Server fund release schemas/service/routes (/api/v1/fund-releases*, /api/v1/projects/{id}/fund-releases) with topological Project->Milestone->FundRelease locking, MetaMask requestFundRelease receipt verification, single-active-release 409 guard, partial milestone budget caps, Officer verification (OfficerVerified + reportCid + AI hook), Gov Admin approve/reject (FundReleaseApproved / FundReleaseRejected + permanent history retention + atomic relayer rollback), and Client FundReleaseSubmitPage (/releases/submit), FundReleaseReviewPage (/releases/review), FundReleaseModals, ProjectFundReleasesPanel, and Server/Client test suites
+[2026-12-27 17:48] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 41 passed, Client 38 passed)
+[2026-12-27 17:49] Completed: Task 11 - Phase 10 — Contractor Fund Release Lifecycle (Submit, Verify, Approve/Reject, Resubmit)

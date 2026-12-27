@@ -1,12 +1,12 @@
 ---
 milestone: MVP-Prototype-v1.0
 version: 1.0.0
-updated: 2026-12-27T16:25:00+05:30
+updated: 2026-12-27T17:49:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** Phase 10 - Contractor Fund Release Lifecycle (Task 11 — Phases 0–9 and Phase 11 ✅ Complete)
+> **Current Phase:** Phase 12 - Notifications and Deadline Scheduler (Task 12 — Phases 0–11 ✅ Complete)
 > **Status:** planning
 > **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.1)
 
@@ -72,7 +72,7 @@ updated: 2026-12-27T16:25:00+05:30
 **Objective:** Implement Department Officer milestone creation (`MilestoneDefined`), monotonic physical progress tracking (`project_progress`), and Client milestone/progress UI keeping physical % separate from financial utilization %.
 
 ### Phase 10: Contractor Fund Release Lifecycle
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 9, Phase 11
 **Objective:** Implement 5-state fund release workflow: Contractor MetaMask `requestFundRelease` (`FundReleaseRequested`), Officer verification (`OfficerVerified`), Gov Admin approval/rejection (`FundReleaseApproved` / `FundReleaseRejected`), partial releases, and permanent history on resubmission.
 

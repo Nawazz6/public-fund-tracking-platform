@@ -56,6 +56,7 @@ import {
   truncateHex,
 } from '@/lib/format';
 import { ProjectDocumentsPanel } from '@/pages/projects/ProjectDocumentsPanel';
+import { ProjectFundReleasesPanel } from '@/pages/projects/ProjectFundReleasesPanel';
 import { ProjectMilestonesPanel } from '@/pages/projects/ProjectMilestonesPanel';
 import { projectStatusVariant } from '@/pages/projects/projectStatus';
 import { extractApiError } from '@/services/api';
@@ -886,6 +887,18 @@ export function ProjectManagePage() {
               </dl>
             </CardContent>
           </Card>
+
+          <ProjectFundReleasesPanel
+            key={project.id}
+            project={project}
+            onProjectChanged={() => {
+              void fetchProject();
+              if (auditLoaded) {
+                void fetchAuditTrail();
+              }
+            }}
+            onFeedback={setFeedback}
+          />
         </TabsContent>
 
         {/* Milestones Tab */}
@@ -962,6 +975,18 @@ export function ProjectManagePage() {
               </dl>
             </CardContent>
           </Card>
+
+          <ProjectFundReleasesPanel
+            key={project.id}
+            project={project}
+            onProjectChanged={() => {
+              void fetchProject();
+              if (auditLoaded) {
+                void fetchAuditTrail();
+              }
+            }}
+            onFeedback={setFeedback}
+          />
         </TabsContent>
 
         {/* Evidence & IPFS Documents Tab */}

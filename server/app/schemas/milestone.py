@@ -61,6 +61,7 @@ class MilestoneResponse(BaseModel):
     progress_entry_count: int = 0
     latest_progress_note: str | None = None
     latest_progress_at: datetime | None = None
+    has_active_release: bool = False
     latest_tx_hash: str | None = None
     created_at: datetime
     completed_at: datetime | None = None

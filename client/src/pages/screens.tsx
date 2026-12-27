@@ -39,28 +39,6 @@ export function DashboardPage() {
   return <ScreenPlaceholder screen={screen} title={title} description={description} phase={16} />;
 }
 
-export function FundSubmitPage() {
-  return (
-    <ScreenPlaceholder
-      screen="FUND-01"
-      title="Fund release request"
-      description="Request funds against a milestone and attach evidence, signed with your wallet."
-      phase={10}
-    />
-  );
-}
-
-export function FundReviewPage() {
-  return (
-    <ScreenPlaceholder
-      screen="FUND-02"
-      title="Fund release review"
-      description="Review contractor requests, officer verification and evidence before a decision."
-      phase={10}
-    />
-  );
-}
-
 export function AuditorQueuePage() {
   return (
     <ScreenPlaceholder
