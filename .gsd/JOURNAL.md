@@ -252,3 +252,28 @@ Execute **Phase 8 (`Task 8`) — Government Project Management and Budget Alloca
 
 ### Handoff Notes
 - Ready to execute **Phase 9 (`Task 9`) — Milestone Definition and Physical Progress Tracking**.
+
+
+---
+
+## Session: 2026-12-27 13:41–13:53
+
+### Objective
+Execute **Phase 9 (`Task 9`) — Milestone Definition and Physical Progress Tracking** across `server/` and `client/` (following post-Phase-8 UX refinements: structured Indian address dropdowns, INR/USD currency, digits-only `±1,000` budget adjuster, custom `DatePicker`, and cobalt ledger favicon).
+
+### Accomplished
+- ✅ Added `server/app/ai/__init__.py` & `server/app/ai/hooks.py` (`enqueue_project_ai_analysis` Phase 13 placeholder hook).
+- ✅ Implemented `server/app/schemas/milestone.py`, `server/app/services/milestone_service.py`, and `server/app/api/v1/milestones.py` (`/api/v1/projects/{id}/milestones`, `/api/v1/milestones/{id}`, `/api/v1/milestones/{id}/progress`, `/api/v1/milestones/{id}/complete`) with assigned Department Officer RBAC, `Active` project requirement, milestone budget sum `<= allocated_budget` check, `MilestoneDefined` relayer anchoring + DB rollback, monotonic physical progress enforcement (`0..100`), and explicit PostgreSQL-only completion.
+- ✅ Added 3 comprehensive pytest suites in `server/tests/test_milestones.py` (define + budget cap + monotonic progress + completion, Draft block + relayer rollback, multi-role RBAC/visibility).
+- ✅ Built Client `client/src/types/milestone.ts`, `client/src/services/milestoneService.ts`, and live `ProjectMilestonesPanel.tsx` (`MILE-01`) mounted inside `ProjectManagePage.tsx` (Milestones tab) with Define Milestone (`BudgetAmountInput` + `DatePicker`), Log Physical Progress (monotonic slider & presets), Complete Milestone confirmation dialogs, expandable physical progress history log, and read-only enforcement for non-Officer roles.
+- ✅ Added 2 Vitest test suites in `client/src/pages/projects/ProjectMilestonesPanel.test.tsx`.
+
+### Verification (Empirical Evidence)
+- [x] `npm run typecheck`: exited `0` (`Client: tsc --noEmit`).
+- [x] `npm run lint`: exited `0` (`Server: Ruff All checks passed!`, `Client: eslint .` 0 errors, 0 warnings).
+- [x] `npm run build`: exited `0` (`Hardhat compile`, `Python compileall`, `Client: tsc -b && vite build -> 1942 modules`).
+- [x] `npm run test`: exited `0` (`Contracts: 12 passing`, `Server: 33 passed`, `Client: 31 passed across 7 test files`).
+- [x] Live Server OpenAPI confirmed all milestone routes active (`GET/POST /api/v1/projects/{project_id}/milestones`, `GET /api/v1/milestones/{milestone_id}`, `GET/POST /api/v1/milestones/{milestone_id}/progress`, `POST /api/v1/milestones/{milestone_id}/complete`).
+
+### Handoff Notes
+- Next step per `TASKS.md` (`Task 10`): **Phase 11 (Evidence and IPFS Document Management — Pinata + Local Fallback)** before **Phase 10 (Fund Release Lifecycle)**.

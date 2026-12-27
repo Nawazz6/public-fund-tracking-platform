@@ -10,7 +10,6 @@ import {
   Landmark,
   Loader2,
   MapPin,
-  Milestone as MilestoneIcon,
   Pencil,
   RefreshCw,
   UserCheck,
@@ -22,7 +21,6 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { AuditTrailTimeline } from '@/components/shared/AuditTrailTimeline';
 import { BudgetAmountInput } from '@/components/shared/BudgetAmountInput';
-import { EmptyState } from '@/components/shared/EmptyState';
 import { IndiaLocationFields } from '@/components/shared/IndiaLocationFields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -57,6 +55,7 @@ import {
   toNumber,
   truncateHex,
 } from '@/lib/format';
+import { ProjectMilestonesPanel } from '@/pages/projects/ProjectMilestonesPanel';
 import { projectStatusVariant } from '@/pages/projects/projectStatus';
 import { extractApiError } from '@/services/api';
 import { auditTrailService } from '@/services/auditTrailService';
@@ -885,42 +884,16 @@ export function ProjectManagePage() {
 
         {/* Milestones Tab */}
         <TabsContent value="milestones" className="flex flex-col gap-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <Card>
-              <CardContent className="flex flex-col gap-1 p-5">
-                <span className="text-xs text-muted-foreground">Total milestones</span>
-                <span className="text-2xl font-medium tabular-nums">{project.milestone_count}</span>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="flex flex-col gap-1 p-5">
-                <span className="text-xs text-muted-foreground">Completed</span>
-                <span className="text-2xl font-medium tabular-nums text-success">
-                  {project.completed_milestone_count}
-                </span>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="flex flex-col gap-1 p-5">
-                <span className="text-xs text-muted-foreground">Missed / overdue</span>
-                <span className="text-2xl font-medium tabular-nums text-warning">
-                  {project.overdue_milestone_count}
-                </span>
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card>
-            <EmptyState
-              icon={MilestoneIcon}
-              title="Milestone management connects in Phase 9"
-              description={
-                project.status === 'Draft'
-                  ? 'Activate this project first by assigning a Department Officer and allocating budget. Once Active, the assigned officer defines milestones and records physical progress.'
-                  : 'The assigned Department Officer defines milestones, logs physical progress updates, and marks milestones completed starting in Phase 9.'
+          <ProjectMilestonesPanel
+            project={project}
+            onProjectChanged={() => {
+              void fetchProject();
+              if (auditLoaded) {
+                void fetchAuditTrail();
               }
-            />
-          </Card>
+            }}
+            onFeedback={setFeedback}
+          />
         </TabsContent>
 
         {/* Finances Tab */}

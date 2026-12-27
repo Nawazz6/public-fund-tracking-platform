@@ -1,12 +1,12 @@
 ---
 milestone: MVP-Prototype-v1.0
 version: 1.0.0
-updated: 2026-12-26T02:26:00+05:30
+updated: 2026-12-27T13:53:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** Phase 9 - Milestone and Physical Progress Management
+> **Current Phase:** Phase 11 - Evidence and IPFS Document Management (Task 10 — sequenced before Phase 10 Fund Releases)
 > **Status:** planning
 > **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.1)
 
@@ -67,7 +67,7 @@ updated: 2026-12-26T02:26:00+05:30
 **Objective:** Implement Government Admin project creation (`Draft`, `ProjectCreated`), Officer assignment + budget allocation (`BudgetAllocated`, transition `Draft -> Active`), project completion (`ProjectCompleted`), and Client project views.
 
 ### Phase 9: Milestone and Physical Progress Management
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 8
 **Objective:** Implement Department Officer milestone creation (`MilestoneDefined`), monotonic physical progress tracking (`project_progress`), and Client milestone/progress UI keeping physical % separate from financial utilization %.
 
