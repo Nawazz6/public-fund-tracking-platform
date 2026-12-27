@@ -27,6 +27,7 @@ import { IndiaLocationFields } from '@/components/shared/IndiaLocationFields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Dialog,
   DialogContent,
@@ -1254,15 +1255,16 @@ export function ProjectManagePage() {
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="edit-project-end-date">Expected end date</Label>
-                <Input
+                <DatePicker
                   id="edit-project-end-date"
-                  type="date"
                   value={editEndDate}
-                  onChange={(e) => {
-                    setEditEndDate(e.target.value);
+                  onChange={(iso) => {
+                    setEditEndDate(iso);
                     clearEditFieldError('expected_end_date');
                   }}
-                  aria-invalid={Boolean(editFieldErrors.expected_end_date)}
+                  minDate={project.start_date}
+                  placeholder="Select expected end date"
+                  invalid={Boolean(editFieldErrors.expected_end_date)}
                   disabled={savingEdit}
                 />
                 {editFieldErrors.expected_end_date ? (

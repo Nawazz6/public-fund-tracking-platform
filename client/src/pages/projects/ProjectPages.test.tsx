@@ -184,13 +184,22 @@ describe('Phase 8 project management pages', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Decrease amount by 1,000' }));
     expect(budgetInput).toHaveValue('1000000');
 
-    // Step 2 invalid date range blocks submission, then clears immediately when fixed
-    fireEvent.change(screen.getByLabelText('Start date'), {
-      target: { value: '2026-06-01' },
-    });
-    fireEvent.change(screen.getByLabelText('Expected end date'), {
-      target: { value: '2026-05-01' },
-    });
+    // Step 2: test DatePicker Month/Year/Day selection + invalid date range validation
+    async function pickDate(fieldLabel: string, year: string, monthIndex: string, dayAriaLabel: string) {
+      fireEvent.click(screen.getByLabelText(fieldLabel));
+      const pickerDialog = await screen.findByRole('dialog', { name: 'Choose date' });
+      fireEvent.change(within(pickerDialog).getByLabelText('Select year'), {
+        target: { value: year },
+      });
+      fireEvent.change(within(pickerDialog).getByLabelText('Select month'), {
+        target: { value: monthIndex },
+      });
+      fireEvent.click(within(pickerDialog).getByRole('button', { name: dayAriaLabel }));
+    }
+
+    // Pick End date (May 1, 2026) before Start date (June 1, 2026) -> Zod blocks submission
+    await pickDate('Expected end date', '2026', '4', '01 May 2026');
+    await pickDate('Start date', '2026', '5', '01 Jun 2026');
     fireEvent.click(screen.getByRole('button', { name: 'Create project' }));
 
     expect(
@@ -198,9 +207,8 @@ describe('Phase 8 project management pages', () => {
     ).toBeInTheDocument();
     expect(createSpy).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText('Expected end date'), {
-      target: { value: '2026-12-31' },
-    });
+    // Update Expected end date via DatePicker to Dec 31, 2026 -> red warning clears immediately
+    await pickDate('Expected end date', '2026', '11', '31 Dec 2026');
     expect(
       screen.queryByText('Expected end date must be on or after the start date.'),
     ).not.toBeInTheDocument();

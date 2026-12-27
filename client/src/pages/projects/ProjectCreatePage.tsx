@@ -7,6 +7,7 @@ import { IndiaLocationFields } from '@/components/shared/IndiaLocationFields';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -555,16 +556,16 @@ export function ProjectCreatePage() {
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
                       <Label htmlFor="project-start-date">Start date</Label>
-                      <Input
+                      <DatePicker
                         id="project-start-date"
-                        type="date"
                         value={startDate}
-                        onChange={(e) => {
-                          setStartDate(e.target.value);
+                        onChange={(iso) => {
+                          setStartDate(iso);
                           clearFieldError('start_date');
                           clearFieldError('expected_end_date');
                         }}
-                        aria-invalid={Boolean(fieldErrors.start_date)}
+                        placeholder="Select start date"
+                        invalid={Boolean(fieldErrors.start_date)}
                         disabled={submitting}
                       />
                       {fieldErrors.start_date ? (
@@ -574,15 +575,16 @@ export function ProjectCreatePage() {
 
                     <div className="flex flex-col gap-1.5">
                       <Label htmlFor="project-end-date">Expected end date</Label>
-                      <Input
+                      <DatePicker
                         id="project-end-date"
-                        type="date"
                         value={expectedEndDate}
-                        onChange={(e) => {
-                          setExpectedEndDate(e.target.value);
+                        onChange={(iso) => {
+                          setExpectedEndDate(iso);
                           clearFieldError('expected_end_date');
                         }}
-                        aria-invalid={Boolean(fieldErrors.expected_end_date)}
+                        minDate={startDate || undefined}
+                        placeholder="Select expected end date"
+                        invalid={Boolean(fieldErrors.expected_end_date)}
                         disabled={submitting}
                       />
                       {fieldErrors.expected_end_date ? (
