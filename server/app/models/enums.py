@@ -45,6 +45,16 @@ class DocumentEntityType(StrEnum):
     AUDIT_REPORT = "AUDIT_REPORT"
 
 
+class NotificationEventType(StrEnum):
+    FUND_SUBMITTED = "FUND_SUBMITTED"
+    FUND_VERIFIED = "FUND_VERIFIED"
+    FUND_APPROVED = "FUND_APPROVED"
+    FUND_REJECTED = "FUND_REJECTED"
+    AI_FLAG = "AI_FLAG"
+    ESCALATION = "ESCALATION"
+    MILESTONE_OVERDUE = "MILESTONE_OVERDUE"
+
+
 class InvestigationStatus(StrEnum):
     OPEN = "Open"
     UNDER_REVIEW = "Under Review"

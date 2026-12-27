@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, ChevronRight, LogOut } from 'lucide-react';
+import { ChevronDown, ChevronRight, LogOut } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { buildBreadcrumbs } from '@/lib/breadcrumbs';
 import { ROLE_LABELS, WALLET_ROLES } from '@/lib/roles';
 import { MobileNav } from './MobileNav';
+import { NotificationBell } from './NotificationBell';
 import { WalletStatusControl } from './WalletStatusControl';
 
 export function TopNav() {
@@ -64,11 +65,7 @@ export function TopNav() {
 
       <ThemeToggle />
 
-      <Button variant="ghost" size="icon" asChild>
-        <Link to="/notifications" aria-label="Notifications">
-          <Bell aria-hidden="true" />
-        </Link>
-      </Button>
+      <NotificationBell />
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

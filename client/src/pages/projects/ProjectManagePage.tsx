@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { AuditTrailTimeline } from '@/components/shared/AuditTrailTimeline';
 import { BudgetAmountInput } from '@/components/shared/BudgetAmountInput';
@@ -93,6 +93,8 @@ const editProjectSchema = z.object({
   expected_end_date: z.string().min(1, 'Select an expected end date.'),
 });
 
+const PROJECT_TABS = ['overview', 'milestones', 'finances', 'evidence', 'audit-trail'];
+
 export function ProjectManagePage() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
@@ -102,7 +104,11 @@ export function ProjectManagePage() {
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState('overview');
+  // The tab lives in the URL (?tab=milestones) so notifications can link straight to it.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const activeTab = tabParam && PROJECT_TABS.includes(tabParam) ? tabParam : 'overview';
+  const setActiveTab = (tab: string) => setSearchParams({ tab }, { replace: true });
 
   const initialNavState = (location.state as NavigationState | null) ?? null;
   const [feedback, setFeedback] = useState<FeedbackBanner | null>(

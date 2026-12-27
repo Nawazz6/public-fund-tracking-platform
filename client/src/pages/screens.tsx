@@ -73,17 +73,6 @@ export function EscalationsPage() {
   );
 }
 
-export function NotificationsPage() {
-  return (
-    <ScreenPlaceholder
-      screen="NOTIF-01"
-      title="Notifications"
-      description="Approvals, rejections, flags, overdue milestones and escalations addressed to you."
-      phase={12}
-    />
-  );
-}
-
 export function SettingsPage() {
   return (
     <ScreenPlaceholder

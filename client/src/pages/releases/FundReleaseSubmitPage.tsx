@@ -15,7 +15,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { BudgetAmountInput } from '@/components/shared/BudgetAmountInput';
 import { DocumentPreviewModal } from '@/components/shared/DocumentPreviewModal';
 import { EmptyState } from '@/components/shared/EmptyState';
@@ -66,6 +66,8 @@ export function FundReleaseSubmitPage() {
   const { user } = useAuth();
   const wallet = useWallet();
   const [searchParams] = useSearchParams();
+  // Changes on every navigation, so opening an alert while already here reloads the history.
+  const { key: navigationKey } = useLocation();
 
   const initialProjectParam = searchParams.get('projectId') ?? '';
   const initialMilestoneParam = searchParams.get('milestoneId') ?? '';
@@ -209,13 +211,16 @@ export function FundReleaseSubmitPage() {
 
   useEffect(() => {
     void loadProjects();
-    void loadHistory();
     return () => {
       projectsReqRef.current += 1;
       milestonesReqRef.current += 1;
       historyReqRef.current += 1;
     };
-  }, [loadProjects, loadHistory]);
+  }, [loadProjects]);
+
+  useEffect(() => {
+    void loadHistory();
+  }, [loadHistory, navigationKey]);
 
   useEffect(() => {
     void loadMilestones(selectedProjectId);

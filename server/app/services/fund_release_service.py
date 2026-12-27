@@ -35,6 +35,7 @@ from app.models.fund_release import FundRelease
 from app.models.milestone import Milestone
 from app.models.project import Project
 from app.models.user import User
+from app.notifications import service as notification_service
 from app.schemas.document import DocumentResponse
 from app.schemas.fund_release import (
     FundReleaseCreateRequest,
@@ -588,6 +589,7 @@ async def submit_fund_release(
     for doc in ordered_docs:
         doc.project_id = project.id
         doc.entity_id = release.id
+    release_uuid = release.id
 
     await db.commit()
 
@@ -599,7 +601,10 @@ async def submit_fund_release(
         milestone.id,
         verified.tx_hash,
     )
-    return await _load_and_serialize_single(db, release.id, ipfs_service)
+    await notification_service.notify_fund_submitted(
+        db, release=release, project=project, milestone=milestone
+    )
+    return await _load_and_serialize_single(db, release_uuid, ipfs_service)
 
 
 async def start_officer_review(
@@ -806,6 +811,9 @@ async def verify_fund_release(
         report_cid,
         receipt.tx_hash,
     )
+    await notification_service.notify_fund_verified(
+        db, release=release, project=project, milestone=milestone
+    )
     return await _load_and_serialize_single(db, release_uuid, ipfs_service)
 
 
@@ -934,6 +942,9 @@ async def approve_fund_release(
         project_uuid,
         receipt.tx_hash,
     )
+    await notification_service.notify_fund_approved(
+        db, release=release, project=project, milestone=milestone
+    )
     return await _load_and_serialize_single(db, release_uuid, ipfs_service)
 
 
@@ -1013,6 +1024,9 @@ async def reject_fund_release(
         release_uuid,
         project_uuid,
         receipt.tx_hash,
+    )
+    await notification_service.notify_fund_rejected(
+        db, release=release, project=project, milestone=milestone
     )
     return await _load_and_serialize_single(db, release_uuid, ipfs_service)
 

@@ -61,3 +61,9 @@
 [2026-12-27 17:45] Implemented Server fund release schemas/service/routes (/api/v1/fund-releases*, /api/v1/projects/{id}/fund-releases) with topological Project->Milestone->FundRelease locking, MetaMask requestFundRelease receipt verification, single-active-release 409 guard, partial milestone budget caps, Officer verification (OfficerVerified + reportCid + AI hook), Gov Admin approve/reject (FundReleaseApproved / FundReleaseRejected + permanent history retention + atomic relayer rollback), and Client FundReleaseSubmitPage (/releases/submit), FundReleaseReviewPage (/releases/review), FundReleaseModals, ProjectFundReleasesPanel, and Server/Client test suites
 [2026-12-27 17:48] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 41 passed, Client 38 passed)
 [2026-12-27 17:49] Completed: Task 11 - Phase 10 — Contractor Fund Release Lifecycle (Submit, Verify, Approve/Reject, Resubmit)
+
+
+[2026-12-27 23:40] Started: Task 12 - Phase 12 — In-App Notifications and APScheduler Overdue Milestone Detection
+[2026-12-27 23:57] Implemented non-blocking notification service (savepoint-isolated inserts) wired into fund release submit/verify/approve/reject, /api/v1/notifications* APIs, in-process APScheduler overdue check, and Client NotificationBell, /notifications page, 30 s unread polling, and ?tab= project deep links with Server/Client tests; notify_ai_flag and notify_escalation helpers await their Phase 13/14 callers
+[2026-12-27 23:58] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 50 passed, Client 48 passed), plus a live browser run with two scheduler ticks (no duplicate alerts)
+[2026-12-27 23:59] Completed: Task 12 - Phase 12 — In-App Notifications and APScheduler Overdue Milestone Detection

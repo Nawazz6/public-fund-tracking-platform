@@ -1,12 +1,12 @@
 ---
 milestone: MVP-Prototype-v1.0
 version: 1.0.0
-updated: 2026-12-27T17:49:00+05:30
+updated: 2026-12-27T23:59:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** Phase 12 - Notifications and Deadline Scheduler (Task 12 — Phases 0–11 ✅ Complete)
+> **Current Phase:** Phase 13 - AI/ML Risk and Anomaly Detection (Task 13 — Phases 0–12 ✅ Complete)
 > **Status:** planning
 > **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.1)
 
@@ -14,7 +14,7 @@ updated: 2026-12-27T17:49:00+05:30
 
 - [x] Phase 0–4: Monorepo scaffold, Client shell, Server foundation, PostgreSQL 11-table Alembic schema, and JWT + live-DB RBAC
 - [x] Phase 5–7: `PublicFundTracker.sol` (10 events, 10 methods), Server Relayer + MetaMask wallet integration, and in-process Blockchain Indexer
-- [ ] Phase 8–12: Project management, milestones & physical progress, IPFS evidence upload, fund release lifecycle, notifications, and APScheduler overdue detection
+- [x] Phase 8–12: Project management, milestones & physical progress, IPFS evidence upload, fund release lifecycle, notifications, and APScheduler overdue detection
 - [ ] Phase 13–15: Hybrid AI anomaly detection (`IsolationForest` + rules), Auditor MetaMask finding & Gov Admin escalation workflows, and Public Citizen portal
 - [ ] Phase 16–19: UI/UX charts & dark-mode polish, test suites, 23-step viva demo seed scenario, and final hardening
 
@@ -82,7 +82,7 @@ updated: 2026-12-27T17:49:00+05:30
 **Objective:** Implement Server multipart upload (`PDF/JPEG/PNG <= 15 MB`) to Pinata API (`IPFS_STORAGE_MODE=pinata`) with `local` fallback mode, `documents` persistence, gateway resolution, and Client `EvidenceCard` + in-browser viewer.
 
 ### Phase 12: Notifications and Deadline Scheduler
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 9
 **Objective:** Implement non-blocking PostgreSQL in-app notifications (`GET`, `read`, `read-all`), Client notification bell/drawer, and APScheduler periodic `Missed/Overdue` milestone detection.
 

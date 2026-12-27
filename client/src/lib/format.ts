@@ -57,6 +57,21 @@ export function formatDate(value: string | null | undefined): string {
   }).format(date);
 }
 
+export function formatDateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+}
+
+/** "Just now", "5 min ago", "3 hr ago", then a plain date after 24 hours. */
+export function formatRelativeTime(value: string, now: number = Date.now()): string {
+  const minutes = Math.floor((now - new Date(value).getTime()) / 60_000);
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} hr ago`;
+  return formatDate(value);
+}
+
 export function formatPercent(value: number | null | undefined): string {
   const num = typeof value === 'number' && Number.isFinite(value) ? value : 0;
   return `${num % 1 === 0 ? num.toFixed(0) : num.toFixed(1)}%`;

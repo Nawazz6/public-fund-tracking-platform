@@ -11,7 +11,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { DocumentPreviewModal } from '@/components/shared/DocumentPreviewModal';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -49,6 +49,8 @@ import {
 type QueueFilter = 'ACTIONABLE' | 'ALL' | FundReleaseStatus;
 
 export function FundReleaseReviewPage() {
+  // Changes on every navigation, so opening an alert while already here reloads the queue.
+  const { key: navigationKey } = useLocation();
   const { user } = useAuth();
   const isOfficer = user?.role === 'DEPARTMENT_OFFICER';
   const isGovAdmin = user?.role === 'GOVERNMENT_ADMIN';
@@ -92,7 +94,7 @@ export function FundReleaseReviewPage() {
     return () => {
       reqVersionRef.current += 1;
     };
-  }, [fetchQueue]);
+  }, [fetchQueue, navigationKey]);
 
   const counts = useMemo(() => {
     let officerActionable = 0;

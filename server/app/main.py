@@ -2,6 +2,7 @@ import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -12,6 +13,7 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_stream_logger
 from app.db.session import dispose_engine
+from app.tasks.scheduler import build_scheduler
 
 
 def _build_lifespan(cfg: Settings):
@@ -19,13 +21,14 @@ def _build_lifespan(cfg: Settings):
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         """Application startup and shutdown lifecycle hook.
 
-        Runs the in-process Blockchain Event Indexer (Phase 7); later phases attach
-        APScheduler (Phase 12) and the Isolation Forest loader (Phase 13).
+        Runs the in-process Blockchain Event Indexer (Phase 7) and the APScheduler
+        overdue milestone check (Phase 12); Phase 13 attaches the Isolation Forest loader.
         """
         lifecycle_logger = get_stream_logger("app.lifecycle")
         lifecycle_logger.info("Server startup initialized (env=%s).", cfg.ENVIRONMENT)
 
         indexer: BlockchainEventIndexer | None = None
+        scheduler: AsyncIOScheduler | None = None
         if cfg.ENVIRONMENT != "test":
             try:
                 indexer = BlockchainEventIndexer(app_settings=cfg)
@@ -35,10 +38,21 @@ def _build_lifespan(cfg: Settings):
                 lifecycle_logger.warning(
                     "Blockchain event indexer did not start cleanly: %s", exc
                 )
+            try:
+                scheduler = build_scheduler(cfg)
+                scheduler.start()
+                lifecycle_logger.info(
+                    "Deadline scheduler started (every %d minute(s)).",
+                    cfg.DEADLINE_CHECK_INTERVAL_MINUTES,
+                )
+            except Exception as exc:
+                lifecycle_logger.warning("Deadline scheduler did not start cleanly: %s", exc)
 
         try:
             yield
         finally:
+            if scheduler is not None and scheduler.running:
+                scheduler.shutdown(wait=False)
             if indexer is not None:
                 await indexer.stop()
             await dispose_engine()

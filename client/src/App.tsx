@@ -4,6 +4,7 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { UsersPage } from '@/pages/admin/UsersPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { NotificationsPage } from '@/pages/NotificationsPage';
 import { ProjectCreatePage } from '@/pages/projects/ProjectCreatePage';
 import { ProjectListPage } from '@/pages/projects/ProjectListPage';
 import { ProjectManagePage } from '@/pages/projects/ProjectManagePage';
@@ -15,7 +16,6 @@ import {
   DashboardPage,
   EscalationsPage,
   InvestigationPage,
-  NotificationsPage,
   PublicProjectPage,
   SettingsPage,
 } from '@/pages/screens';

@@ -254,6 +254,23 @@ describe('Phase 8 project management pages', () => {
     ).toBeInTheDocument();
   });
 
+  it.each([
+    ['?tab=audit-trail', 'Audit trail'],
+    ['?tab=unknown', 'Overview'],
+    ['', 'Overview'],
+  ])('opens the tab named in the URL (%s)', async (query, expectedTab) => {
+    vi.spyOn(projectService, 'get').mockResolvedValue(makeProject());
+    vi.spyOn(projectService, 'listOfficers').mockResolvedValue([]);
+    vi.spyOn(auditTrailService, 'getProjectAuditTrail').mockRejectedValue(new Error('Not needed'));
+
+    renderRoutes(`/projects/${makeProject().id}/manage${query}`, 'DEPARTMENT_OFFICER');
+
+    expect(await screen.findByRole('tab', { name: expectedTab })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
   it('preloads officers for smooth modal, allocates INR budget, and loads the Audit Trail tab', async () => {
     const draftWithOfficer = makeProject({
       status: 'Draft',
