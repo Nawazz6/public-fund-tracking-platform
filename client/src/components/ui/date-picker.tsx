@@ -98,6 +98,13 @@ export function DatePicker({
   const [viewYear, setViewYear] = useState(initialRef.year);
   const [viewMonth, setViewMonth] = useState(initialRef.month);
 
+  // Close the popover immediately if the control becomes disabled while open.
+  useEffect(() => {
+    if (disabled && open) {
+      setOpen(false);
+    }
+  }, [disabled, open]);
+
   const years = useMemo(() => {
     const start = Math.min(minYear, viewYear);
     const end = Math.max(maxYear, viewYear);
@@ -152,19 +159,24 @@ export function DatePicker({
     setOpen((prev) => !prev);
   }
 
+  const atMinBoundary = viewYear <= minYear && viewMonth === 0;
+  const atMaxBoundary = viewYear >= maxYear && viewMonth === 11;
+
   function goPrevMonth() {
+    if (disabled || atMinBoundary) return;
     if (viewMonth === 0) {
       setViewMonth(11);
-      setViewYear((y) => Math.max(minYear, y - 1));
+      setViewYear((y) => y - 1);
     } else {
       setViewMonth((m) => m - 1);
     }
   }
 
   function goNextMonth() {
+    if (disabled || atMaxBoundary) return;
     if (viewMonth === 11) {
       setViewMonth(0);
-      setViewYear((y) => Math.min(maxYear, y + 1));
+      setViewYear((y) => y + 1);
     } else {
       setViewMonth((m) => m + 1);
     }
@@ -177,13 +189,14 @@ export function DatePicker({
   }
 
   function handleSelectDay(iso: string) {
-    if (isDateDisabled(iso)) return;
+    if (disabled || isDateDisabled(iso)) return;
     onChange(iso);
     setOpen(false);
     triggerRef.current?.focus();
   }
 
   function handleSelectToday() {
+    if (disabled) return;
     if (isDateDisabled(todayIso)) {
       const parsed = parseIsoDate(todayIso)!;
       setViewYear(parsed.year);
@@ -196,6 +209,7 @@ export function DatePicker({
   }
 
   function handleClear() {
+    if (disabled) return;
     onChange('');
     setOpen(false);
     triggerRef.current?.focus();
@@ -269,7 +283,7 @@ export function DatePicker({
         <Calendar className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </button>
 
-      {open ? (
+      {open && !disabled ? (
         <div
           role="dialog"
           aria-label="Choose date"
@@ -284,8 +298,9 @@ export function DatePicker({
             <button
               type="button"
               onClick={goPrevMonth}
+              disabled={atMinBoundary}
               aria-label="Previous month"
-              className="flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-card text-subtle transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-card text-subtle transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
             >
               <ChevronLeft className="size-4" aria-hidden="true" />
             </button>
@@ -321,8 +336,9 @@ export function DatePicker({
             <button
               type="button"
               onClick={goNextMonth}
+              disabled={atMaxBoundary}
               aria-label="Next month"
-              className="flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-card text-subtle transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-card text-subtle transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
             >
               <ChevronRight className="size-4" aria-hidden="true" />
             </button>

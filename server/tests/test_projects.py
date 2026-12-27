@@ -189,15 +189,23 @@ async def test_project_full_draft_active_completed_lifecycle_and_metrics(
     assert assign_res.json()["status"] == "Active"
     assert assign_res.json()["assigned_officer"]["id"] == str(officer.id)
 
-    # 5. Update metadata while Active
+    # 5. Update metadata while Active (and enforce trimmed min_length on create/update)
+    padded_patch = await api_client.patch(
+        f"/api/v1/projects/{project_id}",
+        headers=gov_headers,
+        json={"site_address": "   abc   ", "state": "   x   "},
+    )
+    assert padded_patch.status_code == 422
+
     patch_res = await api_client.patch(
         f"/api/v1/projects/{project_id}",
         headers=gov_headers,
-        json={"region_district": "Pune Metro", "city": "Pimpri-Chinchwad"},
+        json={"region_district": "  Pune Metro  ", "city": "  Pimpri-Chinchwad  ", "state": None},
     )
     assert patch_res.status_code == 200
     assert patch_res.json()["region_district"] == "Pune Metro"
     assert patch_res.json()["city"] == "Pimpri-Chinchwad"
+    assert patch_res.json()["state"] == "Maharashtra"
 
     # 6. Completion preconditions (PDQ-05): Active milestone blocks completion
     m1 = Milestone(

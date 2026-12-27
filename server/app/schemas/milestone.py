@@ -14,26 +14,24 @@ class MilestoneCreateRequest(BaseModel):
     budget_portion: Decimal = Field(..., gt=Decimal("0"), max_digits=18, decimal_places=2)
     due_date: date
 
-    @field_validator("name", "deliverable_description")
+    @field_validator("name", "deliverable_description", mode="before")
     @classmethod
-    def strip_required_text(cls, value: str) -> str:
-        cleaned = value.strip()
-        if not cleaned:
-            raise ValueError("Field must not be empty.")
-        return cleaned
+    def strip_required_text(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip()
+        return value
 
 
 class ProgressUpdateRequest(BaseModel):
     progress_percentage: int = Field(..., ge=0, le=100)
     description: str = Field(..., min_length=5, max_length=2000)
 
-    @field_validator("description")
+    @field_validator("description", mode="before")
     @classmethod
-    def strip_description(cls, value: str) -> str:
-        cleaned = value.strip()
-        if not cleaned:
-            raise ValueError("Inspection note must not be empty.")
-        return cleaned
+    def strip_description(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip()
+        return value
 
 
 class ProgressEntryResponse(BaseModel):

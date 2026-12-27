@@ -454,10 +454,15 @@ export function ProjectCreatePage() {
                       rows={2}
                       className="min-h-[68px]"
                       aria-invalid={Boolean(fieldErrors.site_address)}
+                      aria-describedby={
+                        fieldErrors.site_address ? 'project-site-address-error' : undefined
+                      }
                       disabled={submitting}
                     />
                     {fieldErrors.site_address ? (
-                      <p className="text-xs text-danger">{fieldErrors.site_address}</p>
+                      <p id="project-site-address-error" className="text-xs text-danger">
+                        {fieldErrors.site_address}
+                      </p>
                     ) : null}
                   </div>
 

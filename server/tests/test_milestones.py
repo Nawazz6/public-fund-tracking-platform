@@ -435,3 +435,23 @@ async def test_milestone_rbac_enforces_assigned_officer_only_and_role_visibility
             f"/api/v1/projects/{active_project.id}/milestones", headers=headers
         )
         assert blocked.status_code == 403
+
+    # Trimmed min_length validation rejects whitespace-padded short text with 422
+    padded_short = await api_client.post(
+        f"/api/v1/projects/{active_project.id}/milestones",
+        headers=officer_headers,
+        json={
+            "name": "  ab  ",
+            "deliverable_description": "Valid deliverable text for milestone.",
+            "budget_portion": "50000.00",
+            "due_date": "2026-07-01",
+        },
+    )
+    assert padded_short.status_code == 422
+
+    padded_note = await api_client.post(
+        f"/api/v1/milestones/{milestone_id}/progress",
+        headers=officer_headers,
+        json={"progress_percentage": 10, "description": "  ok  "},
+    )
+    assert padded_note.status_code == 422

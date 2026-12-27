@@ -11,7 +11,7 @@ import {
   Plus,
   RefreshCw,
 } from 'lucide-react';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { BudgetAmountInput } from '@/components/shared/BudgetAmountInput';
 import { EmptyState } from '@/components/shared/EmptyState';
@@ -152,37 +152,101 @@ export function ProjectMilestonesPanel({
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [completing, setCompleting] = useState(false);
 
-  const fetchMilestones = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const response = await milestoneService.listByProject(project.id);
-      setData(response);
-    } catch (error) {
-      const parsed = extractApiError(error, 'Failed to load project milestones.');
-      setLoadError(parsed.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [project.id]);
-
-  useEffect(() => {
-    void fetchMilestones();
-  }, [fetchMilestones]);
+  const milestonesReqVersionRef = useRef(0);
+  const progressReqVersionsRef = useRef<Record<string, number>>({});
+  const expandedIdsRef = useRef(expandedIds);
+  expandedIdsRef.current = expandedIds;
 
   const fetchMilestoneProgress = useCallback(async (milestoneId: string) => {
+    const version = (progressReqVersionsRef.current[milestoneId] ?? 0) + 1;
+    progressReqVersionsRef.current[milestoneId] = version;
     setProgressLoading((prev) => ({ ...prev, [milestoneId]: true }));
     setProgressErrors((prev) => ({ ...prev, [milestoneId]: null }));
     try {
       const entries = await milestoneService.listProgress(milestoneId);
+      if (progressReqVersionsRef.current[milestoneId] !== version) return;
       setProgressHistory((prev) => ({ ...prev, [milestoneId]: entries }));
     } catch (error) {
+      if (progressReqVersionsRef.current[milestoneId] !== version) return;
       const parsed = extractApiError(error, 'Failed to load physical progress history.');
       setProgressErrors((prev) => ({ ...prev, [milestoneId]: parsed.message }));
     } finally {
-      setProgressLoading((prev) => ({ ...prev, [milestoneId]: false }));
+      if (progressReqVersionsRef.current[milestoneId] === version) {
+        setProgressLoading((prev) => ({ ...prev, [milestoneId]: false }));
+      }
     }
   }, []);
+
+  const fetchMilestones = useCallback(
+    async (options?: { refreshHistories?: boolean }) => {
+      const version = milestonesReqVersionRef.current + 1;
+      milestonesReqVersionRef.current = version;
+      setLoading(true);
+      setLoadError(null);
+      try {
+        const response = await milestoneService.listByProject(project.id);
+        if (milestonesReqVersionRef.current !== version) return;
+        setData(response);
+
+        if (options?.refreshHistories) {
+          const expandedSnapshot = expandedIdsRef.current;
+          const activeIds = new Set(response.items.map((item) => item.id));
+          const invalidatedIds = new Set<string>();
+
+          // Bump versions for collapsed/removed histories outside state updaters to drop in-flight replies.
+          for (const mid of Object.keys(progressReqVersionsRef.current)) {
+            if (!activeIds.has(mid) || !expandedSnapshot[mid]) {
+              progressReqVersionsRef.current[mid] =
+                (progressReqVersionsRef.current[mid] ?? 0) + 1;
+              invalidatedIds.add(mid);
+            }
+          }
+
+          setProgressHistory((prev) => {
+            const next: Record<string, ProgressEntry[]> = {};
+            for (const [mid, entries] of Object.entries(prev)) {
+              if (activeIds.has(mid) && expandedSnapshot[mid]) {
+                next[mid] = entries;
+              }
+            }
+            return next;
+          });
+
+          if (invalidatedIds.size > 0) {
+            setProgressLoading((prev) => {
+              const next = { ...prev };
+              for (const mid of invalidatedIds) delete next[mid];
+              return next;
+            });
+            setProgressErrors((prev) => {
+              const next = { ...prev };
+              for (const mid of invalidatedIds) delete next[mid];
+              return next;
+            });
+          }
+
+          for (const item of response.items) {
+            if (expandedSnapshot[item.id]) {
+              void fetchMilestoneProgress(item.id);
+            }
+          }
+        }
+      } catch (error) {
+        if (milestonesReqVersionRef.current !== version) return;
+        const parsed = extractApiError(error, 'Failed to load project milestones.');
+        setLoadError(parsed.message);
+      } finally {
+        if (milestonesReqVersionRef.current === version) {
+          setLoading(false);
+        }
+      }
+    },
+    [project.id, fetchMilestoneProgress],
+  );
+
+  useEffect(() => {
+    void fetchMilestones();
+  }, [fetchMilestones]);
 
   function toggleHistory(milestoneId: string) {
     const nextOpen = !expandedIds[milestoneId];
@@ -443,7 +507,7 @@ export function ProjectMilestonesPanel({
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => void fetchMilestones()}
+            onClick={() => void fetchMilestones({ refreshHistories: true })}
             disabled={loading}
           >
             <RefreshCw

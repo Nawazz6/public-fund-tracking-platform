@@ -74,13 +74,13 @@ class ProjectCreateRequest(BaseModel):
         "city",
         "region_district",
         "site_address",
+        mode="before",
     )
     @classmethod
-    def strip_text(cls, value: str) -> str:
-        cleaned = value.strip()
-        if not cleaned:
-            raise ValueError("Field must not be empty.")
-        return cleaned
+    def strip_text(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip()
+        return value
 
     @model_validator(mode="after")
     def validate_date_range(self) -> "ProjectCreateRequest":
@@ -107,15 +107,13 @@ class ProjectUpdateRequest(BaseModel):
         "city",
         "region_district",
         "site_address",
+        mode="before",
     )
     @classmethod
-    def strip_optional_text(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-        cleaned = value.strip()
-        if not cleaned:
-            raise ValueError("Field must not be empty.")
-        return cleaned
+    def strip_optional_text(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip()
+        return value
 
 
 class BudgetAllocationRequest(BaseModel):

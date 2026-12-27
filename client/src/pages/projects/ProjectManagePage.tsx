@@ -132,6 +132,7 @@ export function ProjectManagePage() {
   const [officers, setOfficers] = useState<OfficerOption[]>([]);
   const [officersLoaded, setOfficersLoaded] = useState(false);
   const [officersLoading, setOfficersLoading] = useState(false);
+  const [officersFetchError, setOfficersFetchError] = useState<string | null>(null);
   const [selectedOfficerId, setSelectedOfficerId] = useState('');
   const [officerError, setOfficerError] = useState<string | null>(null);
   const [assigning, setAssigning] = useState(false);
@@ -170,19 +171,26 @@ export function ProjectManagePage() {
     }
   }, [id]);
 
-  const prefetchOfficers = useCallback(async () => {
+  const loadOfficers = useCallback(async () => {
     if (!isGovAdmin) return;
     setOfficersLoading(true);
+    setOfficersFetchError(null);
     try {
       const list = await projectService.listOfficers();
       setOfficers(list);
       setOfficersLoaded(true);
-    } catch {
-      // Errors will be surfaced if the user explicitly opens the Assign Officer modal.
+      setSelectedOfficerId((prev) => {
+        if (prev && list.some((o) => o.id === prev)) return prev;
+        if (!project?.assigned_officer_id && list.length === 1) return list[0].id;
+        return '';
+      });
+    } catch (error) {
+      const parsed = extractApiError(error, 'Failed to load active Department Officers.');
+      setOfficersFetchError(parsed.message);
     } finally {
       setOfficersLoading(false);
     }
-  }, [isGovAdmin]);
+  }, [isGovAdmin, project?.assigned_officer_id]);
 
   const fetchAuditTrail = useCallback(async () => {
     if (!id) return;
@@ -210,10 +218,17 @@ export function ProjectManagePage() {
   }, [fetchProject]);
 
   useEffect(() => {
-    if (isGovAdmin && project && project.status !== 'Completed' && !officersLoaded) {
-      void prefetchOfficers();
+    if (
+      isGovAdmin &&
+      project &&
+      project.status !== 'Completed' &&
+      !officersLoaded &&
+      !officersLoading &&
+      !officersFetchError
+    ) {
+      void loadOfficers();
     }
-  }, [isGovAdmin, project, officersLoaded, prefetchOfficers]);
+  }, [isGovAdmin, project, officersLoaded, officersLoading, officersFetchError, loadOfficers]);
 
   useEffect(() => {
     if (activeTab === 'audit-trail' && !auditLoaded && !auditLoading) {
@@ -260,25 +275,14 @@ export function ProjectManagePage() {
     setOfficerError(null);
     setOfficerOpen(true);
 
-    // Only fetch if not preloaded yet, avoiding mid-animation layout shifts.
-    if (!officersLoaded && !officersLoading) {
-      setOfficersLoading(true);
-      void projectService
-        .listOfficers()
-        .then((list) => {
-          setOfficers(list);
-          setOfficersLoaded(true);
-          if (!project.assigned_officer_id && list.length === 1) {
-            setSelectedOfficerId(list[0].id);
-          }
-        })
-        .catch((error) => {
-          const parsed = extractApiError(error, 'Failed to load active Department Officers.');
-          setOfficerError(parsed.message);
-        })
-        .finally(() => {
-          setOfficersLoading(false);
-        });
+    // Revalidate when never fetched yet or when a previous successful fetch was empty.
+    // Preserve an existing prefetch error so the dialog shows it with an explicit Retry action,
+    // and open populated lists immediately with zero layout shift.
+    if (
+      ((!officersLoaded && !officersFetchError) || (officersLoaded && officers.length === 0)) &&
+      !officersLoading
+    ) {
+      void loadOfficers();
     }
   }
 
@@ -1102,19 +1106,63 @@ export function ProjectManagePage() {
 
             {/* Fixed min-height prevents layout jump during dialog-in animation */}
             <div className="min-h-[68px]">
-              {officersLoading && !officersLoaded ? (
+              {officersLoading && officers.length === 0 ? (
                 <div className="flex flex-col gap-1.5">
                   <Label>Department Officer</Label>
                   <Skeleton className="h-9 w-full rounded-md" />
                 </div>
-              ) : officers.length === 0 ? (
-                <div className="rounded-lg border bg-muted/40 p-3.5 text-xs text-subtle">
-                  No active Department Officer accounts were found. Ask the Platform Admin to create
-                  a Department Officer account under Users first.
+              ) : officersFetchError && officers.length === 0 ? (
+                <div
+                  role="alert"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-danger/30 bg-danger/10 p-3.5 text-xs text-danger"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <span>{officersFetchError}</span>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void loadOfficers()}
+                    disabled={officersLoading}
+                  >
+                    Retry
+                  </Button>
+                </div>
+              ) : officersLoaded && officers.length === 0 ? (
+                <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/40 p-3.5 text-xs text-subtle">
+                  <span>
+                    No active Department Officer accounts were found. Ask the Platform Admin to
+                    create a Department Officer account under Users first.
+                  </span>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void loadOfficers()}
+                    disabled={officersLoading}
+                  >
+                    Refresh
+                  </Button>
                 </div>
               ) : (
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="select-officer">Department Officer</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="select-officer">Department Officer</Label>
+                    <button
+                      type="button"
+                      onClick={() => void loadOfficers()}
+                      disabled={officersLoading}
+                      className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+                    >
+                      <RefreshCw
+                        className={officersLoading ? 'size-3 animate-spin' : 'size-3'}
+                        aria-hidden="true"
+                      />
+                      Refresh list
+                    </button>
+                  </div>
                   <Select
                     value={selectedOfficerId}
                     onValueChange={(value) => {
@@ -1134,6 +1182,19 @@ export function ProjectManagePage() {
                       ))}
                     </SelectContent>
                   </Select>
+                  {officersFetchError ? (
+                    <p role="alert" className="text-xs text-danger">
+                      {officersFetchError}{' '}
+                      <button
+                        type="button"
+                        onClick={() => void loadOfficers()}
+                        disabled={officersLoading}
+                        className="underline hover:no-underline"
+                      >
+                        Retry
+                      </button>
+                    </p>
+                  ) : null}
                 </div>
               )}
             </div>
@@ -1149,7 +1210,11 @@ export function ProjectManagePage() {
               </Button>
               <Button
                 type="submit"
-                disabled={assigning || (officersLoading && !officersLoaded) || officers.length === 0}
+                disabled={
+                  assigning ||
+                  (officersLoading && officers.length === 0) ||
+                  officers.length === 0
+                }
               >
                 {assigning ? (
                   <>
