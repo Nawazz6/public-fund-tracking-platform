@@ -36,7 +36,11 @@ export const TabsContent = forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Content
     ref={ref}
-    className={cn('pt-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', className)}
+    className={cn(
+      'pt-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      className,
+      'data-[state=inactive]:hidden',
+    )}
     {...props}
   />
 ));

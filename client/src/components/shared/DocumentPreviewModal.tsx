@@ -125,10 +125,12 @@ export function DocumentPreviewModal({
         : null;
 
   const isPdf = doc?.mime_type === 'application/pdf';
+  const showLoading =
+    loading || (Boolean(open && doc && doc.storage_mode === 'local') && !blobUrl && !loadError);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] max-w-3xl flex-col gap-4 overflow-hidden">
+      <DialogContent className="flex max-h-[90vh] w-[calc(100%-2rem)] max-w-3xl flex-col gap-4 overflow-hidden">
         <DialogHeader>
           <div className="flex flex-wrap items-center gap-2 pr-6">
             <DialogTitle className="truncate">{doc?.file_name ?? 'Document preview'}</DialogTitle>
@@ -177,9 +179,9 @@ export function DocumentPreviewModal({
           </div>
         ) : null}
 
-        <div className="relative flex min-h-[340px] flex-1 items-center justify-center overflow-auto rounded-lg border bg-muted/20 p-3">
-          {loading ? (
-            <Skeleton className="h-[320px] w-full rounded-md" />
+        <div className="relative flex h-[58vh] min-h-[360px] max-h-[600px] w-full items-center justify-center overflow-auto rounded-lg border bg-muted/20 p-3">
+          {showLoading ? (
+            <Skeleton className="h-full w-full rounded-md" />
           ) : loadError ? (
             <div className="flex flex-col items-center gap-3 p-6 text-center">
               <AlertCircle className="size-6 text-danger" aria-hidden="true" />
@@ -201,7 +203,7 @@ export function DocumentPreviewModal({
               <iframe
                 src={activeUrl}
                 title={`Preview of ${doc.file_name}`}
-                className="h-[58vh] w-full rounded border bg-card"
+                className="h-full w-full rounded border bg-card"
               />
             ) : (
               <img
@@ -214,7 +216,7 @@ export function DocumentPreviewModal({
                     setLoadError('Unable to render image preview from gateway.');
                   }
                 }}
-                className="max-h-[58vh] max-w-full rounded object-contain"
+                className="max-h-full max-w-full rounded object-contain"
               />
             )
           ) : null}
