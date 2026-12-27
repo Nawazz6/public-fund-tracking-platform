@@ -353,34 +353,38 @@ export function ProjectListPage() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="flex min-w-[150px] flex-col gap-1.5">
-                          <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
-                            <span className="text-muted-foreground">Financial</span>
-                            <span className="font-medium text-foreground">
-                              {formatPercent(project.financial_utilization_pct)}
-                            </span>
+                        <div className="flex min-w-[150px] flex-col gap-2">
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
+                              <span className="text-muted-foreground">Financial</span>
+                              <span className="font-medium text-foreground">
+                                {formatPercent(project.financial_utilization_pct)}
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                              <div
+                                className="h-full rounded-full bg-accent transition-[width]"
+                                style={{
+                                  width: `${Math.min(100, Math.max(0, project.financial_utilization_pct))}%`,
+                                }}
+                              />
+                            </div>
                           </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                            <div
-                              className="h-full rounded-full bg-accent transition-[width]"
-                              style={{
-                                width: `${Math.min(100, Math.max(0, project.financial_utilization_pct))}%`,
-                              }}
-                            />
-                          </div>
-                          <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
-                            <span className="text-muted-foreground">Physical</span>
-                            <span className="font-medium text-foreground">
-                              {formatPercent(project.physical_progress_pct)}
-                            </span>
-                          </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                            <div
-                              className="h-full rounded-full bg-success transition-[width]"
-                              style={{
-                                width: `${Math.min(100, Math.max(0, project.physical_progress_pct))}%`,
-                              }}
-                            />
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
+                              <span className="text-muted-foreground">Physical</span>
+                              <span className="font-medium text-foreground">
+                                {formatPercent(project.physical_progress_pct)}
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                              <div
+                                className="h-full rounded-full bg-success transition-[width]"
+                                style={{
+                                  width: `${Math.min(100, Math.max(0, project.physical_progress_pct))}%`,
+                                }}
+                              />
+                            </div>
                           </div>
                         </div>
                       </TableCell>
