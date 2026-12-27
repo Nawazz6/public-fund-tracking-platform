@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-27T13:53:00+05:30
+updated: 2026-12-27T15:43:00+05:30
 ---
 
 # Project State
@@ -7,18 +7,18 @@ updated: 2026-12-27T13:53:00+05:30
 ## Current Position
 
 **Milestone:** MVP-Prototype-v1.0
-**Phase:** Phase 11 - Evidence and IPFS Document Management (Task 10, sequenced before Phase 10 Fund Releases; Phases 0–9 ✅ Complete)
+**Phase:** Phase 10 - Contractor Fund Release Lifecycle (Task 11; Phases 0–9 & Phase 11 ✅ Complete)
 **Status:** planning
-**Plan:** Ready for Task 10 / Phase 11 (`Evidence and IPFS Document Management`)
+**Plan:** Ready for Task 11 / Phase 10 (`Contractor Fund Release Lifecycle` — heavy phase, recommend Gemini Carbon)
 
 ## Last Action
 
-Completed **Phase 9 (Milestone Definition and Physical Progress Tracking)** across `server/` and `client/`: added `server/app/ai/hooks.py` (Phase 13 AI analysis placeholder hook), `server/app/schemas/milestone.py`, `server/app/services/milestone_service.py`, and `server/app/api/v1/milestones.py` (`/projects/{id}/milestones`, `/milestones/{id}`, `/milestones/{id}/progress`, `/milestones/{id}/complete`) enforcing assigned Department Officer ownership, `Active` project requirement, milestone budget sum `<= allocated_budget`, `MilestoneDefined` Server Relayer anchoring with DB rollback, monotonic (`0..100`) physical progress recording, and explicit PostgreSQL-only milestone completion; built live Client `ProjectMilestonesPanel` (`MILE-01`) inside `ProjectManagePage` with Define Milestone (`BudgetAmountInput` + `DatePicker`), Log Physical Progress (monotonic slider/presets), Complete Milestone dialogs, expandable progress history log, and strict visual separation of Physical Progress % from Financial Utilization %. Verified all 4 root validators (`Contracts: 12 passing`, `Server: 33 passed`, `Client: 31 passed`).
+Completed **Phase 11 / Task 10 (Evidence and IPFS Document Management — Pinata + Local Fallback)** across `server/` and `client/`: implemented `server/app/ipfs/pinata.py` (`IPFSStorageService` supporting `pinata` streaming upload via `httpx` and offline `local` content-hashed storage under `server/local_ipfs_storage/` with atomic writes, strict `PDF`/`JPEG`/`PNG` + magic-byte checks + `15 MB` HTTP `413` streaming limit), `server/app/schemas/document.py`, `server/app/services/document_service.py`, and `server/app/api/v1/documents.py` (`POST /api/v1/documents/upload`, `GET /api/v1/documents/{id}`, `GET /api/v1/documents/{id}/file`, `GET /api/v1/projects/{id}/documents`) enforcing role-scoped document types and project visibility; built Client `<EvidenceUploadZone />`, `<EvidenceCard />`, `<DocumentPreviewModal />`, and live `ProjectDocumentsPanel` wired as the **Evidence** tab in `ProjectManagePage`. Verified all validators (`Contracts: 12 passing`, `Server: 37 passed`, `Client: 34 passed`).
 
 ## Next Steps
 
-1. Execute **Task 10 / Phase 11** (`Evidence and IPFS Document Management` — sequenced before Phase 10 per Implementation Plan §11): implement `server/app/ipfs/pinata.py` (`IPFS_STORAGE_MODE=pinata` + offline `local` fallback), strict MIME (`PDF/JPEG/PNG`) & `15 MB` (`413`) validation, `/api/v1/documents/*` endpoints, and Client `<EvidenceUploadZone />`, `<EvidenceCard />`, and previewer.
-2. Execute **Task 11 / Phase 10** (`Contractor Fund Release Lifecycle` — heavy multi-actor MetaMask + Officer + Gov Admin workflow; prompt user to switch to Gemini Carbon before starting).
+1. Prompt user to switch to **Gemini Carbon** and execute **Task 11 / Phase 10** (`Contractor Fund Release Lifecycle` — MetaMask `requestFundRelease`, Officer verification + inspection report CID, Gov Admin approve/reject/resubmit, partial releases, and duplicate-active `409` guard).
+2. Execute **Task 12 / Phase 12** (`In-App Notifications and APScheduler Overdue Milestone Detection`).
 
 ## Active Decisions
 

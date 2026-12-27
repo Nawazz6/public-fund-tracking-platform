@@ -55,6 +55,7 @@ import {
   toNumber,
   truncateHex,
 } from '@/lib/format';
+import { ProjectDocumentsPanel } from '@/pages/projects/ProjectDocumentsPanel';
 import { ProjectMilestonesPanel } from '@/pages/projects/ProjectMilestonesPanel';
 import { projectStatusVariant } from '@/pages/projects/projectStatus';
 import { extractApiError } from '@/services/api';
@@ -695,6 +696,7 @@ export function ProjectManagePage() {
             </span>
           </TabsTrigger>
           <TabsTrigger value="finances">Finances</TabsTrigger>
+          <TabsTrigger value="evidence">Evidence</TabsTrigger>
           <TabsTrigger value="audit-trail">Audit trail</TabsTrigger>
         </TabsList>
 
@@ -959,6 +961,14 @@ export function ProjectManagePage() {
               </dl>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* Evidence & IPFS Documents Tab */}
+        <TabsContent value="evidence" className="flex flex-col gap-6">
+          <ProjectDocumentsPanel
+            project={project}
+            onFeedback={(message) => setFeedback({ tone: 'success', message })}
+          />
         </TabsContent>
 
         {/* Audit Trail Tab */}

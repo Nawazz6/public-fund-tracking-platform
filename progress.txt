@@ -49,3 +49,9 @@
 [2026-12-27 13:51] Implemented Server milestone & physical progress APIs (/api/v1/projects/{id}/milestones, /api/v1/milestones/{id}, /progress, /complete), AI hook placeholder (server/app/ai/hooks.py), MilestoneDefined relayer anchoring + rollback, budget-cap & monotonic progress validation, and live Client ProjectMilestonesPanel (Define Milestone, Log Physical Progress, Complete Milestone, progress history) with Server pytest and Client Vitest suites
 [2026-12-27 13:52] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 33 passed, Client 31 passed)
 [2026-12-27 13:53] Completed: Task 9 - Phase 9 — Milestone Definition and Physical Progress Tracking
+
+
+[2026-12-27 15:25] Started: Task 10 - Phase 11 — Evidence and IPFS Document Management (Pinata + Local Fallback)
+[2026-12-27 15:41] Implemented Server IPFS storage service (server/app/ipfs/pinata.py supporting Pinata API + offline local content-hashed storage with streaming 15 MB HTTP 413 guard and PDF/JPEG/PNG magic-byte checks), document schemas/service/RBAC endpoints (/api/v1/documents/upload, /api/v1/documents/{id}, /api/v1/documents/{id}/file, /api/v1/projects/{id}/documents), reusable Client <EvidenceUploadZone />, <EvidenceCard />, <DocumentPreviewModal />, live Evidence tab in ProjectManagePage, and Server/Client test suites
+[2026-12-27 15:42] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 37 passed, Client 34 passed)
+[2026-12-27 15:43] Completed: Task 10 - Phase 11 — Evidence and IPFS Document Management (Pinata + Local Fallback)
