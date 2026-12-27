@@ -173,9 +173,20 @@ describe('Phase 8 project management pages', () => {
     const budgetInput = await screen.findByLabelText('Total approved budget');
     expect(screen.getByLabelText('Budget currency')).toHaveTextContent('INR (₹)');
 
-    // Digits-only enforcement strips letters, decimals, and symbols
+    // Formatted integral paste converts cleanly (1,000.00 -> 1000) without 100x inflation
+    fireEvent.paste(budgetInput, {
+      clipboardData: { getData: () => '1,000.00' },
+    });
+    expect(budgetInput).toHaveValue('1000');
+
+    // Non-integral decimal and invalid character inputs are rejected without changing the value
+    fireEvent.paste(budgetInput, {
+      clipboardData: { getData: () => '2,500.50' },
+    });
+    expect(budgetInput).toHaveValue('1000');
+
     fireEvent.change(budgetInput, { target: { value: '99ab$!@#9000.55e+' } });
-    expect(budgetInput).toHaveValue('99900055');
+    expect(budgetInput).toHaveValue('1000');
 
     // Step adjuster increases and decreases strictly by 1,000
     fireEvent.change(budgetInput, { target: { value: '1000000' } });

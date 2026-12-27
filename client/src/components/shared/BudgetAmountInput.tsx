@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react';
-import type { KeyboardEvent } from 'react';
+import type { ClipboardEvent, KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { currencySymbol } from '@/lib/format';
@@ -32,9 +32,34 @@ export interface BudgetAmountInputProps {
   className?: string;
 }
 
+const PLAIN_DIGITS_REGEX = /^[0-9]+$/;
+const INTEGRAL_FORMATTED_AMOUNT_REGEX =
+  /^(?:(?:INR|USD)\s*)?[₹$]?\s*(\d{1,3}(?:,\d{2,3})*|\d+)(?:\.(0+))?$/i;
+
+/**
+ * Validate and normalize plain digit entry or pasted formatted integral amounts
+ * (e.g. `1,000.00`, `₹10,00,000.00` -> `1000`, `1000000`).
+ * Returns `null` for non-integral decimals or invalid characters so callers reject the change.
+ */
+function normalizeBudgetValue(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (trimmed === '') return '';
+
+  if (PLAIN_DIGITS_REGEX.test(trimmed)) {
+    return trimmed.replace(/^0+(?=\d)/, '');
+  }
+
+  const match = INTEGRAL_FORMATTED_AMOUNT_REGEX.exec(trimmed);
+  if (!match) return null;
+
+  const integralDigits = match[1].replace(/,/g, '');
+  return integralDigits.replace(/^0+(?=\d)/, '');
+}
+
 /**
  * Digits-only (0-9) monetary input with keyboard and button +/- step adjusters.
- * Strips all non-digit characters on keydown, change, and paste.
+ * Validates pasted decimal-formatted values before stripping separators so
+ * integral amounts like `1,000.00` become `1000` and non-integral pastes are rejected.
  */
 export function BudgetAmountInput({
   id,
@@ -83,15 +108,25 @@ export function BudgetAmountInput({
     }
   }
 
-  function handleChange(raw: string) {
-    // Allow strictly ASCII digits 0-9 only; strip leading zeros when multi-digit.
-    const digits = raw.replace(/\D/g, '');
-    if (digits === '') {
-      onChange('');
-      return;
+  function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
+    if (disabled) return;
+    const pasted = event.clipboardData.getData('text');
+    const target = event.currentTarget;
+    const start = target.selectionStart ?? value.length;
+    const end = target.selectionEnd ?? value.length;
+    const candidate = value.slice(0, start) + pasted + value.slice(end);
+    const normalized = normalizeBudgetValue(candidate);
+    event.preventDefault();
+    if (normalized !== null) {
+      onChange(normalized);
     }
-    const normalized = digits.replace(/^0+(?=\d)/, '');
-    onChange(normalized);
+  }
+
+  function handleChange(raw: string) {
+    const normalized = normalizeBudgetValue(raw);
+    if (normalized !== null) {
+      onChange(normalized);
+    }
   }
 
   const canDecrease = !disabled && numericValue > 0;
@@ -114,6 +149,7 @@ export function BudgetAmountInput({
           autoComplete="off"
           value={value}
           onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
           onChange={(e) => handleChange(e.target.value)}
           placeholder={placeholder}
           disabled={disabled}
