@@ -92,25 +92,32 @@ describe('Phase 8 project management pages', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders project list metrics in INR with city/state location and hides New project for Auditors', async () => {
-    vi.spyOn(projectService, 'list').mockResolvedValue({
-      items: [makeProject()],
-      total: 1,
-      page: 1,
-      page_size: 15,
-    });
+  it.each([
+    { currency: 'INR' as const, expectedAllocated: '₹6,00,000', expectedTotal: 'of ₹10,00,000' },
+    { currency: 'USD' as const, expectedAllocated: '$600,000', expectedTotal: 'of $1,000,000' },
+  ])(
+    'renders project list metrics in $currency with city/state location and hides New project for Auditors',
+    async ({ currency, expectedAllocated, expectedTotal }) => {
+      vi.spyOn(projectService, 'list').mockResolvedValue({
+        items: [makeProject({ currency })],
+        total: 1,
+        page: 1,
+        page_size: 15,
+      });
 
-    renderRoutes('/projects', 'AUDITOR');
+      renderRoutes('/projects', 'AUDITOR');
 
-    expect(await screen.findByText('East Ring Road Upgrade')).toBeInTheDocument();
-    expect(screen.getByText('PRJ-RD-101 · #7')).toBeInTheDocument();
-    expect(screen.getByText('Pune, Maharashtra')).toBeInTheDocument();
-    expect(screen.getByText('₹6,00,000')).toBeInTheDocument();
-    expect(screen.getByText('25%')).toBeInTheDocument();
-    expect(screen.getByText('40%')).toBeInTheDocument();
-    expect(screen.getByText('Rajesh Sharma')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'New project' })).not.toBeInTheDocument();
-  });
+      expect(await screen.findByText('East Ring Road Upgrade')).toBeInTheDocument();
+      expect(screen.getByText('PRJ-RD-101 · #7')).toBeInTheDocument();
+      expect(screen.getByText('Pune, Maharashtra')).toBeInTheDocument();
+      expect(screen.getByText(expectedAllocated)).toBeInTheDocument();
+      expect(screen.getByText(expectedTotal)).toBeInTheDocument();
+      expect(screen.getByText('25%')).toBeInTheDocument();
+      expect(screen.getByText('40%')).toBeInTheDocument();
+      expect(screen.getByText('Rajesh Sharma')).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'New project' })).not.toBeInTheDocument();
+    },
+  );
 
   it('clears red field warnings on typing, enforces digits-only budget with +/-1000 stepper and INR default', async () => {
     const createdProject = makeProject({

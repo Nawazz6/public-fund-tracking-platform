@@ -51,12 +51,19 @@ def _assert_assigned_officer(project: Project, actor: User) -> None:
         )
 
 
-async def _load_project_or_404(db: AsyncSession, project_id: uuid.UUID) -> Project:
+async def _load_project_or_404(
+    db: AsyncSession,
+    project_id: uuid.UUID,
+    *,
+    for_update: bool = False,
+) -> Project:
     stmt = (
         select(Project)
         .where(Project.id == project_id)
         .execution_options(populate_existing=True)
     )
+    if for_update:
+        stmt = stmt.with_for_update()
     project = (await db.execute(stmt)).scalar_one_or_none()
     if project is None:
         raise AppError(
@@ -68,7 +75,10 @@ async def _load_project_or_404(db: AsyncSession, project_id: uuid.UUID) -> Proje
 
 
 async def _load_milestone_with_project_or_404(
-    db: AsyncSession, milestone_id: uuid.UUID
+    db: AsyncSession,
+    milestone_id: uuid.UUID,
+    *,
+    for_update: bool = False,
 ) -> tuple[Milestone, Project]:
     stmt = (
         select(Milestone)
@@ -76,6 +86,8 @@ async def _load_milestone_with_project_or_404(
         .where(Milestone.id == milestone_id)
         .execution_options(populate_existing=True)
     )
+    if for_update:
+        stmt = stmt.with_for_update(of=Milestone)
     milestone = (await db.execute(stmt)).scalar_one_or_none()
     if milestone is None or milestone.project is None:
         raise AppError(
@@ -253,7 +265,8 @@ async def create_milestone(
     background_tasks: BackgroundTasks | None = None,
 ) -> MilestoneResponse:
     """Define a milestone for an Active project and anchor MilestoneDefined on-chain."""
-    project = await _load_project_or_404(db, project_id)
+    # Lock the project row to serialize concurrent creations before budget checks.
+    project = await _load_project_or_404(db, project_id, for_update=True)
     _assert_assigned_officer(project, actor)
 
     if project.status != ProjectStatus.ACTIVE.value:
@@ -389,7 +402,10 @@ async def record_physical_progress(
     actor: User,
 ) -> ProgressEntryResponse:
     """Record a monotonic physical progress inspection update for an assigned milestone."""
-    milestone, project = await _load_milestone_with_project_or_404(db, milestone_id)
+    # Lock the milestone row so concurrent progress updates and completion serialize cleanly.
+    milestone, project = await _load_milestone_with_project_or_404(
+        db, milestone_id, for_update=True
+    )
     _assert_assigned_officer(project, actor)
 
     if project.status != ProjectStatus.ACTIVE.value:
@@ -459,7 +475,10 @@ async def complete_milestone(
     actor: User,
 ) -> MilestoneResponse:
     """Mark an Active or Missed/Overdue milestone Completed in PostgreSQL (no chain event)."""
-    milestone, project = await _load_milestone_with_project_or_404(db, milestone_id)
+    # Lock the milestone row so completion cannot race with an in-flight progress update.
+    milestone, project = await _load_milestone_with_project_or_404(
+        db, milestone_id, for_update=True
+    )
     _assert_assigned_officer(project, actor)
 
     if project.status != ProjectStatus.ACTIVE.value:

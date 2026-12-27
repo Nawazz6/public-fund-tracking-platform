@@ -11,7 +11,7 @@ from app.core.logging import get_stream_logger
 from app.ipfs.pinata import (
     IPFS_PRIVACY_NOTICE,
     IPFSStorageService,
-    validate_and_read_upload,
+    validate_and_spool_upload,
 )
 from app.models.document import Document
 from app.models.enums import DocumentEntityType, ProjectStatus, UserRole
@@ -189,26 +189,26 @@ async def upload_document(
 
     _assert_upload_permission(actor, entity_type, project)
 
-    content, mime_type, safe_name = await validate_and_read_upload(upload)
-
-    upload_result = await ipfs_service.pin_bytes(
-        content=content,
-        file_name=safe_name,
-        mime_type=mime_type,
-        metadata={
-            "projectId": str(project_id) if project_id is not None else "",
-            "entityType": entity_type.value,
-            "uploadedBy": str(actor.id),
-        },
-    )
+    with await validate_and_spool_upload(upload) as validated:
+        upload_result = await ipfs_service.pin_upload(
+            validated=validated,
+            metadata={
+                "projectId": str(project_id) if project_id is not None else "",
+                "entityType": entity_type.value,
+                "uploadedBy": str(actor.id),
+            },
+        )
+        file_name = validated.file_name
+        file_size_bytes = validated.size_bytes
+        mime_type = validated.mime_type
 
     resolved_entity_id = entity_id or project_id or uuid.uuid4()
     document = Document(
         project_id=project_id,
         entity_type=entity_type.value,
         entity_id=resolved_entity_id,
-        file_name=safe_name,
-        file_size_bytes=len(content),
+        file_name=file_name,
+        file_size_bytes=file_size_bytes,
         mime_type=mime_type,
         ipfs_cid=upload_result.cid,
         uploaded_by=actor.id,

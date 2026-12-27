@@ -1,13 +1,17 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
+import io
 import json
 import re
+import shutil
 import uuid
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from tempfile import SpooledTemporaryFile
+from typing import BinaryIO, Literal
 
 import httpx
 from fastapi import UploadFile
@@ -28,6 +32,8 @@ ALLOWED_MIME_TYPES: frozenset[str] = frozenset(
 )
 MAX_FILE_SIZE_BYTES: int = 15 * 1024 * 1024  # 15 MB (15,728,640 bytes)
 READ_CHUNK_SIZE_BYTES: int = 64 * 1024  # 64 KB streaming chunks
+SPOOL_MAX_MEMORY_BYTES: int = 1024 * 1024  # 1 MB RAM ceiling before spilling to temp disk
+MAGIC_HEADER_BYTES: int = 8
 IPFS_PRIVACY_NOTICE: str = "Evidence is publicly accessible via IPFS."
 PINATA_PIN_FILE_URL: str = "https://api.pinata.cloud/pinning/pinFileToIPFS"
 LOCAL_CID_PREFIX: str = "bafybeilocal"
@@ -48,6 +54,26 @@ class IPFSUploadResult:
 
     cid: str
     storage_mode: Literal["pinata", "local"]
+
+
+@dataclass
+class ValidatedUpload:
+    """Bounded spooled upload holding validated file metadata and content stream."""
+
+    file_obj: SpooledTemporaryFile[bytes]
+    size_bytes: int
+    sha256_hex: str
+    mime_type: str
+    file_name: str
+
+    def close(self) -> None:
+        self.file_obj.close()
+
+    def __enter__(self) -> ValidatedUpload:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
 
 
 def sanitize_filename(raw_name: str | None, mime_type: str) -> str:
@@ -76,11 +102,8 @@ def _matches_magic_bytes(data: bytes, mime_type: str) -> bool:
     return False
 
 
-async def validate_and_read_upload(upload: UploadFile) -> tuple[bytes, str, str]:
-    """Validate MIME type, streaming size ceiling (15 MB), and file signature bytes.
-
-    Returns `(content_bytes, normalized_mime_type, sanitized_filename)`.
-    """
+async def validate_and_spool_upload(upload: UploadFile) -> ValidatedUpload:
+    """Validate MIME, 15 MB ceiling, and file signature into bounded spool storage."""
     raw_mime = (upload.content_type or "").split(";", 1)[0].strip().lower()
     if raw_mime == "image/jpg":
         raw_mime = "image/jpeg"
@@ -95,41 +118,60 @@ async def validate_and_read_upload(upload: UploadFile) -> tuple[bytes, str, str]
             error_code="UNSUPPORTED_FILE_TYPE",
         )
 
-    chunks: list[bytes] = []
+    spool: SpooledTemporaryFile[bytes] = SpooledTemporaryFile(
+        max_size=SPOOL_MAX_MEMORY_BYTES
+    )
+    hasher = hashlib.sha256()
+    header = bytearray()
     total_size = 0
-    while True:
-        chunk = await upload.read(READ_CHUNK_SIZE_BYTES)
-        if not chunk:
-            break
-        total_size += len(chunk)
-        if total_size > MAX_FILE_SIZE_BYTES:
+
+    try:
+        while True:
+            chunk = await upload.read(READ_CHUNK_SIZE_BYTES)
+            if not chunk:
+                break
+            total_size += len(chunk)
+            if total_size > MAX_FILE_SIZE_BYTES:
+                raise AppError(
+                    status_code=413,
+                    detail="File exceeds the maximum allowed size of 15 MB.",
+                    error_code="FILE_TOO_LARGE",
+                )
+            if len(header) < MAGIC_HEADER_BYTES:
+                needed = MAGIC_HEADER_BYTES - len(header)
+                header.extend(chunk[:needed])
+            hasher.update(chunk)
+            await asyncio.to_thread(spool.write, chunk)
+
+        if total_size == 0:
             raise AppError(
-                status_code=413,
-                detail="File exceeds the maximum allowed size of 15 MB.",
-                error_code="FILE_TOO_LARGE",
+                status_code=400,
+                detail="Uploaded file is empty.",
+                error_code="EMPTY_FILE",
             )
-        chunks.append(chunk)
 
-    if total_size == 0:
-        raise AppError(
-            status_code=400,
-            detail="Uploaded file is empty.",
-            error_code="EMPTY_FILE",
+        if not _matches_magic_bytes(bytes(header), raw_mime):
+            raise AppError(
+                status_code=400,
+                detail=(
+                    "File content does not match the declared file type. "
+                    "Upload a valid PDF, JPEG, or PNG document."
+                ),
+                error_code="INVALID_FILE_SIGNATURE",
+            )
+
+        spool.seek(0)
+        safe_name = sanitize_filename(upload.filename, raw_mime)
+        return ValidatedUpload(
+            file_obj=spool,
+            size_bytes=total_size,
+            sha256_hex=hasher.hexdigest(),
+            mime_type=raw_mime,
+            file_name=safe_name,
         )
-
-    content = b"".join(chunks)
-    if not _matches_magic_bytes(content, raw_mime):
-        raise AppError(
-            status_code=400,
-            detail=(
-                "File content does not match the declared file type. "
-                "Upload a valid PDF, JPEG, or PNG document."
-            ),
-            error_code="INVALID_FILE_SIGNATURE",
-        )
-
-    safe_name = sanitize_filename(upload.filename, raw_mime)
-    return content, raw_mime, safe_name
+    except Exception:
+        spool.close()
+        raise
 
 
 class IPFSStorageService:
@@ -150,6 +192,29 @@ class IPFSStorageService:
     def mode(self) -> Literal["pinata", "local"]:
         return self.settings.IPFS_STORAGE_MODE
 
+    async def pin_upload(
+        self,
+        *,
+        validated: ValidatedUpload,
+        metadata: dict[str, str] | None = None,
+    ) -> IPFSUploadResult:
+        """Persist a validated spooled upload to Pinata IPFS or local content-hashed fallback."""
+        if self.mode == "local":
+            return await asyncio.to_thread(
+                self._store_locally,
+                file_obj=validated.file_obj,
+                size_bytes=validated.size_bytes,
+                sha256_hex=validated.sha256_hex,
+                file_name=validated.file_name,
+            )
+        return await self._pin_to_pinata(
+            file_obj=validated.file_obj,
+            size_bytes=validated.size_bytes,
+            file_name=validated.file_name,
+            mime_type=validated.mime_type,
+            metadata=metadata or {},
+        )
+
     async def pin_bytes(
         self,
         *,
@@ -158,19 +223,34 @@ class IPFSStorageService:
         mime_type: str,
         metadata: dict[str, str] | None = None,
     ) -> IPFSUploadResult:
-        """Persist document bytes to Pinata IPFS or local content-hashed fallback."""
+        """Persist raw document bytes to Pinata IPFS or local content-hashed fallback."""
+        digest = hashlib.sha256(content).hexdigest()
+        stream = io.BytesIO(content)
         if self.mode == "local":
-            return self._store_locally(content=content, file_name=file_name)
+            return await asyncio.to_thread(
+                self._store_locally,
+                file_obj=stream,
+                size_bytes=len(content),
+                sha256_hex=digest,
+                file_name=file_name,
+            )
         return await self._pin_to_pinata(
-            content=content,
+            file_obj=stream,
+            size_bytes=len(content),
             file_name=file_name,
             mime_type=mime_type,
             metadata=metadata or {},
         )
 
-    def _store_locally(self, *, content: bytes, file_name: str) -> IPFSUploadResult:
-        digest = hashlib.sha256(content).hexdigest()
-        cid = f"{LOCAL_CID_PREFIX}{digest[:48]}"
+    def _store_locally(
+        self,
+        *,
+        file_obj: BinaryIO,
+        size_bytes: int,
+        sha256_hex: str,
+        file_name: str,
+    ) -> IPFSUploadResult:
+        cid = f"{LOCAL_CID_PREFIX}{sha256_hex[:48]}"
 
         self.local_storage_dir.mkdir(parents=True, exist_ok=True)
         target = (self.local_storage_dir / cid).resolve()
@@ -184,7 +264,9 @@ class IPFSStorageService:
         if not target.exists():
             tmp_target = target.with_name(f"{cid}.{uuid.uuid4().hex}.tmp")
             try:
-                tmp_target.write_bytes(content)
+                file_obj.seek(0)
+                with tmp_target.open("wb") as dst:
+                    shutil.copyfileobj(file_obj, dst, length=READ_CHUNK_SIZE_BYTES)
                 tmp_target.replace(target)
             finally:
                 if tmp_target.exists():
@@ -193,7 +275,7 @@ class IPFSStorageService:
         _ipfs_logger.info(
             "Stored document locally (cid=%s, size=%d, file=%s).",
             cid,
-            len(content),
+            size_bytes,
             file_name,
         )
         return IPFSUploadResult(cid=cid, storage_mode="local")
@@ -201,7 +283,8 @@ class IPFSStorageService:
     async def _pin_to_pinata(
         self,
         *,
-        content: bytes,
+        file_obj: BinaryIO,
+        size_bytes: int,
         file_name: str,
         mime_type: str,
         metadata: dict[str, str],
@@ -224,7 +307,8 @@ class IPFSStorageService:
                 "keyvalues": {k: str(v) for k, v in metadata.items() if v},
             }
         )
-        files = {"file": (file_name, content, mime_type)}
+        file_obj.seek(0)
+        files = {"file": (file_name, file_obj, mime_type)}
         data = {"pinataMetadata": pinata_metadata}
 
         try:
@@ -286,7 +370,7 @@ class IPFSStorageService:
         _ipfs_logger.info(
             "Pinned document to Pinata IPFS (cid=%s, size=%d, file=%s).",
             cid,
-            len(content),
+            size_bytes,
             file_name,
         )
         return IPFSUploadResult(cid=cid, storage_mode="pinata")

@@ -156,22 +156,62 @@ export function ProjectMilestonesPanel({
   const progressReqVersionsRef = useRef<Record<string, number>>({});
   const expandedIdsRef = useRef(expandedIds);
   expandedIdsRef.current = expandedIds;
+  const activeProjectIdRef = useRef(project.id);
+  activeProjectIdRef.current = project.id;
+
+  const invalidateMilestoneHistories = useCallback((milestoneIds: Iterable<string>) => {
+    const ids = new Set(milestoneIds);
+    if (ids.size === 0) return;
+
+    for (const mid of ids) {
+      progressReqVersionsRef.current[mid] = (progressReqVersionsRef.current[mid] ?? 0) + 1;
+    }
+    setProgressHistory((prev) => {
+      const next = { ...prev };
+      for (const mid of ids) delete next[mid];
+      return next;
+    });
+    setProgressLoading((prev) => {
+      const next = { ...prev };
+      for (const mid of ids) delete next[mid];
+      return next;
+    });
+    setProgressErrors((prev) => {
+      const next = { ...prev };
+      for (const mid of ids) delete next[mid];
+      return next;
+    });
+  }, []);
 
   const fetchMilestoneProgress = useCallback(async (milestoneId: string) => {
     const version = (progressReqVersionsRef.current[milestoneId] ?? 0) + 1;
     progressReqVersionsRef.current[milestoneId] = version;
+    const requestProjectId = activeProjectIdRef.current;
     setProgressLoading((prev) => ({ ...prev, [milestoneId]: true }));
     setProgressErrors((prev) => ({ ...prev, [milestoneId]: null }));
     try {
       const entries = await milestoneService.listProgress(milestoneId);
-      if (progressReqVersionsRef.current[milestoneId] !== version) return;
+      if (
+        progressReqVersionsRef.current[milestoneId] !== version ||
+        activeProjectIdRef.current !== requestProjectId
+      ) {
+        return;
+      }
       setProgressHistory((prev) => ({ ...prev, [milestoneId]: entries }));
     } catch (error) {
-      if (progressReqVersionsRef.current[milestoneId] !== version) return;
+      if (
+        progressReqVersionsRef.current[milestoneId] !== version ||
+        activeProjectIdRef.current !== requestProjectId
+      ) {
+        return;
+      }
       const parsed = extractApiError(error, 'Failed to load physical progress history.');
       setProgressErrors((prev) => ({ ...prev, [milestoneId]: parsed.message }));
     } finally {
-      if (progressReqVersionsRef.current[milestoneId] === version) {
+      if (
+        progressReqVersionsRef.current[milestoneId] === version &&
+        activeProjectIdRef.current === requestProjectId
+      ) {
         setProgressLoading((prev) => ({ ...prev, [milestoneId]: false }));
       }
     }
@@ -181,11 +221,17 @@ export function ProjectMilestonesPanel({
     async (options?: { refreshHistories?: boolean }) => {
       const version = milestonesReqVersionRef.current + 1;
       milestonesReqVersionRef.current = version;
+      const requestProjectId = project.id;
       setLoading(true);
       setLoadError(null);
       try {
-        const response = await milestoneService.listByProject(project.id);
-        if (milestonesReqVersionRef.current !== version) return;
+        const response = await milestoneService.listByProject(requestProjectId);
+        if (
+          milestonesReqVersionRef.current !== version ||
+          activeProjectIdRef.current !== requestProjectId
+        ) {
+          return;
+        }
         setData(response);
 
         if (options?.refreshHistories) {
@@ -193,37 +239,12 @@ export function ProjectMilestonesPanel({
           const activeIds = new Set(response.items.map((item) => item.id));
           const invalidatedIds = new Set<string>();
 
-          // Bump versions for collapsed/removed histories outside state updaters to drop in-flight replies.
           for (const mid of Object.keys(progressReqVersionsRef.current)) {
             if (!activeIds.has(mid) || !expandedSnapshot[mid]) {
-              progressReqVersionsRef.current[mid] =
-                (progressReqVersionsRef.current[mid] ?? 0) + 1;
               invalidatedIds.add(mid);
             }
           }
-
-          setProgressHistory((prev) => {
-            const next: Record<string, ProgressEntry[]> = {};
-            for (const [mid, entries] of Object.entries(prev)) {
-              if (activeIds.has(mid) && expandedSnapshot[mid]) {
-                next[mid] = entries;
-              }
-            }
-            return next;
-          });
-
-          if (invalidatedIds.size > 0) {
-            setProgressLoading((prev) => {
-              const next = { ...prev };
-              for (const mid of invalidatedIds) delete next[mid];
-              return next;
-            });
-            setProgressErrors((prev) => {
-              const next = { ...prev };
-              for (const mid of invalidatedIds) delete next[mid];
-              return next;
-            });
-          }
+          invalidateMilestoneHistories(invalidatedIds);
 
           for (const item of response.items) {
             if (expandedSnapshot[item.id]) {
@@ -232,20 +253,31 @@ export function ProjectMilestonesPanel({
           }
         }
       } catch (error) {
-        if (milestonesReqVersionRef.current !== version) return;
+        if (
+          milestonesReqVersionRef.current !== version ||
+          activeProjectIdRef.current !== requestProjectId
+        ) {
+          return;
+        }
         const parsed = extractApiError(error, 'Failed to load project milestones.');
         setLoadError(parsed.message);
       } finally {
-        if (milestonesReqVersionRef.current === version) {
+        if (
+          milestonesReqVersionRef.current === version &&
+          activeProjectIdRef.current === requestProjectId
+        ) {
           setLoading(false);
         }
       }
     },
-    [project.id, fetchMilestoneProgress],
+    [project.id, fetchMilestoneProgress, invalidateMilestoneHistories],
   );
 
   useEffect(() => {
     void fetchMilestones();
+    return () => {
+      milestonesReqVersionRef.current += 1;
+    };
   }, [fetchMilestones]);
 
   function toggleHistory(milestoneId: string) {
@@ -322,13 +354,15 @@ export function ProjectMilestonesPanel({
 
     setCreateFieldErrors({});
     setCreating(true);
+    const requestProjectId = project.id;
     try {
-      const created = await milestoneService.create(project.id, {
+      const created = await milestoneService.create(requestProjectId, {
         name: parsed.data.name,
         deliverable_description: parsed.data.deliverable_description,
         budget_portion: Number(parsed.data.budget_portion).toFixed(2),
         due_date: parsed.data.due_date,
       });
+      if (activeProjectIdRef.current !== requestProjectId) return;
       setCreateOpen(false);
       onFeedback({
         tone: 'success',
@@ -336,15 +370,19 @@ export function ProjectMilestonesPanel({
         txHash: created.latest_tx_hash,
       });
       await fetchMilestones();
+      if (activeProjectIdRef.current !== requestProjectId) return;
       onProjectChanged();
     } catch (error) {
+      if (activeProjectIdRef.current !== requestProjectId) return;
       const apiErr = extractApiError(error, 'Could not define milestone.');
       setCreateFormError(apiErr.message);
       if (Object.keys(apiErr.fieldErrors).length > 0) {
         setCreateFieldErrors(apiErr.fieldErrors);
       }
     } finally {
-      setCreating(false);
+      if (activeProjectIdRef.current === requestProjectId) {
+        setCreating(false);
+      }
     }
   }
 
@@ -376,31 +414,34 @@ export function ProjectMilestonesPanel({
 
     setProgressFieldErrors({});
     setSavingProgress(true);
+    const requestProjectId = project.id;
     const targetId = progressTarget.id;
     const targetName = progressTarget.name;
     try {
       await milestoneService.recordProgress(targetId, parsed.data);
+      if (activeProjectIdRef.current !== requestProjectId) return;
       setProgressTarget(null);
       onFeedback({
         tone: 'success',
         message: `Logged ${parsed.data.progress_percentage}% physical progress for "${targetName}".`,
       });
       await fetchMilestones();
-      if (expandedIds[targetId]) {
+      if (activeProjectIdRef.current !== requestProjectId) return;
+      if (expandedIdsRef.current[targetId]) {
         await fetchMilestoneProgress(targetId);
       } else {
-        setProgressHistory((prev) => {
-          const next = { ...prev };
-          delete next[targetId];
-          return next;
-        });
+        invalidateMilestoneHistories([targetId]);
       }
+      if (activeProjectIdRef.current !== requestProjectId) return;
       onProjectChanged();
     } catch (error) {
+      if (activeProjectIdRef.current !== requestProjectId) return;
       const apiErr = extractApiError(error, 'Could not record physical progress.');
       setProgressFormError(apiErr.message);
     } finally {
-      setSavingProgress(false);
+      if (activeProjectIdRef.current === requestProjectId) {
+        setSavingProgress(false);
+      }
     }
   }
 
@@ -408,20 +449,26 @@ export function ProjectMilestonesPanel({
     if (!completeTarget) return;
     setCompleteError(null);
     setCompleting(true);
+    const requestProjectId = project.id;
     try {
       const updated = await milestoneService.complete(completeTarget.id);
+      if (activeProjectIdRef.current !== requestProjectId) return;
       setCompleteTarget(null);
       onFeedback({
         tone: 'success',
         message: `Marked milestone "${updated.name}" as Completed.`,
       });
       await fetchMilestones();
+      if (activeProjectIdRef.current !== requestProjectId) return;
       onProjectChanged();
     } catch (error) {
+      if (activeProjectIdRef.current !== requestProjectId) return;
       const apiErr = extractApiError(error, 'Could not complete milestone.');
       setCompleteError(apiErr.message);
     } finally {
-      setCompleting(false);
+      if (activeProjectIdRef.current === requestProjectId) {
+        setCompleting(false);
+      }
     }
   }
 

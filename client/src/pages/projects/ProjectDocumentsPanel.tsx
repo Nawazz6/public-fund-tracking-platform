@@ -61,41 +61,84 @@ export function ProjectDocumentsPanel({ project, onFeedback }: ProjectDocumentsP
   const [previewDoc, setPreviewDoc] = useState<DocumentRecord | null>(null);
 
   const reqVersionRef = useRef(0);
+  const projectIdRef = useRef(project.id);
+  projectIdRef.current = project.id;
+  const entityFilterRef = useRef<EntityFilter>(entityFilter);
+  entityFilterRef.current = entityFilter;
 
   const uploadEntityType = resolveUploadEntityType(user?.role, user?.id, project);
 
-  const fetchDocuments = useCallback(async () => {
-    const version = reqVersionRef.current + 1;
-    reqVersionRef.current = version;
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const response = await documentService.listByProject(
-        project.id,
-        entityFilter === 'ALL' ? undefined : entityFilter,
-      );
-      if (reqVersionRef.current !== version) return;
-      setDocuments(response.items);
-    } catch (error) {
-      if (reqVersionRef.current !== version) return;
-      const parsed = extractApiError(error, 'Failed to load project evidence documents.');
-      setLoadError(parsed.message);
-    } finally {
-      if (reqVersionRef.current === version) {
-        setLoading(false);
+  const fetchDocuments = useCallback(
+    async (options?: { silent?: boolean; projectId?: string; filter?: EntityFilter }) => {
+      const version = reqVersionRef.current + 1;
+      reqVersionRef.current = version;
+      const targetProjectId = options?.projectId ?? projectIdRef.current;
+      const targetFilter = options?.filter ?? entityFilterRef.current;
+      if (!options?.silent) {
+        setLoading(true);
       }
-    }
-  }, [project.id, entityFilter]);
+      setLoadError(null);
+      try {
+        const response = await documentService.listByProject(
+          targetProjectId,
+          targetFilter === 'ALL' ? undefined : targetFilter,
+        );
+        if (
+          reqVersionRef.current !== version ||
+          projectIdRef.current !== targetProjectId ||
+          entityFilterRef.current !== targetFilter
+        ) {
+          return;
+        }
+        setDocuments(response.items);
+      } catch (error) {
+        if (
+          reqVersionRef.current !== version ||
+          projectIdRef.current !== targetProjectId ||
+          entityFilterRef.current !== targetFilter
+        ) {
+          return;
+        }
+        const parsed = extractApiError(error, 'Failed to load project evidence documents.');
+        setLoadError(parsed.message);
+      } finally {
+        if (
+          reqVersionRef.current === version &&
+          projectIdRef.current === targetProjectId &&
+          entityFilterRef.current === targetFilter
+        ) {
+          setLoading(false);
+        }
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
-    void fetchDocuments();
-  }, [fetchDocuments]);
+    void fetchDocuments({ projectId: project.id, filter: entityFilter });
+    return () => {
+      reqVersionRef.current += 1;
+    };
+  }, [project.id, entityFilter, fetchDocuments]);
 
   function handleUploaded(doc: DocumentRecord) {
+    if (doc.project_id !== null && doc.project_id !== projectIdRef.current) {
+      return;
+    }
+
     onFeedback?.(`Uploaded "${doc.file_name}" (CID ${doc.ipfs_cid.slice(0, 14)}…).`);
-    if (entityFilter === 'ALL' || entityFilter === doc.entity_type) {
+    const currentFilter = entityFilterRef.current;
+
+    if (currentFilter === 'ALL' || currentFilter === doc.entity_type) {
+      reqVersionRef.current += 1;
       setDocuments((prev) => [doc, ...prev.filter((item) => item.id !== doc.id)]);
+      void fetchDocuments({
+        silent: true,
+        projectId: projectIdRef.current,
+        filter: currentFilter,
+      });
     } else {
+      reqVersionRef.current += 1;
       setEntityFilter('ALL');
     }
   }

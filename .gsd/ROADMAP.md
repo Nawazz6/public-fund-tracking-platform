@@ -1,12 +1,12 @@
 ---
 milestone: MVP-Prototype-v1.0
 version: 1.0.0
-updated: 2026-12-27T13:53:00+05:30
+updated: 2026-12-27T16:25:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** Phase 11 - Evidence and IPFS Document Management (Task 10 — sequenced before Phase 10 Fund Releases)
+> **Current Phase:** Phase 10 - Contractor Fund Release Lifecycle (Task 11 — Phases 0–9 and Phase 11 ✅ Complete)
 > **Status:** planning
 > **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.1)
 
@@ -77,7 +77,7 @@ updated: 2026-12-27T13:53:00+05:30
 **Objective:** Implement 5-state fund release workflow: Contractor MetaMask `requestFundRelease` (`FundReleaseRequested`), Officer verification (`OfficerVerified`), Gov Admin approval/rejection (`FundReleaseApproved` / `FundReleaseRejected`), partial releases, and permanent history on resubmission.
 
 ### Phase 11: Evidence and IPFS Document Management
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 4
 **Objective:** Implement Server multipart upload (`PDF/JPEG/PNG <= 15 MB`) to Pinata API (`IPFS_STORAGE_MODE=pinata`) with `local` fallback mode, `documents` persistence, gateway resolution, and Client `EvidenceCard` + in-browser viewer.
 

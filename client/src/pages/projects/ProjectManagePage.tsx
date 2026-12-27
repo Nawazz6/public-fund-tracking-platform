@@ -891,6 +891,7 @@ export function ProjectManagePage() {
         {/* Milestones Tab */}
         <TabsContent value="milestones" className="flex flex-col gap-6">
           <ProjectMilestonesPanel
+            key={project.id}
             project={project}
             onProjectChanged={() => {
               void fetchProject();
@@ -966,6 +967,7 @@ export function ProjectManagePage() {
         {/* Evidence & IPFS Documents Tab */}
         <TabsContent value="evidence" className="flex flex-col gap-6">
           <ProjectDocumentsPanel
+            key={project.id}
             project={project}
             onFeedback={(message) => setFeedback({ tone: 'success', message })}
           />

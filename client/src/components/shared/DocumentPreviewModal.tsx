@@ -98,6 +98,12 @@ export function DocumentPreviewModal({
 
   useEffect(() => {
     return () => {
+      reqVersionRef.current += 1;
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
       if (blobUrl) {
         URL.revokeObjectURL(blobUrl);
       }
