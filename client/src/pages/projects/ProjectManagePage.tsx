@@ -23,6 +23,7 @@ import { z } from 'zod';
 import { AuditTrailTimeline } from '@/components/shared/AuditTrailTimeline';
 import { BudgetAmountInput } from '@/components/shared/BudgetAmountInput';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { IndiaLocationFields } from '@/components/shared/IndiaLocationFields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -79,13 +80,9 @@ const editProjectSchema = z.object({
   name: z.string().trim().min(3, 'Project name must be at least 3 characters.').max(255),
   description: z.string().trim().min(10, 'Description must be at least 10 characters.').max(4000),
   category: z.string().trim().min(2, 'Select a category.'),
-  state: z.string().trim().min(2, 'State must be at least 2 characters.').max(100),
-  city: z.string().trim().min(2, 'City must be at least 2 characters.').max(100),
-  region_district: z
-    .string()
-    .trim()
-    .min(2, 'District or region must be at least 2 characters.')
-    .max(100),
+  state: z.string().trim().min(2, 'Select a state or union territory.').max(100),
+  city: z.string().trim().min(2, 'Select or enter a city.').max(100),
+  region_district: z.string().trim().min(2, 'Select or enter a district.').max(100),
   site_address: z
     .string()
     .trim()
@@ -1274,57 +1271,28 @@ export function ProjectManagePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="edit-project-state">State</Label>
-                <Input
-                  id="edit-project-state"
-                  value={editStateName}
-                  onChange={(e) => {
-                    setEditStateName(e.target.value);
-                    clearEditFieldError('state');
-                  }}
-                  aria-invalid={Boolean(editFieldErrors.state)}
-                  disabled={savingEdit}
-                />
-                {editFieldErrors.state ? (
-                  <p className="text-xs text-danger">{editFieldErrors.state}</p>
-                ) : null}
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="edit-project-city">City</Label>
-                <Input
-                  id="edit-project-city"
-                  value={editCity}
-                  onChange={(e) => {
-                    setEditCity(e.target.value);
-                    clearEditFieldError('city');
-                  }}
-                  aria-invalid={Boolean(editFieldErrors.city)}
-                  disabled={savingEdit}
-                />
-                {editFieldErrors.city ? (
-                  <p className="text-xs text-danger">{editFieldErrors.city}</p>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="edit-project-region">District / region</Label>
-              <Input
-                id="edit-project-region"
-                value={editRegion}
-                onChange={(e) => {
-                  setEditRegion(e.target.value);
-                  clearEditFieldError('region_district');
-                }}
-                aria-invalid={Boolean(editFieldErrors.region_district)}
-                disabled={savingEdit}
-              />
-              {editFieldErrors.region_district ? (
-                <p className="text-xs text-danger">{editFieldErrors.region_district}</p>
-              ) : null}
-            </div>
+            <IndiaLocationFields
+              idPrefix="edit-project"
+              stateValue={editStateName}
+              cityValue={editCity}
+              districtValue={editRegion}
+              onStateChange={(value) => {
+                setEditStateName(value);
+                clearEditFieldError('state');
+              }}
+              onCityChange={(value) => {
+                setEditCity(value);
+                clearEditFieldError('city');
+              }}
+              onDistrictChange={(value) => {
+                setEditRegion(value);
+                clearEditFieldError('region_district');
+              }}
+              stateError={editFieldErrors.state}
+              cityError={editFieldErrors.city}
+              districtError={editFieldErrors.region_district}
+              disabled={savingEdit}
+            />
 
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="edit-project-site-address">Site / project address</Label>

@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '@/contexts/AuthProvider';
 import { ThemeProvider } from '@/contexts/ThemeProvider';
+import { INDIA_STATES } from '@/data/indiaLocations';
 import type { Role } from '@/lib/roles';
 import { ProjectCreatePage } from '@/pages/projects/ProjectCreatePage';
 import { ProjectListPage } from '@/pages/projects/ProjectListPage';
@@ -126,11 +127,16 @@ describe('Phase 8 project management pages', () => {
 
     renderRoutes('/projects/new', 'GOVERNMENT_ADMIN');
 
-    // Step 1 empty submit shows per-field red warnings
+    // Step 1 empty submit shows per-field red warnings; City & District start disabled
+    expect(INDIA_STATES).toHaveLength(36);
+    expect(screen.getByLabelText('City')).toBeDisabled();
+    expect(screen.getByLabelText('District / region')).toBeDisabled();
+
     fireEvent.click(screen.getByRole('button', { name: 'Continue to budget' }));
     expect(await screen.findByText('Project name must be at least 3 characters.')).toBeInTheDocument();
-    expect(screen.getByText('State must be at least 2 characters.')).toBeInTheDocument();
-    expect(screen.getByText('City must be at least 2 characters.')).toBeInTheDocument();
+    expect(screen.getByText('Select a state or union territory.')).toBeInTheDocument();
+    expect(screen.getByText('Select or enter a city.')).toBeInTheDocument();
+    expect(screen.getByText('Select or enter a district.')).toBeInTheDocument();
     expect(screen.getByText('Enter the street or site address (at least 5 characters).')).toBeInTheDocument();
     expect(createSpy).not.toHaveBeenCalled();
 
@@ -138,16 +144,24 @@ describe('Phase 8 project management pages', () => {
     const nameInput = screen.getByLabelText('Project name');
     fireEvent.change(nameInput, { target: { value: 'East Ring Road Upgrade' } });
     expect(screen.queryByText('Project name must be at least 3 characters.')).not.toBeInTheDocument();
-    expect(screen.getByText('State must be at least 2 characters.')).toBeInTheDocument();
+    expect(screen.getByText('Select a state or union territory.')).toBeInTheDocument();
 
-    // Fill remaining Step 1 structured address + scope fields and advance
-    fireEvent.change(screen.getByLabelText('State'), { target: { value: 'Maharashtra' } });
-    expect(screen.queryByText('State must be at least 2 characters.')).not.toBeInTheDocument();
+    // Select State -> clears State warning & unlocks City + District dropdowns for Maharashtra only
+    fireEvent.click(screen.getByLabelText('State / UT'));
+    fireEvent.click(await screen.findByRole('option', { name: 'Maharashtra' }));
+    expect(screen.queryByText('Select a state or union territory.')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('City')).not.toBeDisabled();
+    expect(screen.getByLabelText('District / region')).not.toBeDisabled();
 
-    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Pune' } });
-    fireEvent.change(screen.getByLabelText('District / region'), {
-      target: { value: 'Pune District' },
-    });
+    // Select City (Pune) and verify another state's city (Kochi) is NOT listed
+    fireEvent.click(screen.getByLabelText('City'));
+    expect(screen.queryByRole('option', { name: 'Kochi' })).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('option', { name: 'Pune' }));
+
+    // Select District (Pune)
+    fireEvent.click(screen.getByLabelText('District / region'));
+    fireEvent.click(await screen.findByRole('option', { name: 'Pune' }));
+
     fireEvent.change(screen.getByLabelText('Site / project address'), {
       target: { value: 'Survey No. 42, East Ring Road Corridor, Hadapsar, Pune 411028' },
     });
@@ -199,7 +213,7 @@ describe('Phase 8 project management pages', () => {
           name: 'East Ring Road Upgrade',
           state: 'Maharashtra',
           city: 'Pune',
-          region_district: 'Pune District',
+          region_district: 'Pune',
           site_address: 'Survey No. 42, East Ring Road Corridor, Hadapsar, Pune 411028',
           currency: 'INR',
           total_budget: '1000000.00',

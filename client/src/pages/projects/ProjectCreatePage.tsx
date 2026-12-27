@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { BudgetAmountInput } from '@/components/shared/BudgetAmountInput';
+import { IndiaLocationFields } from '@/components/shared/IndiaLocationFields';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -45,17 +46,17 @@ const detailsStepSchema = z.object({
   state: z
     .string()
     .trim()
-    .min(2, 'State must be at least 2 characters.')
+    .min(2, 'Select a state or union territory.')
     .max(100, 'State must be 100 characters or fewer.'),
   city: z
     .string()
     .trim()
-    .min(2, 'City must be at least 2 characters.')
+    .min(2, 'Select or enter a city.')
     .max(100, 'City must be 100 characters or fewer.'),
   region_district: z
     .string()
     .trim()
-    .min(2, 'District or region must be at least 2 characters.')
+    .min(2, 'Select or enter a district.')
     .max(100, 'District or region must be 100 characters or fewer.'),
   site_address: z
     .string()
@@ -415,62 +416,29 @@ export function ProjectCreatePage() {
                     </div>
                   </div>
 
-                  {/* Structured Address Section */}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="project-state">State</Label>
-                      <Input
-                        id="project-state"
-                        value={stateName}
-                        onChange={(e) => {
-                          setStateName(e.target.value);
-                          clearFieldError('state');
-                        }}
-                        placeholder="e.g. Maharashtra"
-                        aria-invalid={Boolean(fieldErrors.state)}
-                        disabled={submitting}
-                      />
-                      {fieldErrors.state ? (
-                        <p className="text-xs text-danger">{fieldErrors.state}</p>
-                      ) : null}
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="project-city">City</Label>
-                      <Input
-                        id="project-city"
-                        value={city}
-                        onChange={(e) => {
-                          setCity(e.target.value);
-                          clearFieldError('city');
-                        }}
-                        placeholder="e.g. Pune"
-                        aria-invalid={Boolean(fieldErrors.city)}
-                        disabled={submitting}
-                      />
-                      {fieldErrors.city ? (
-                        <p className="text-xs text-danger">{fieldErrors.city}</p>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="project-region">District / region</Label>
-                    <Input
-                      id="project-region"
-                      value={regionDistrict}
-                      onChange={(e) => {
-                        setRegionDistrict(e.target.value);
-                        clearFieldError('region_district');
-                      }}
-                      placeholder="e.g. Pune District"
-                      aria-invalid={Boolean(fieldErrors.region_district)}
-                      disabled={submitting}
-                    />
-                    {fieldErrors.region_district ? (
-                      <p className="text-xs text-danger">{fieldErrors.region_district}</p>
-                    ) : null}
-                  </div>
+                  {/* Cascading India Address Section */}
+                  <IndiaLocationFields
+                    idPrefix="project"
+                    stateValue={stateName}
+                    cityValue={city}
+                    districtValue={regionDistrict}
+                    onStateChange={(value) => {
+                      setStateName(value);
+                      clearFieldError('state');
+                    }}
+                    onCityChange={(value) => {
+                      setCity(value);
+                      clearFieldError('city');
+                    }}
+                    onDistrictChange={(value) => {
+                      setRegionDistrict(value);
+                      clearFieldError('region_district');
+                    }}
+                    stateError={fieldErrors.state}
+                    cityError={fieldErrors.city}
+                    districtError={fieldErrors.region_district}
+                    disabled={submitting}
+                  />
 
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="project-site-address">Site / project address</Label>

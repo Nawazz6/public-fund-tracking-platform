@@ -17,7 +17,7 @@ export const SelectTrigger = forwardRef<
       'flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-3 text-sm',
       'transition-[border-color,box-shadow] data-[placeholder]:text-muted-foreground',
       'focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30',
-      'disabled:cursor-not-allowed disabled:opacity-50',
+      'disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger',
       className,
     )}
     {...props}
@@ -48,7 +48,9 @@ export const SelectContent = forwardRef<
       )}
       {...props}
     >
-      <SelectPrimitive.Viewport>{children}</SelectPrimitive.Viewport>
+      <SelectPrimitive.Viewport className="max-h-[17rem] overflow-y-auto">
+        {children}
+      </SelectPrimitive.Viewport>
     </SelectPrimitive.Content>
   </SelectPrimitive.Portal>
 ));
