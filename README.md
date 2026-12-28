@@ -49,6 +49,7 @@ If `contracts/.anvil/` was lost but the database still has projects, deploy, kee
 Set-Location server
 .\.venv\Scripts\python.exe -m app.scripts.restore_chain
 ```
+Then, for the Contractor and Auditor accounts in MetaMask, use **Settings > Developer tools > Delete activity and nonce data** (older versions: **Advanced > Clear activity tab data**). It still counts transactions from the old chain, so new ones would never confirm.
 
 ### 4. Start FastAPI Server (`http://127.0.0.1:8000`)
 ```powershell

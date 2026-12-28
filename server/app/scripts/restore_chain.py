@@ -231,6 +231,11 @@ async def _run() -> int:
         if changes
         else "[restore] Nothing to restore; blockchain and database already match."
     )
+    if changes:
+        print(
+            "[restore] Next: in MetaMask, use Settings > Developer tools > Delete activity and "
+            "nonce data for the Contractor and Auditor accounts, or new transactions never confirm."
+        )
     return 0
 
 

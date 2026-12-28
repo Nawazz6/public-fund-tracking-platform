@@ -1,6 +1,7 @@
 import { BrowserProvider, getAddress } from 'ethers';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getPublicFundTrackerContract } from './contract';
+import { assertNonceCanConfirm } from './nonce-guard';
 import {
   EXPECTED_CHAIN_HEX,
   EXPECTED_CHAIN_ID,
@@ -233,6 +234,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       try {
         const browserProvider = await ensureReadyForSigning();
         const signer = await browserProvider.getSigner();
+        // MetaMask answers 'pending' with the number it will use for the next transaction
+        await assertNonceCanConfirm(signer.address, await signer.getNonce('pending'));
         const contract = getPublicFundTrackerContract(signer);
         const tx = await contract.requestFundRelease(
           BigInt(params.projectId),
@@ -241,6 +244,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
           params.evidenceCids,
         );
         setSigningState('confirming');
+        await assertNonceCanConfirm(signer.address, tx.nonce);
         const receipt = await tx.wait(1);
         if (!receipt || receipt.status !== 1) {
           throw new Error('Fund release transaction reverted on-chain.');
@@ -269,6 +273,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       try {
         const browserProvider = await ensureReadyForSigning();
         const signer = await browserProvider.getSigner();
+        // MetaMask answers 'pending' with the number it will use for the next transaction
+        await assertNonceCanConfirm(signer.address, await signer.getNonce('pending'));
         const contract = getPublicFundTrackerContract(signer);
         const tx = await contract.recordAuditFinding(
           BigInt(params.projectId),
@@ -278,6 +284,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
           params.reportCid,
         );
         setSigningState('confirming');
+        await assertNonceCanConfirm(signer.address, tx.nonce);
         const receipt = await tx.wait(1);
         if (!receipt || receipt.status !== 1) {
           throw new Error('Audit finding transaction reverted on-chain.');
