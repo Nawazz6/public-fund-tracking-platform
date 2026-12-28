@@ -54,3 +54,6 @@ Thumbs.db
 Gravitas/
 unslop/
 skills-lock.json
+
+# Saved local blockchain state (Anvil)
+contracts/.anvil/

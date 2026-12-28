@@ -7,10 +7,32 @@ function writeJsonFile(filePath, payload) {
   fs.writeFileSync(filePath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
 }
 
+/**
+ * The Server and Client expect the contract at Account #0's first deployment address. The local
+ * chain is saved between restarts, so deploying again would create a second, empty contract.
+ */
+async function isAlreadyDeployed(deployer) {
+  const address = hre.ethers.getCreateAddress({ from: deployer.address, nonce: 0 });
+  const deployedCode = await hre.ethers.provider.getCode(address);
+  if (deployedCode === "0x") return false;
+
+  const { deployedBytecode } = await hre.artifacts.readArtifact("PublicFundTracker");
+  if (deployedCode !== deployedBytecode) {
+    throw new Error(
+      `A different contract version is already deployed at ${address}. To deploy the changed ` +
+        "contract, stop the node, delete contracts/.anvil/, start it again and redeploy.",
+    );
+  }
+  console.log(`PublicFundTracker is already deployed at ${address}; nothing to do.`);
+  return true;
+}
+
 async function main() {
   const [deployer] = await hre.ethers.getSigners();
   const network = await hre.ethers.provider.getNetwork();
   const chainId = Number(network.chainId);
+
+  if (hre.network.name === "localhost" && (await isAlreadyDeployed(deployer))) return;
 
   console.log(`Deploying PublicFundTracker with Account #0: ${deployer.address} (chainId=${chainId})`);
 

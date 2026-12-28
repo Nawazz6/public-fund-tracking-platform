@@ -4,7 +4,7 @@ Final-year Electronics and Computer Science Engineering (ECS) demonstration plat
 - **Client (`client/`)**: React 18 + Vite 5 + TypeScript + Tailwind CSS 3.4 + shadcn/ui + ethers.js v6
 - **Server (`server/`)**: Single-process Python 3.12 + FastAPI + SQLAlchemy 2.0 async + Alembic + PyJWT + bcrypt + web3.py v6 + httpx + APScheduler
 - **Database**: PostgreSQL 16 (`docker-compose.yml` on `127.0.0.1:5432/public_fund_db`)
-- **Blockchain (`contracts/`)**: Hardhat local EVM network (`chainId: 31337`) + `PublicFundTracker.sol` (`^0.8.20` + OpenZeppelin 5.x)
+- **Blockchain (`contracts/`)**: Hardhat (compile, test, deploy) + Anvil as the local blockchain with saved state (`chainId: 31337`) + `PublicFundTracker.sol` (`^0.8.20` + OpenZeppelin 5.x)
 - **IPFS**: Pinata API (`IPFS_STORAGE_MODE=pinata`) with offline viva fallback (`IPFS_STORAGE_MODE=local`)
 - **AI/ML (`ml/` & `server/app/ai/`)**: Hybrid rule-based + `scikit-learn` `IsolationForest` anomaly detection (`FastAPI BackgroundTasks`)
 
@@ -31,15 +31,23 @@ Final-year Electronics and Computer Science Engineering (ECS) demonstration plat
 docker compose up -d
 ```
 
-### 2. Start Local Hardhat Node (`http://127.0.0.1:8545`, Chain ID `31337`)
+### 2. Start the Local Blockchain (Anvil, `http://127.0.0.1:8545`, Chain ID `31337`)
 ```powershell
 npm --prefix contracts run node
 ```
 
-### 3. Deploy Smart Contract to Local Hardhat Node (run once after every Hardhat restart)
-In another terminal (while Hardhat node is running):
+The chain is saved in `contracts/.anvil/`, so it survives restarts. The database and this folder belong together: if you reset one, reset the other.
+
+### 3. Deploy the Smart Contract (only needed on a new chain; safe to repeat)
+In another terminal (while the blockchain is running):
 ```powershell
 npm --prefix contracts run deploy:local
+```
+
+If `contracts/.anvil/` was lost but the database still has projects, deploy, keep the Server stopped, and rebuild the chain from the database:
+```powershell
+Set-Location server
+.\.venv\Scripts\python.exe -m app.scripts.restore_chain
 ```
 
 ### 4. Start FastAPI Server (`http://127.0.0.1:8000`)

@@ -13,7 +13,7 @@
 | **Client** (`client/`) | React 18 + Vite 5 + TypeScript (`.tsx`) + Tailwind CSS 3.4 + shadcn/ui + ethers.js v6 (dark mode in scope) |
 | **Server** (`server/`) | Python 3.12 (`py -3.12`) + FastAPI (single process) |
 | Database | PostgreSQL 16 via `docker-compose.yml` (`127.0.0.1:5432/public_fund_db`, SQLAlchemy 2.0 async + Alembic) |
-| Smart contracts (`contracts/`) | Solidity `0.8.24` (`^0.8.20`, `PublicFundTracker.sol`) + OpenZeppelin 5.x + Hardhat 2.22+ (`chainId: 31337`) |
+| Smart contracts (`contracts/`) | Solidity `0.8.24` (`^0.8.20`, `PublicFundTracker.sol`) + OpenZeppelin 5.x + Hardhat 2.22+ for compile/test/deploy; Anvil 1.7 as the local node with state saved in `contracts/.anvil/` (`chainId: 31337`) |
 | IPFS | Pinata API (`IPFS_STORAGE_MODE=pinata` primary; `local` fallback for offline demo safety) |
 | AI/ML (`ml/` & `server/app/ai/`) | scikit-learn (`IsolationForest`) + rule-based hybrid, in-process within Server (`BackgroundTasks`); calibrated in Phase 13 |
 | Auth | JWT-based application auth (`PyJWT` HS256 + direct `bcrypt`, live DB role/status check); MetaMask wallet connection separate (Contractor & Auditor writes only) |
@@ -33,10 +33,10 @@ npm --prefix client install
 # Database (requires Docker Desktop running)
 docker compose up -d
 
-# Local Hardhat blockchain node (http://127.0.0.1:8545, chainId 31337)
+# Local blockchain: Anvil, saved in contracts/.anvil/ (http://127.0.0.1:8545, chainId 31337)
 npm --prefix contracts run node
 
-# Deploy PublicFundTracker.sol onto the running Hardhat node (once after every Hardhat restart)
+# Deploy PublicFundTracker.sol (only needed on a new chain; skips if already deployed)
 npm --prefix contracts run deploy:local
 
 # Server (http://127.0.0.1:8000) — run from server/
@@ -64,6 +64,8 @@ server\.venv\Scripts\python.exe -m pytest server\tests
 server\.venv\Scripts\python.exe -m ruff check server\app server\tests
 # Run Alembic migrations (from server/)
 Set-Location server; .\.venv\Scripts\python.exe -m alembic upgrade head
+# Rebuild a lost local chain from PostgreSQL (Server stopped, contract deployed; from server/)
+Set-Location server; .\.venv\Scripts\python.exe -m app.scripts.restore_chain
 # Bootstrap initial Platform Admin (idempotent, from server/)
 Set-Location server; .\.venv\Scripts\python.exe -m app.scripts.bootstrap_admin
 npm --prefix client run typecheck
@@ -71,6 +73,12 @@ npm --prefix client run lint
 npm --prefix client run test
 npm --prefix client run build
 ```
+
+## Local blockchain rules
+
+- `contracts/.anvil/` and the PostgreSQL database belong together: reset both or neither.
+- `restore_chain` does not cover AI flags or audit findings; extend it when Phases 13 and 14 anchor them.
+- The approved docs still name `npx hardhat node`; `npm --prefix contracts run node` now starts Anvil instead.
 
 ## Terminology standard
 
