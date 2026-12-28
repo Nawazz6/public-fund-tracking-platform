@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { MoneyBar, WorkBar } from '@/components/shared/ProgressBars';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -24,7 +25,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
-import { formatCurrency, formatPercent, formatProjectLocation } from '@/lib/format';
+import { formatCurrency, formatProjectLocation } from '@/lib/format';
 import type { Role } from '@/lib/roles';
 import { projectStatusVariant } from '@/pages/projects/projectStatus';
 import { extractApiError } from '@/services/api';
@@ -311,7 +312,7 @@ export function ProjectListPage() {
                     <TableHead>Project</TableHead>
                     <TableHead>Category &amp; location</TableHead>
                     <TableHead>Allocated / budget</TableHead>
-                    <TableHead>Financial vs physical</TableHead>
+                    <TableHead>Money and work</TableHead>
                     <TableHead>Officer</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Action</TableHead>
@@ -353,39 +354,14 @@ export function ProjectListPage() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="flex min-w-[150px] flex-col gap-2">
-                          <div className="flex flex-col gap-1">
-                            <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
-                              <span className="text-muted-foreground">Financial</span>
-                              <span className="font-medium text-foreground">
-                                {formatPercent(project.financial_utilization_pct)}
-                              </span>
-                            </div>
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                              <div
-                                className="h-full rounded-full bg-accent transition-[width]"
-                                style={{
-                                  width: `${Math.min(100, Math.max(0, project.financial_utilization_pct))}%`,
-                                }}
-                              />
-                            </div>
-                          </div>
-                          <div className="flex flex-col gap-1">
-                            <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
-                              <span className="text-muted-foreground">Physical</span>
-                              <span className="font-medium text-foreground">
-                                {formatPercent(project.physical_progress_pct)}
-                              </span>
-                            </div>
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                              <div
-                                className="h-full rounded-full bg-success transition-[width]"
-                                style={{
-                                  width: `${Math.min(100, Math.max(0, project.physical_progress_pct))}%`,
-                                }}
-                              />
-                            </div>
-                          </div>
+                        <div className="flex min-w-[240px] flex-col gap-3">
+                          <MoneyBar
+                            percent={project.financial_utilization_pct}
+                            released={project.approved_released_amount}
+                            total={project.total_budget}
+                            currency={project.currency}
+                          />
+                          <WorkBar percent={project.physical_progress_pct} />
                         </div>
                       </TableCell>
                       <TableCell>

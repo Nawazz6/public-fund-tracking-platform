@@ -337,14 +337,22 @@ async def list_projects(
     return items, total
 
 
+async def get_visible_project(
+    db: AsyncSession, *, project_id: uuid.UUID, current_user: User
+) -> Project:
+    """Load a project, or fail when it does not exist or is outside the user's role scope."""
+    project = await _load_project_or_404(db, project_id)
+    _assert_project_visibility(project, current_user)
+    return project
+
+
 async def get_project_detail(
     db: AsyncSession,
     *,
     project_id: uuid.UUID,
     current_user: User,
 ) -> ProjectResponse:
-    project = await _load_project_or_404(db, project_id)
-    _assert_project_visibility(project, current_user)
+    project = await get_visible_project(db, project_id=project_id, current_user=current_user)
     metrics_map = await compute_project_metrics(db, [project.id])
     return _serialize_project(project, metrics_map[project.id])
 

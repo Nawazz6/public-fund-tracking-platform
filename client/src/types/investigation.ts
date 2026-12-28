@@ -84,6 +84,7 @@ export interface FindingListItem {
   created_at: string;
   auditor: ProjectActorSummary;
   project: FlaggedProject;
+  report_ipfs_cid: string;
   is_published: boolean;
 }
 

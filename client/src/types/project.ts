@@ -68,6 +68,13 @@ export interface Project {
   updated_at: string;
 }
 
+/** Both percentages at one moment, for the money and work chart. */
+export interface ProgressPoint {
+  at: string;
+  financial_pct: number;
+  physical_pct: number;
+}
+
 export interface ProjectListResponse {
   items: Project[];
   total: number;

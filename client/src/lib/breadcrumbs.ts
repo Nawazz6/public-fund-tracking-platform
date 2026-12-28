@@ -18,7 +18,6 @@ const STATIC_BREADCRUMBS: Record<string, Crumb[]> = {
   '/escalations': [{ label: 'Escalations', to: '/escalations' }],
   '/notifications': [{ label: 'Notifications', to: '/notifications' }],
   '/admin/users': [{ label: 'Users', to: '/admin/users' }],
-  '/admin/settings': [{ label: 'System settings', to: '/admin/settings' }],
 };
 
 /**

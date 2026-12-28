@@ -111,11 +111,14 @@ async def record_finding(
 async def list_findings(
     _: CaseReaderDep,
     db: DbSessionDep,
+    project_id: uuid.UUID | None = None,
     page: Annotated[int, Query(ge=1)] = 1,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> FindingListResponse:
     """List recorded findings, newest first."""
-    return await investigation_service.list_findings(db, page=page, limit=limit)
+    return await investigation_service.list_findings(
+        db, project_id=project_id, page=page, limit=limit
+    )
 
 
 @router.patch("/auditor/findings/{finding_id}/publish-summary", response_model=FindingDetail)

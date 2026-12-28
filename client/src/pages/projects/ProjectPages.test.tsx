@@ -112,7 +112,7 @@ describe('Phase 8 project management pages', () => {
       expect(screen.getByText('Pune, Maharashtra')).toBeInTheDocument();
       expect(screen.getByText(expectedAllocated)).toBeInTheDocument();
       expect(screen.getByText(expectedTotal)).toBeInTheDocument();
-      expect(screen.getByText('25%')).toBeInTheDocument();
+      expect(screen.getByText('(25%)')).toBeInTheDocument();
       expect(screen.getByText('40%')).toBeInTheDocument();
       expect(screen.getByText('Rajesh Sharma')).toBeInTheDocument();
       expect(screen.queryByRole('link', { name: 'New project' })).not.toBeInTheDocument();

@@ -8,9 +8,10 @@ export const aiRiskService = {
     page: number;
     status?: FlagStatus;
     project_id?: string;
+    limit?: number;
   }): Promise<AIFlagListResponse> {
     const { data } = await apiClient.get<AIFlagListResponse>('/api/v1/ai-risk/flags', {
-      params: { ...params, limit: FLAGS_PAGE_SIZE },
+      params: { limit: FLAGS_PAGE_SIZE, ...params },
     });
     return data;
   },

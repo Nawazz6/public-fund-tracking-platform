@@ -83,3 +83,10 @@
 [2026-12-28 17:30] Implemented Task 15 - Phase 15 — /api/v1/public/* (overview, projects, detail, timeline, audit-summary), findings list and PATCH publish-summary, migration 7c1e5d2a9f40, and Client public home, public project page, public summary card and Findings tab with privacy, access and rendering tests
 [2026-12-28 17:30] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 96 passed, Client 72 passed), plus a browser run on a temporary copy of the database (publish, withdraw, filters, phone size, dark mode)
 [2026-12-28 17:30] Completed: Task 15 - Phase 15 — Public Citizen Transparency Portal
+
+
+[2026-12-28 19:00] Implemented Task 16 - Phase 16 — /api/v1/dashboard/* for the five signed-in roles, progress-history endpoints (internal and public), five Client dashboards, recharts money and work chart, budget bars, project AI risk summary and audit findings, success pop-ups, Auditor Escalations link, phone layout fixes, and removal of the empty System settings page, with tests
+[2026-12-28 19:00] Fixed npm run typecheck, which checked no files (now tsc -b --noEmit)
+[2026-12-28 19:00] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 104 passed, Client 82 passed), plus a browser run for all five roles on a temporary copy of the database (phone and tablet size, dark mode)
+[2026-12-28 19:00] Completed: Task 16 - Phase 16 — Role Dashboards, Visualizations, and Dark-Mode UI Polish
+[2026-12-28 20:00] Progress bars redesigned on every page after owner feedback: share in brackets, total budget label, hover and tap pop-up (Client 83 passed)

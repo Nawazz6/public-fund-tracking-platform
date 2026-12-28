@@ -231,7 +231,7 @@ async def _add_project(db: AsyncSession, portal: Portal, **overrides) -> Project
 
 
 def test_public_routes_are_read_only_and_need_no_login() -> None:
-    assert len(router.routes) == 5
+    assert len(router.routes) == 6
     for route in router.routes:
         assert route.methods == {"GET"}
         # The database session is the only dependency, so there is no account to read
@@ -260,8 +260,9 @@ async def test_nothing_private_leaks_before_or_after_publishing(portal: Portal) 
     async def everything_public() -> str:
         pages = ["/api/v1/public/overview", "/api/v1/public/projects", portal.base]
         pages += [f"{portal.base}/timeline", f"{portal.base}/audit-summary"]
+        pages += [f"{portal.base}/progress-history"]
         responses = [await portal.client.get(page) for page in pages]
-        assert [res.status_code for res in responses] == [200] * 5
+        assert [res.status_code for res in responses] == [200] * 6
         return "\n".join(res.text for res in responses)
 
     before = await everything_public()

@@ -257,10 +257,17 @@ async def _findings_for(
 
 
 async def list_escalations(
-    db: AsyncSession, *, status: InvestigationStatus | None, page: int, limit: int
+    db: AsyncSession,
+    *,
+    status: InvestigationStatus | None = None,
+    active_only: bool = False,
+    page: int,
+    limit: int,
 ) -> EscalationListResponse:
     """List every escalation, newest first."""
     conditions = [Escalation.status == status.value] if status is not None else []
+    if active_only:
+        conditions.append(Escalation.status.in_(ACTIVE_STATUSES))
     total = (
         await db.execute(select(func.count()).select_from(Escalation).where(*conditions))
     ).scalar_one()
@@ -511,13 +518,19 @@ async def record_finding(
     return await get_finding(db, finding_id, ipfs_service)
 
 
-async def list_findings(db: AsyncSession, *, page: int, limit: int) -> FindingListResponse:
-    """List every recorded finding, newest first."""
-    total = (await db.execute(select(func.count()).select_from(AuditFinding))).scalar_one()
+async def list_findings(
+    db: AsyncSession, *, project_id: uuid.UUID | None = None, page: int, limit: int
+) -> FindingListResponse:
+    """List recorded findings, newest first, optionally for one project."""
+    conditions = [AuditFinding.project_id == project_id] if project_id is not None else []
+    total = (
+        await db.execute(select(func.count()).select_from(AuditFinding).where(*conditions))
+    ).scalar_one()
     rows = (
         await db.execute(
             select(AuditFinding)
             .options(selectinload(AuditFinding.auditor), selectinload(AuditFinding.project))
+            .where(*conditions)
             .order_by(AuditFinding.created_at.desc(), AuditFinding.id)
             .offset((page - 1) * limit)
             .limit(limit)

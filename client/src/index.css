@@ -37,6 +37,10 @@
     --danger-foreground: 255 255 255;
     --ai: 109 79 196;
     --audit: 138 106 31;
+
+    /* Money and work keep these colors in every chart and bar */
+    --chart-money: 36 87 197;
+    --chart-work: 21 128 61;
   }
 
   .dark {
@@ -62,6 +66,9 @@
     --danger-foreground: 20 11 12;
     --ai: 169 149 240;
     --audit: 212 176 106;
+
+    --chart-money: 91 141 240;
+    --chart-work: 47 163 108;
   }
 
   * {
@@ -102,5 +109,77 @@
       animation-iteration-count: 1 !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Progress bars: one tone colors the bar part, its legend square and its pop-up. */
+.bar-tone {
+  background-color: var(--bar);
+}
+
+/* Card color is white in light mode and near black in dark mode, so it reads on strong fills. */
+[data-bar] {
+  --bar-text: rgb(var(--card));
+}
+
+[data-bar='money'] {
+  --bar: rgb(var(--chart-money));
+}
+
+[data-bar='work'] {
+  --bar: rgb(var(--chart-work));
+}
+
+[data-bar='high'] {
+  --bar: rgb(var(--danger));
+}
+
+[data-bar='medium'] {
+  --bar: rgb(var(--warning));
+}
+
+[data-bar='held'],
+[data-bar='rest'],
+[data-bar='low'] {
+  --bar-text: rgb(var(--foreground));
+}
+
+[data-bar='held'] {
+  --bar: color-mix(in srgb, rgb(var(--chart-money)) 40%, rgb(var(--card)));
+}
+
+[data-bar='rest'] {
+  --bar: color-mix(in srgb, rgb(var(--foreground)) 14%, rgb(var(--card)));
+}
+
+[data-bar='low'] {
+  --bar: color-mix(in srgb, rgb(var(--foreground)) 28%, rgb(var(--card)));
+}
+
+.bar-popup {
+  color: var(--bar-text);
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+  animation: bar-popup-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bar-popup[data-state='closed'] {
+  animation: bar-popup-out 140ms ease-in forwards;
+}
+
+.bar-arrow {
+  fill: var(--bar);
+}
+
+@keyframes bar-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+}
+
+@keyframes bar-popup-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
   }
 }

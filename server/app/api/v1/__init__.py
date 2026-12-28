@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.v1.ai_risk import router as ai_risk_router
 from app.api.v1.audit_trail import router as audit_trail_router
 from app.api.v1.auth import router as auth_router
+from app.api.v1.dashboard import router as dashboard_router
 from app.api.v1.documents import router as documents_router
 from app.api.v1.fund_releases import router as fund_releases_router
 from app.api.v1.health import router as health_router
@@ -25,6 +26,7 @@ v1_router.include_router(audit_trail_router)
 v1_router.include_router(notifications_router)
 v1_router.include_router(ai_risk_router)
 v1_router.include_router(investigations_router)
+v1_router.include_router(dashboard_router)
 v1_router.include_router(public_router)
 
 __all__ = ["v1_router"]

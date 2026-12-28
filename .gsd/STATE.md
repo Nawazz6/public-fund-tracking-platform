@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-28T17:30:00+05:30
+updated: 2026-12-28T19:00:00+05:30
 ---
 
 # Project State
@@ -7,17 +7,18 @@ updated: 2026-12-28T17:30:00+05:30
 ## Current Position
 
 **Milestone:** MVP-Prototype-v1.0
-**Phase:** Phase 16 - Dashboards, Charts, and UI Polish (Task 16; Phases 0–15 ✅ Complete)
+**Phase:** Phase 17 - Comprehensive Testing Suite (Task 17; Phases 0–16 ✅ Complete)
 **Status:** planning
-**Plan:** Ready for Task 16 / Phase 16 (`Dashboards, Charts, and UI Polish`)
+**Plan:** The project owner's own UI changes, then Task 17 / Phase 17 (`Comprehensive Testing Suite`)
 
 ## Last Action
 
-Completed **Phase 15 / Task 15 (Citizen Transparency Portal)**: public home page with totals, search and filters, public project page with approved payments, milestones and audit results, and the Government Admin action that publishes, edits or withdraws a public summary. Migration `7c1e5d2a9f40` adds the summary fields; no contract change. Verified all root checks (`Contracts: 12 passing`, `Server: 96 passed`, `Client: 72 passed`) and a browser run on a temporary copy of the database.
+Completed **Phase 16 / Task 16 (Dashboards, Charts, and UI Polish)**: a dashboard for each of the five signed-in roles, money and work charts on the project and citizen pages, an AI risk summary and audit findings per project, budget bars, success pop-ups, and phone layout fixes. No migration or contract change. `npm run typecheck` used to check no files; it now checks the whole Client. Verified all root checks (`Contracts: 12 passing`, `Server: 104 passed`, `Client: 83 passed`) and a browser run for all five roles on a temporary copy of the database.
 
 ## Next Steps
 
-1. Execute **Task 16 / Phase 16** (role dashboards, charts and UI polish).
+1. Make the UI changes the project owner asks for.
+2. Execute **Task 17 / Phase 17** (testing and integration).
 
 ## Active Decisions
 
@@ -38,6 +39,8 @@ Completed **Phase 15 / Task 15 (Citizen Transparency Portal)**: public home page
 | AI flag API path | `/api/v1/ai-risk/flags` (Implementation Plan and TASKS), not the TRD's `/ai/flags` | 2026-12-28 | Phases 13, 14 |
 | Public payments | Each approved release amount, milestone and date is public, as is the site address (project owner decision). Requested and rejected amounts, wallets and transaction hashes stay private | 2026-12-28 | Phases 15, 16, 18 |
 | Public audit summary | The Government Admin writes separate text and can edit or withdraw it; the Auditor's conclusion and report are not shown | 2026-12-28 | Phases 15, 18 |
+| System settings page | Removed; the Platform Admin dashboard shows system status. The project owner may revisit this | 2026-12-28 | Phase 16 |
+| AI risk history chart | Not built (FRD-DASH-002 is P2) | 2026-12-28 | Phase 16 |
 | Gov Admin alert recipients | All active Government Admins, since any of them can decide a release | 2026-12-27 | Phases 12, 14 |
 
 ## Blockers
@@ -50,4 +53,4 @@ None — PostgreSQL 16 is already live and verified on `127.0.0.1:5432/public_fu
 
 ## Session Context
 
-Phases 0 through 15 are verified and complete. Ready to begin **Phase 16 (`Task 16`)**.
+Phases 0 through 16 are verified and complete. UI changes from the project owner come next, then **Phase 17 (`Task 17`)**.

@@ -73,6 +73,16 @@ class PublicTimeline(BaseModel):
     limit: int
 
 
+class PublicProgressPoint(BaseModel):
+    at: datetime
+    financial_pct: float
+    physical_pct: float
+
+
+class PublicProgressHistory(BaseModel):
+    items: list[PublicProgressPoint]
+
+
 class PublicAuditSummary(BaseModel):
     outcome: AuditOutcome
     summary: str

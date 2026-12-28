@@ -24,14 +24,8 @@ export const ROLE_LABELS: Record<Role, string> = {
   AUDITOR: 'Auditor',
 };
 
-/** Default landing route after sign-in for each authenticated role. */
-export const DEFAULT_ROLE_ROUTE: Record<Role, string> = {
-  PLATFORM_ADMIN: '/admin/users',
-  GOVERNMENT_ADMIN: '/dashboard',
-  DEPARTMENT_OFFICER: '/dashboard',
-  CONTRACTOR: '/dashboard',
-  AUDITOR: '/auditor/queue',
-};
+/** Every role lands on its own dashboard after sign-in. */
+export const HOME_ROUTE = '/dashboard';
 
 /** Roles that sign blockchain transactions with a browser wallet (TRD section 13). */
 export const WALLET_ROLES: readonly Role[] = ['CONTRACTOR', 'AUDITOR'];

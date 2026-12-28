@@ -19,6 +19,8 @@ from app.schemas.public import (
     PublicCurrencyTotal,
     PublicMilestone,
     PublicOverview,
+    PublicProgressHistory,
+    PublicProgressPoint,
     PublicProject,
     PublicProjectDetail,
     PublicProjectList,
@@ -26,6 +28,7 @@ from app.schemas.public import (
     PublicTimeline,
     PublicTimelineEvent,
 )
+from app.services.progress_history import get_progress_history as load_progress_history
 from app.services.project_service import compute_project_metrics, released_and_utilization
 
 _IS_PUBLIC = Project.status.in_([status.value for status in PublicProjectStatus])
@@ -267,6 +270,18 @@ async def get_timeline(
         total=total,
         page=page,
         limit=limit,
+    )
+
+
+async def get_progress_history(db: AsyncSession, project_id: uuid.UUID) -> PublicProgressHistory:
+    project = await _load_public_project(db, project_id)
+    return PublicProgressHistory(
+        items=[
+            PublicProgressPoint(
+                at=point.at, financial_pct=point.financial_pct, physical_pct=point.physical_pct
+            )
+            for point in await load_progress_history(db, project)
+        ]
     )
 
 

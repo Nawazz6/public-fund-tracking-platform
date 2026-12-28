@@ -6,7 +6,7 @@ updated: 2026-12-28T17:30:00+05:30
 
 # Roadmap
 
-> **Current Phase:** Phase 16 - Dashboards, Charts, and UI Polish (Task 16 — Phases 0–15 ✅ Complete)
+> **Current Phase:** Phase 17 - Comprehensive Testing Suite (Task 17 — Phases 0–16 ✅ Complete)
 > **Status:** planning
 > **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.2)
 
@@ -15,8 +15,9 @@ updated: 2026-12-28T17:30:00+05:30
 - [x] Phase 0–4: Monorepo scaffold, Client shell, Server foundation, PostgreSQL 11-table Alembic schema, and JWT + live-DB RBAC
 - [x] Phase 5–7: `PublicFundTracker.sol` (10 events, 10 methods), Server Relayer + MetaMask wallet integration, and in-process Blockchain Indexer
 - [x] Phase 8–12: Project management, milestones & physical progress, IPFS evidence upload, fund release lifecycle, notifications, and APScheduler overdue detection
-- [ ] Phase 13–15: Hybrid AI anomaly detection (`IsolationForest` + rules), Auditor MetaMask finding & Gov Admin escalation workflows, and Public Citizen portal
-- [ ] Phase 16–19: UI/UX charts & dark-mode polish, test suites, 23-step viva demo seed scenario, and final hardening
+- [x] Phase 13–15: Hybrid AI anomaly detection (`IsolationForest` + rules), Auditor MetaMask finding & Gov Admin escalation workflows, and Public Citizen portal
+- [x] Phase 16: Role dashboards, charts and UI polish
+- [ ] Phase 17–19: Test suites, 23-step viva demo seed scenario, and final hardening
 
 ---
 
@@ -102,7 +103,7 @@ updated: 2026-12-28T17:30:00+05:30
 **Objective:** Implement unauthenticated `/api/v1/public/*` endpoints (strictly excluding sensitive internal data), Gov Admin "Publish Audit Summary" toggle, and public Citizen portal UI with region/category filters.
 
 ### Phase 16: Dashboards, Charts, and UI Polish
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 10, Phase 14, Phase 15
 **Objective:** Complete all 6 role dashboards, Physical Progress % vs Financial Utilization % charts, loading skeletons, empty/error states, responsive layout refinements, and light/dark theme contrast audit.
 

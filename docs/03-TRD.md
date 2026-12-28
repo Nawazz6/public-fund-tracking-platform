@@ -2,7 +2,7 @@
 
 **Document Type:** Technical Requirements Document (TRD)  
 **Project:** AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform  
-**Version:** 1.0.3  
+**Version:** 1.0.4  
 **Status:** APPROVED  
 **Date (created):** 2026-09-28  
 **Date (last updated):** 2026-12-25  
@@ -22,6 +22,7 @@
 | 1.0.1 | 2026-09-28 | AI Engineering Agent | Targeted technical consistency correction pass: clarified AI/ML design boundary, PostgreSQL-to-blockchain identifier mapping, RFC 7807 Problem Details, PostgreSQL testing terminology, FastAPI BackgroundTasks limitations, performance target status, OpenZeppelin 5.x Ownable initialization, JWT role-change authorization behavior, blockchain consistency wording, Section 2.2 AI/ML scope wording alignment, and distinct AuditFinding findingId vs. flagId on-chain identification. |
 | 1.0.2 | 2026-12-25 | AI Engineering Agent | Pre-implementation readiness pass: fixed `AuditFindingRecorded` Solidity event to 3 `indexed` parameters (`projectId`, `findingId`, `auditorWallet`) with `flagId` non-indexed to satisfy EVM 3-topic compilation limit; replaced unmaintained `python-jose` and `passlib[bcrypt]` with `PyJWT` and direct `bcrypt`; standardized Client filenames on TypeScript (`.tsx`/`.ts`); unified `.env.example` variables with Implementation Plan (`IPFS_GATEWAY_URL`, `IPFS_STORAGE_MODE` local fallback, `INDEXER_POLL_INTERVAL_SECONDS`); and routed `FRD-DEF-09` directly to Implementation Plan Phase 13 instead of a separate `AI-ML-DESIGN.md` document. |
 | 1.0.3 | 2026-12-28 | AI Engineering Agent | Citizen portal: added `public_summary`, `published_at` and `published_by` to `audit_findings`, and aligned the publish and public endpoints with the implementation. |
+| 1.0.4 | 2026-12-28 | AI Engineering Agent | Added the role dashboard and progress history endpoints. |
 
 ---
 
@@ -733,7 +734,9 @@ To bridge the technical identity impedance mismatch between PostgreSQL (which us
 - `POST /api/v1/escalations`: [ACT-02] Submit formal concern to Auditor.
 - `GET /api/v1/escalations`: [ACT-02, ACT-05] List escalations.
 - `POST /api/v1/auditor/findings`: [ACT-05] Record on-chain audit finding with wallet. Anchors `AuditFindingRecorded`.
-- `GET /api/v1/auditor/findings`: [ACT-02, ACT-05] List recorded findings.
+- `GET /api/v1/auditor/findings`: [ACT-02, ACT-05] List recorded findings, optionally for one `project_id`.
+- `GET /api/v1/dashboard/{government|officer|contractor|auditor|platform}`: [the matching role only] Totals and short work lists for that role's dashboard.
+- `GET /api/v1/projects/{id}/progress-history`: [ACT-02..ACT-05] Money released % and work done % at each change.
 - `PATCH /api/v1/auditor/findings/{id}/publish-summary`: [ACT-02] Publish, edit or withdraw the public summary.
 
 #### Notifications & Citizen Portal
@@ -744,6 +747,7 @@ To bridge the technical identity impedance mismatch between PostgreSQL (which us
 - `GET /api/v1/public/overview`: [ACT-06] Totals per currency and the filter choices.
 - `GET /api/v1/public/projects/{id}`: [ACT-06] Non-sensitive project detail and milestones.
 - `GET /api/v1/public/projects/{id}/timeline`: [ACT-06] Public fund events, including approved release amounts.
+- `GET /api/v1/public/projects/{id}/progress-history`: [ACT-06] Money released % and work done % at each change, with no other detail.
 - `GET /api/v1/public/projects/{id}/audit-summary`: [ACT-06] Published audit summaries.
 
 ---

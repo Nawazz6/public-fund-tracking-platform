@@ -158,6 +158,18 @@ class ProjectResponse(BaseModel):
     updated_at: datetime
 
 
+class ProgressPoint(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    at: datetime
+    financial_pct: float
+    physical_pct: float
+
+
+class ProgressHistory(BaseModel):
+    items: list[ProgressPoint]
+
+
 class ProjectListResponse(BaseModel):
     items: list[ProjectResponse]
     total: int

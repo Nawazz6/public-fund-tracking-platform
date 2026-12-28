@@ -11,7 +11,6 @@ import {
   UserCheck,
   UserX,
   Users as UsersIcon,
-  X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { z } from 'zod';
@@ -48,6 +47,7 @@ import {
 } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
 import { CREATABLE_ROLES, ROLES, ROLE_LABELS, WALLET_ROLES, type Role } from '@/lib/roles';
+import { showToast } from '@/lib/toast';
 import { adminUserService } from '@/services/adminUserService';
 import { extractApiError } from '@/services/api';
 import type { AuthUser, UserListParams } from '@/types/auth';
@@ -58,7 +58,10 @@ const createUserSchema = z.object({
   full_name: z.string().trim().min(2, 'Full name must be at least 2 characters.'),
   email: z.string().trim().email('Enter a valid email address.'),
   role: z.enum(['GOVERNMENT_ADMIN', 'DEPARTMENT_OFFICER', 'CONTRACTOR', 'AUDITOR']),
-  password: z.string().min(8, 'Password must be at least 8 characters.').max(72, 'Password is too long.'),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters.')
+    .max(72, 'Password is too long.'),
   wallet_address: z
     .string()
     .trim()
@@ -69,18 +72,22 @@ const createUserSchema = z.object({
 
 const editUserSchema = z.object({
   full_name: z.string().trim().min(2, 'Full name must be at least 2 characters.'),
-  role: z.enum(['PLATFORM_ADMIN', 'GOVERNMENT_ADMIN', 'DEPARTMENT_OFFICER', 'CONTRACTOR', 'AUDITOR']),
+  role: z.enum([
+    'PLATFORM_ADMIN',
+    'GOVERNMENT_ADMIN',
+    'DEPARTMENT_OFFICER',
+    'CONTRACTOR',
+    'AUDITOR',
+  ]),
   wallet_address: z
     .string()
     .trim()
     .refine((val) => val === '' || ETH_ADDRESS_REGEX.test(val), {
       message: 'Enter a valid 42-character 0x Ethereum address.',
     }),
-  password: z
-    .string()
-    .refine((val) => val === '' || (val.length >= 8 && val.length <= 72), {
-      message: 'New password must be 8–72 characters.',
-    }),
+  password: z.string().refine((val) => val === '' || (val.length >= 8 && val.length <= 72), {
+    message: 'New password must be 8–72 characters.',
+  }),
 });
 
 function truncateAddress(address: string): string {
@@ -107,7 +114,6 @@ export function UsersPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ tone: 'success' | 'danger'; message: string } | null>(null);
 
   const [searchInput, setSearchInput] = useState('');
   const [roleFilter, setRoleFilter] = useState<RoleFilterValue>('ALL');
@@ -247,10 +253,7 @@ export function UsersPage() {
       });
       setCreateOpen(false);
       resetCreateForm();
-      setFeedback({
-        tone: 'success',
-        message: `Created ${ROLE_LABELS[created.role]} account for ${created.full_name}.`,
-      });
+      showToast(`Created ${ROLE_LABELS[created.role]} account for ${created.full_name}.`);
       await fetchUsers();
     } catch (error) {
       const apiErr = extractApiError(error, 'Could not create user account.');
@@ -295,10 +298,9 @@ export function UsersPage() {
         ...(parsed.data.password ? { password: parsed.data.password } : {}),
       });
       setEditingUser(null);
-      setFeedback({
-        tone: 'success',
-        message: `Updated ${updated.full_name} (${ROLE_LABELS[updated.role]}). Role changes apply immediately.`,
-      });
+      showToast(
+        `Updated ${updated.full_name} (${ROLE_LABELS[updated.role]}). Role changes apply immediately.`,
+      );
       await fetchUsers();
     } catch (error) {
       const apiErr = extractApiError(error, 'Could not update user account.');
@@ -319,12 +321,11 @@ export function UsersPage() {
     try {
       const updated = await adminUserService.setStatus(statusTarget.id, nextStatus);
       setStatusTarget(null);
-      setFeedback({
-        tone: 'success',
-        message: updated.is_active
+      showToast(
+        updated.is_active
           ? `Reactivated ${updated.full_name}.`
           : `Deactivated ${updated.full_name}. Active sessions are blocked immediately.`,
-      });
+      );
       await fetchUsers();
     } catch (error) {
       const apiErr = extractApiError(error, 'Could not update account status.');
@@ -352,27 +353,6 @@ export function UsersPage() {
           </Button>
         }
       />
-
-      {feedback ? (
-        <div
-          role="status"
-          className={
-            feedback.tone === 'success'
-              ? 'flex items-center justify-between gap-3 rounded-lg border border-success/30 bg-success/10 px-4 py-2.5 text-sm text-success'
-              : 'flex items-center justify-between gap-3 rounded-lg border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm text-danger'
-          }
-        >
-          <span>{feedback.message}</span>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            aria-label="Dismiss message"
-            className="rounded-sm p-0.5 opacity-80 transition-opacity hover:opacity-100"
-          >
-            <X className="size-4" aria-hidden="true" />
-          </button>
-        </div>
-      ) : null}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
@@ -741,7 +721,11 @@ export function UsersPage() {
               <Label htmlFor="create-wallet">
                 Ethereum wallet address{' '}
                 <span className="font-normal text-muted-foreground">
-                  ({WALLET_ROLES.includes(createRole) ? 'recommended for on-chain signing' : 'optional'})
+                  (
+                  {WALLET_ROLES.includes(createRole)
+                    ? 'recommended for on-chain signing'
+                    : 'optional'}
+                  )
                 </span>
               </Label>
               <Input

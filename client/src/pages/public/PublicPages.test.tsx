@@ -113,7 +113,7 @@ describe('Public website', () => {
     expect(link).toHaveAttribute('href', '/projects/proj-1');
     expect(screen.getByText('Panvel, Raigad, Maharashtra')).toBeInTheDocument();
     expect(screen.getByText('released of ₹10,00,000')).toBeInTheDocument();
-    expect(screen.getByText('4.9%')).toBeInTheDocument();
+    expect(screen.getByText('(4.9%)')).toBeInTheDocument();
     expect(screen.getByText('1 project')).toBeInTheDocument();
   });
 
@@ -150,7 +150,7 @@ describe('Public website', () => {
   it('shows money, milestones, payments and audit results of a project', async () => {
     renderAt('/projects/proj-1');
     expect(await screen.findByRole('heading', { level: 1, name: 'Road fix' })).toBeInTheDocument();
-    expect(screen.getByText('₹49,000')).toBeInTheDocument();
+    expect(screen.getAllByText('₹49,000')).toHaveLength(2);
     expect(screen.getByText('Khanda colony main street')).toBeInTheDocument();
     expect(screen.getByText('Overdue')).toBeInTheDocument();
     expect(screen.getByText('In progress')).toBeInTheDocument();

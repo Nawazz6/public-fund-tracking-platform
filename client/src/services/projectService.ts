@@ -4,6 +4,7 @@ import type {
   AssignOfficerPayload,
   CreateProjectPayload,
   OfficerOption,
+  ProgressPoint,
   Project,
   ProjectListParams,
   ProjectListResponse,
@@ -19,6 +20,13 @@ export const projectService = {
   async get(projectId: string): Promise<Project> {
     const { data } = await apiClient.get<Project>(`/api/v1/projects/${projectId}`);
     return data;
+  },
+
+  async progressHistory(projectId: string): Promise<ProgressPoint[]> {
+    const { data } = await apiClient.get<{ items: ProgressPoint[] }>(
+      `/api/v1/projects/${projectId}/progress-history`,
+    );
+    return data.items;
   },
 
   async listOfficers(): Promise<OfficerOption[]> {

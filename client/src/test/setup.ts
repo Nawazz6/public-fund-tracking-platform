@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
+import { dismissToast, getToasts } from '@/lib/toast';
 
 // Node 26 exposes an experimental `localStorage` global that is undefined without
 // --localstorage-file and shadows jsdom's. Provide a deterministic in-memory Storage.
@@ -31,6 +32,7 @@ Object.defineProperty(window, 'sessionStorage', { value: globalThis.sessionStora
 
 afterEach(() => {
   cleanup();
+  getToasts().forEach((toast) => dismissToast(toast.id));
   localStorage.clear();
   sessionStorage.clear();
   document.documentElement.classList.remove('dark');
@@ -63,3 +65,10 @@ if (typeof HTMLElement !== 'undefined') {
     HTMLElement.prototype.scrollIntoView = noop;
   }
 }
+
+// jsdom has no layout, so charts only need the observer to exist
+globalThis.ResizeObserver ??= class {
+  observe = noop;
+  unobserve = noop;
+  disconnect = noop;
+};

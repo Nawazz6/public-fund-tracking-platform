@@ -54,9 +54,9 @@ export const investigationService = {
     return data;
   },
 
-  async listFindings(page: number): Promise<FindingListResponse> {
+  async listFindings(page: number, projectId?: string): Promise<FindingListResponse> {
     const { data } = await apiClient.get<FindingListResponse>('/api/v1/auditor/findings', {
-      params: { page, limit: 20 },
+      params: { page, limit: 20, project_id: projectId },
     });
     return data;
   },

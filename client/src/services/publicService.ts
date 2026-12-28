@@ -7,6 +7,7 @@ import type {
   PublicProjectList,
   PublicTimeline,
 } from '@/types/public';
+import type { ProgressPoint } from '@/types/project';
 
 const BASE = '/api/v1/public';
 
@@ -44,6 +45,13 @@ export const publicService = {
       params: { page, limit: 20 },
     });
     return data;
+  },
+
+  async progressHistory(projectId: string): Promise<ProgressPoint[]> {
+    const { data } = await apiClient.get<{ items: ProgressPoint[] }>(
+      `${projectPath(projectId)}/progress-history`,
+    );
+    return data.items;
   },
 
   async auditSummaries(projectId: string): Promise<PublicAuditSummary[]> {

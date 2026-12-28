@@ -7,7 +7,7 @@
 | **Document Title** | Implementation Plan |
 | **File** | `docs/06-IMPLEMENTATION-PLAN.md` |
 | **Project** | AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform |
-| **Version** | 1.1.2 |
+| **Version** | 1.1.3 |
 | **Status** | APPROVED |
 | **Author** | AI Engineering Agent |
 | **Date** | 2026-12-25 |
@@ -99,7 +99,7 @@ All of the following are **APPROVED / FROZEN** unless explicitly noted otherwise
 | Server testing | pytest + `httpx.AsyncClient` | FROZEN |
 | Client testing | Vitest + React Testing Library | FROZEN |
 | Icon library | `lucide-react` | IMPLEMENTATION CHOICE |
-| Charting library | `recharts` or `chart.js` | IMPLEMENTATION CHOICE (evaluate during Phase 16) |
+| Charting library | `recharts` 3.x (loaded only where a chart is shown) | IMPLEMENTATION CHOICE (Phase 16) |
 | Table library | `@tanstack/react-table` | IMPLEMENTATION CHOICE |
 | Form/validation | `react-hook-form` + `zod` | IMPLEMENTATION CHOICE |
 | Animation | `framer-motion` | IMPLEMENTATION CHOICE |
@@ -245,7 +245,7 @@ The following tools must be installed on the development machine before any phas
 - **Contracts:** Use `npm` within `contracts/` directory for Hardhat toolchain.
 - **Candidate UI Libraries (IMPLEMENTATION CHOICES — evaluate, do not install all):**
   - `lucide-react` — Icon set (already included with shadcn/ui)
-  - `recharts` or `chart.js` — Data visualization
+  - `recharts` — Data visualization
   - `@tanstack/react-table` — Headless data table
   - `react-hook-form` + `zod` — Form management and validation
   - `framer-motion` — UI transitions (evaluate necessity)
@@ -1620,7 +1620,9 @@ Auditor → views DASH-AUD (queue of AI flags + escalations)
 - [ ] IPFS CIDs displayed truncated with copy button and gateway link.
 
 **Database impact:** Not applicable.
-**API impact:** Dashboard-specific aggregate endpoints may be needed (e.g., `GET /api/v1/gov/dashboard` returning budget summary).
+**API impact:** `GET /api/v1/dashboard/{government,officer,contractor,auditor,platform}` (each for one role), `GET /api/v1/projects/{id}/progress-history`, `GET /api/v1/public/projects/{id}/progress-history`, and a `project_id` filter on `GET /api/v1/auditor/findings`.
+
+**Decisions:** The Platform Admin dashboard shows system status in place of the empty System settings page (ADMIN-03). A Contractor sees the open milestones of every Active project but only their own requests. The AI risk history chart (FRD-DASH-002, P2) is not built.
 
 **Testing requirements:**
 - Client tests: Skeleton loader shown during data fetch.
@@ -2251,7 +2253,7 @@ The following decisions are intentionally deferred to the implementation phase a
 
 | Decision | Status | Notes |
 | :--- | :--- | :--- |
-| Exact charting library | DEFERRED | Evaluate `recharts` vs `chart.js` during Phase 16 |
+| Exact charting library | RESOLVED | `recharts` 3.x, chosen in Phase 16 |
 | Exact data fetching library | DEFERRED | Evaluate `react-query` vs RTK Query |
 | Exact animation library | DEFERRED | Evaluate `framer-motion` necessity |
 | AI risk threshold value | DEFERRED | Calibrated empirically during Phase 13; default starting point ~65 per TRD Sec 16.3 |
@@ -2281,6 +2283,7 @@ The following decisions are intentionally deferred to the implementation phase a
 | 1.1.0 | 2026-09-28 | AI Engineering Agent | Final targeted reconciliation with approved project baselines. Corrections: (1) replaced all stale blockchain event signatures with TRD-authoritative definitions (removed nameHash, descHash, ipfsCidHash, factorsHash, narrativeHash, outcomeHash, reportCidHash, authorizedBy); (2) corrected smart-contract function call references in phase flows to match approved TRD signatures; (3) replaced factorsHash with anomalyType in AIAnomalyRecorded recording; (4) fixed IPFS constraints to PDF/JPEG/PNG and 15 MB (removed WebP and 10 MB); (5) corrected Auditor finding flow to single browser-wallet transaction, removed stale "optional Server Relayer" wording; (6) clarified Indexer as sole authoritative blockchain_index writer; (7) aligned ai_flags status terminology with TRD (Open/Under Review/Reviewed — No Action/Escalated Externally); (8) demoted notified_overdue_at to implementation detail; (9) softened UI/API sequencing principle to allow design-system work before APIs; (10) removed already-frozen items (MIME types, file size) from Deferred Decisions; (11) corrected FundReleaseApproved/Rejected call parameters in fund lifecycle flow. |
 | 1.1.1 | 2026-12-25 | AI Engineering Agent | Pre-implementation readiness & approval pass: promoted status to `APPROVED`; aligned contract filenames on `PublicFundTracker.sol` / `PublicFundTracker.test.js`; fixed `AuditFindingRecorded` event to 3 `indexed` parameters (`projectId`, `findingId`, `auditorWallet`) with `flagId` non-indexed per Solidity 3-topic limit; unified `.env` variable names with TRD v1.0.2 (`JWT_SECRET_KEY`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `BLOCKCHAIN_SIGNER_PRIVATE_KEY`, `BLOCKCHAIN_CHAIN_ID`, `IPFS_STORAGE_MODE`); and specified maintained `PyJWT` + `bcrypt` auth packages. |
 | 1.1.2 | 2026-12-28 | AI Engineering Agent | §27: approved fund release amounts and the site address are public, by project owner decision; added the overview endpoint and the public summary fields. |
+| 1.1.3 | 2026-12-28 | AI Engineering Agent | §28: recorded the dashboard and progress history endpoints, the choice of `recharts`, and the removed System settings page. |
 
 ---
 

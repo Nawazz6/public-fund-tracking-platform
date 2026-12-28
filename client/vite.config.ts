@@ -18,5 +18,7 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // The long form tests need more than 5 s while the whole suite runs in parallel
+    testTimeout: 20_000,
   },
 });

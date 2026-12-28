@@ -168,9 +168,9 @@ describe('App routing and authentication guards', () => {
   });
 
   it('shows clean breadcrumbs without dead namespace prefixes on admin pages', () => {
-    renderAt('/admin/settings', makeUser('PLATFORM_ADMIN'));
+    renderAt('/admin/users', makeUser('PLATFORM_ADMIN'));
     const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
-    expect(within(breadcrumb).getByText('System settings')).toBeInTheDocument();
+    expect(within(breadcrumb).getByText('Users')).toBeInTheDocument();
     expect(within(breadcrumb).queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
   });
 

@@ -20,9 +20,11 @@ import {
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
+import { BudgetBar } from '@/components/charts/BudgetBar';
 import { AuditTrailTimeline } from '@/components/shared/AuditTrailTimeline';
 import { BudgetAmountInput } from '@/components/shared/BudgetAmountInput';
 import { IndiaLocationFields } from '@/components/shared/IndiaLocationFields';
+import { MoneyBar, WorkBar } from '@/components/shared/ProgressBars';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -56,10 +58,14 @@ import {
   toNumber,
   truncateHex,
 } from '@/lib/format';
+import { showToast } from '@/lib/toast';
 import { EscalateDialog } from '@/pages/escalations/EscalateDialog';
 import { ProjectDocumentsPanel } from '@/pages/projects/ProjectDocumentsPanel';
+import { ProjectFindings } from '@/pages/projects/ProjectFindings';
 import { ProjectFundReleasesPanel } from '@/pages/projects/ProjectFundReleasesPanel';
 import { ProjectMilestonesPanel } from '@/pages/projects/ProjectMilestonesPanel';
+import { ProjectProgressHistory } from '@/pages/projects/ProjectProgressHistory';
+import { ProjectRiskSummary } from '@/pages/projects/ProjectRiskSummary';
 import { projectStatusVariant } from '@/pages/projects/projectStatus';
 import { extractApiError } from '@/services/api';
 import { auditTrailService } from '@/services/auditTrailService';
@@ -113,7 +119,7 @@ export function ProjectManagePage() {
   const setActiveTab = (tab: string) => setSearchParams({ tab }, { replace: true });
 
   const initialNavState = (location.state as NavigationState | null) ?? null;
-  const [feedback, setFeedback] = useState<FeedbackBanner | null>(
+  const [feedback, setBanner] = useState<FeedbackBanner | null>(
     initialNavState?.banner
       ? {
           tone: 'success',
@@ -122,6 +128,15 @@ export function ProjectManagePage() {
         }
       : null,
   );
+  // A plain success is a pop-up. Errors and transaction hashes stay on the page.
+  const setFeedback = useCallback((next: FeedbackBanner | null) => {
+    if (next?.tone === 'success' && !next.txHash) {
+      showToast(next.message);
+      setBanner(null);
+    } else {
+      setBanner(next);
+    }
+  }, []);
   const [copiedTx, setCopiedTx] = useState(false);
 
   // Audit trail state
@@ -281,8 +296,7 @@ export function ProjectManagePage() {
 
   function openOfficerDialog() {
     if (!project) return;
-    const defaultId =
-      project.assigned_officer_id ?? (officers.length === 1 ? officers[0].id : '');
+    const defaultId = project.assigned_officer_id ?? (officers.length === 1 ? officers[0].id : '');
     setSelectedOfficerId(defaultId);
     setOfficerError(null);
     setOfficerOpen(true);
@@ -704,18 +718,20 @@ export function ProjectManagePage() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="milestones">
-            Milestones
-            <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">
-              ({project.milestone_count})
-            </span>
-          </TabsTrigger>
-          <TabsTrigger value="finances">Finances</TabsTrigger>
-          <TabsTrigger value="evidence">Evidence</TabsTrigger>
-          <TabsTrigger value="audit-trail">Audit trail</TabsTrigger>
-        </TabsList>
+        <div className="overflow-x-auto">
+          <TabsList className="min-w-max">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="milestones">
+              Milestones
+              <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">
+                ({project.milestone_count})
+              </span>
+            </TabsTrigger>
+            <TabsTrigger value="finances">Finances</TabsTrigger>
+            <TabsTrigger value="evidence">Evidence</TabsTrigger>
+            <TabsTrigger value="audit-trail">Audit trail</TabsTrigger>
+          </TabsList>
+        </div>
 
         {/* Overview Tab */}
         <TabsContent value="overview" className="flex flex-col gap-6">
@@ -767,55 +783,47 @@ export function ProjectManagePage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Financial utilization vs physical progress</CardTitle>
+              <CardTitle>Money released and work done over time</CardTitle>
               <CardDescription>
-                Tracked independently to highlight gaps between funds disbursed and verified work on
-                site.
+                When money runs far ahead of the work, the project needs a closer look.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-5">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-foreground">Financial utilization</span>
-                  <span className="font-medium tabular-nums text-foreground">
-                    {formatPercent(project.financial_utilization_pct)}
-                  </span>
-                </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-accent transition-[width]"
-                    style={{
-                      width: `${Math.min(100, Math.max(0, project.financial_utilization_pct))}%`,
-                    }}
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <MoneyBar
+                    percent={project.financial_utilization_pct}
+                    released={project.approved_released_amount}
+                    total={project.total_budget}
+                    currency={project.currency}
                   />
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    Approved releases as a share of the{' '}
+                    {formatCurrency(project.total_budget, currency)} total budget.
+                  </p>
                 </div>
-                <p className="text-xs text-muted-foreground tabular-nums">
-                  {formatCurrency(project.approved_released_amount, currency)} approved releases ÷{' '}
-                  {formatCurrency(project.total_budget, currency)} total budget
-                </p>
+                <div className="flex flex-col gap-2">
+                  <WorkBar percent={project.physical_progress_pct} />
+                  <p className="text-xs text-muted-foreground">
+                    Average of the Officer&apos;s progress inspections across all milestones.
+                  </p>
+                </div>
               </div>
-
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-foreground">Physical progress</span>
-                  <span className="font-medium tabular-nums text-foreground">
-                    {formatPercent(project.physical_progress_pct)}
-                  </span>
-                </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-success transition-[width]"
-                    style={{
-                      width: `${Math.min(100, Math.max(0, project.physical_progress_pct))}%`,
-                    }}
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Aggregated exclusively from Department Officer physical progress inspections.
-                </p>
-              </div>
+              {/* A new release or progress entry changes the key, so the chart loads again */}
+              <ProjectProgressHistory
+                key={`${project.financial_utilization_pct}-${project.physical_progress_pct}`}
+                projectId={project.id}
+                fetchHistory={projectService.progressHistory}
+              />
             </CardContent>
           </Card>
+
+          {isGovAdmin || user?.role === 'AUDITOR' ? (
+            <div className="grid items-start gap-6 xl:grid-cols-2">
+              <ProjectRiskSummary projectId={project.id} canInvestigate={!isGovAdmin} />
+              <ProjectFindings projectId={project.id} />
+            </div>
+          ) : null}
 
           <Card>
             <CardHeader>
@@ -950,7 +958,13 @@ export function ProjectManagePage() {
                 </Button>
               ) : null}
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-col gap-6">
+              <BudgetBar
+                currency={currency}
+                total={project.total_budget}
+                allocated={project.allocated_budget}
+                released={project.approved_released_amount}
+              />
               <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div className="rounded-lg border p-4">
                   <dt className="text-xs text-muted-foreground">Total budget ceiling</dt>
@@ -1278,9 +1292,7 @@ export function ProjectManagePage() {
               <Button
                 type="submit"
                 disabled={
-                  assigning ||
-                  (officersLoading && officers.length === 0) ||
-                  officers.length === 0
+                  assigning || (officersLoading && officers.length === 0) || officers.length === 0
                 }
               >
                 {assigning ? (

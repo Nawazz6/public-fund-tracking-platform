@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { formatDateTime } from '@/lib/format';
 import { extractApiError } from '@/services/api';
+import { showToast } from '@/lib/toast';
 import { investigationService } from '@/services/investigationService';
 import type { FindingDetail } from '@/types/investigation';
 
@@ -56,6 +57,11 @@ export function PublicSummaryCard({ finding, onChanged }: PublicSummaryCardProps
       setEditing(!updated.is_published);
       setConfirming(null);
       onChanged(updated);
+      showToast(
+        isWithdrawing
+          ? 'Summary withdrawn. Citizens can no longer see it.'
+          : 'Summary published. Citizens can read it now.',
+      );
     } catch (error) {
       setSaveError(extractApiError(error, 'The public summary could not be saved.').message);
     } finally {
@@ -144,7 +150,11 @@ export function PublicSummaryCard({ finding, onChanged }: PublicSummaryCardProps
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="secondary" asChild>
                 {/* A new tab, because public pages end the session of the tab they open in */}
-                <a href={`/projects/${finding.project.id}`} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={`/projects/${finding.project.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   View public page
                   <ExternalLink aria-hidden="true" />
                 </a>

@@ -470,6 +470,7 @@ describe('Government Admin escalations', () => {
           id: 'finding-1',
           outcome: finding.outcome,
           created_at: finding.created_at,
+          report_ipfs_cid: finding.report_ipfs_cid,
           auditor: finding.auditor,
           project: flag.project,
           is_published: false,

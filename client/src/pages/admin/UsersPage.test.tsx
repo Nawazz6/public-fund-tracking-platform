@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '@/contexts/AuthProvider';
 import { ThemeProvider } from '@/contexts/ThemeProvider';
+import { Toaster } from '@/components/ui/toaster';
 import { UsersPage } from '@/pages/admin/UsersPage';
 import { adminUserService } from '@/services/adminUserService';
 import type { AuthUser } from '@/types/auth';
@@ -35,6 +36,7 @@ function renderUsersPage() {
       <AuthProvider initialUser={adminUser}>
         <MemoryRouter initialEntries={['/admin/users']}>
           <UsersPage />
+          <Toaster />
         </MemoryRouter>
       </AuthProvider>
     </ThemeProvider>,

@@ -3,11 +3,11 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
-import { DEFAULT_ROLE_ROUTE } from '@/lib/roles';
+import { HOME_ROUTE } from '@/lib/roles';
 import { extractApiError } from '@/services/api';
 
 const loginSchema = z.object({
@@ -53,11 +53,11 @@ export function LoginPage() {
     setFieldErrors({});
     setSubmitting(true);
     try {
-      const signedInUser = await login({
+      await login({
         email: parsed.data.email,
         password: parsed.data.password,
       });
-      const fallbackRoute = DEFAULT_ROLE_ROUTE[signedInUser.role];
+      const fallbackRoute = HOME_ROUTE;
       const requestedPath =
         state?.from?.pathname && state.from.pathname !== '/login'
           ? `${state.from.pathname}${state.from.search ?? ''}`
@@ -87,7 +87,7 @@ export function LoginPage() {
             <Lock className="size-4" aria-hidden="true" />
           </div>
           <div className="flex flex-col gap-1">
-            <CardTitle className="text-lg">Sign in</CardTitle>
+            <h1 className="text-lg font-medium leading-6">Sign in</h1>
             <CardDescription>
               Access your role workspace using the credentials issued by the Platform Admin.
             </CardDescription>

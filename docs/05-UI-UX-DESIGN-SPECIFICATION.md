@@ -5,7 +5,7 @@
 *   **Document Title:** UI/UX Design Specification
 *   **File:** `docs/05-UI-UX-DESIGN-SPECIFICATION.md`
 *   **Project:** AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform
-*   **Version:** 1.0.3
+*   **Version:** 1.0.4
 *   **Status:** APPROVED
 *   **Author:** AI Engineering Agent
 *   **Date:** 2026-12-25
@@ -244,7 +244,7 @@ Public Portal (Citizen)
 *   **AUTH-01:** Login (Role: Any, Purpose: Authenticate user via credentials)
 *   **ADMIN-01:** Platform Admin Dashboard (Role: Platform Admin, Purpose: System overview)
 *   **ADMIN-02:** User Management (Role: Platform Admin, Purpose: Activate/deactivate users and assign roles via data table)
-*   **ADMIN-03:** System Settings (Role: Platform Admin, Purpose: Manage global configs)
+*   **ADMIN-03:** Removed in Phase 16. The Platform Admin dashboard shows system status instead.
 *   **DASH-GA:** Government Admin Dashboard (Role: Gov Admin, Purpose: Portfolio health, budgets, pending approvals)
 *   **DASH-OFF:** Officer Dashboard (Role: Officer, Purpose: Verification queue, physical progress monitoring)
 *   **DASH-CON:** Contractor Dashboard (Role: Contractor, Purpose: Assigned projects, milestone status, pending fund requests)
@@ -353,7 +353,7 @@ The following screens require the highest visual polish for the viva/demonstrati
 The project will be built using the approved Client stack (React, Vite, Tailwind CSS, shadcn/ui).
 **[Implementation Options to Evaluate Later - DO NOT INSTALL YET]**:
 *   *Icons:* `lucide-react` (native to shadcn/ui).
-*   *Charting:* `recharts` or `chart.js` (clean, responsive SVGs).
+*   *Charting:* `recharts` (clean, responsive SVGs).
 *   *Tables:* `@tanstack/react-table` (headless UI for sorting/pagination).
 *   *Forms:* `react-hook-form` + `zod` (seamless validation).
 *   *Animation:* `framer-motion` (for simple layout transitions).
@@ -408,7 +408,7 @@ The project will be built using the approved Client stack (React, Vite, Tailwind
 ## 38. Deferred UI Decisions
 
 *   Exact icon package (`lucide-react` vs `heroicons`).
-*   Exact charting library (`recharts` vs others).
+*   Exact charting library: resolved, `recharts`.
 *   Specific pixel values for breakpoints (will default to Tailwind standard `sm`, `md`, `lg`, `xl`).
 
 ## 39. Scope Control
@@ -428,6 +428,7 @@ The UI specification explicitly **excludes**:
 | Version | Date | Author | Summary |
 | :--- | :--- | :--- | :--- |
 | 1.0.3 | 2026-12-25 | AI Engineering Agent | Promoted status from DRAFT to APPROVED and aligned baseline version references. |
+| 1.0.4 | 2026-12-28 | AI Engineering Agent | Phase 16: removed ADMIN-03 (System Settings) and recorded `recharts` as the charting library. |
 | 1.0.2 | 2026-09-28 | AI Engineering Agent | Clarified AI origin vs severity semantics, clarified Zod as an implementation option, and clarified Profile / Account View as a UI/UX proposal. |
 | 1.0.1 | 2026-09-28 | AI Engineering Agent | Refined AI risk presentation semantics, expanded screen inventory, clarified citizen UX, and explicitly distinguished UI/UX proposals from approved requirements. |
 | 1.0.0 | 2026-09-28 | AI Engineering Agent | Initial UI/UX Design Specification. |

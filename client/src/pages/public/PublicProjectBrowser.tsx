@@ -1,6 +1,6 @@
 import { Building2, Search } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { LoadError } from '@/components/shared/LoadError';
 import { Pagination } from '@/components/shared/Pagination';
@@ -19,7 +19,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { formatCurrency } from '@/lib/format';
 import { projectStatusVariant } from '@/pages/projects/projectStatus';
-import { PercentBar } from '@/pages/public/PercentBar';
+import { MoneyBar, WorkBar } from '@/components/shared/ProgressBars';
 import { formatPublicLocation } from '@/pages/public/publicLocation';
 import { publicService } from '@/services/publicService';
 import {
@@ -60,6 +60,7 @@ function FilterSelect({ label, allLabel, value, options, onChange }: FilterSelec
 }
 
 function ProjectCard({ project }: { project: PublicProject }) {
+  const navigate = useNavigate();
   return (
     <Card className="relative flex h-full flex-col gap-5 p-5 transition-colors focus-within:border-accent hover:border-accent/50">
       <div className="flex flex-col gap-2">
@@ -85,9 +86,18 @@ function ProjectCard({ project }: { project: PublicProject }) {
           released of {formatCurrency(project.total_budget, project.currency)}
         </span>
       </p>
-      <div className="flex flex-col gap-3">
-        <PercentBar label="Budget released" value={project.financial_utilization_pct} tone="money" />
-        <PercentBar label="Work completed" value={project.physical_progress_pct} tone="work" />
+      {/* Above the card-wide link, so the bars can be pointed at. A click still opens the project. */}
+      <div
+        className="relative z-10 flex cursor-pointer flex-col gap-3"
+        onClick={() => navigate(`/projects/${project.id}`)}
+      >
+        <MoneyBar
+          percent={project.financial_utilization_pct}
+          released={project.released_amount}
+          total={project.total_budget}
+          currency={project.currency}
+        />
+        <WorkBar percent={project.physical_progress_pct} />
       </div>
     </Card>
   );
@@ -207,7 +217,11 @@ export function PublicProjectBrowser({ regions, categories }: PublicProjectBrows
       </div>
 
       <p role="status" className="text-sm tabular-nums text-muted-foreground">
-        {data ? `${data.total} ${data.total === 1 ? 'project' : 'projects'}` : error ? '' : 'Loading…'}
+        {data
+          ? `${data.total} ${data.total === 1 ? 'project' : 'projects'}`
+          : error
+            ? ''
+            : 'Loading…'}
       </p>
 
       {error ? (
@@ -228,7 +242,13 @@ export function PublicProjectBrowser({ regions, categories }: PublicProjectBrows
         <Card>
           <EmptyState
             icon={Building2}
-            title={isFiltered ? 'No matching projects' : page > 1 ? 'Nothing on this page' : 'No projects yet'}
+            title={
+              isFiltered
+                ? 'No matching projects'
+                : page > 1
+                  ? 'Nothing on this page'
+                  : 'No projects yet'
+            }
             description={
               isFiltered
                 ? 'Try another search or clear the filters.'

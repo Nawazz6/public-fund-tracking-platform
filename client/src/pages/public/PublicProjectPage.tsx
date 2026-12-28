@@ -9,8 +9,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { formatCurrency, formatDate } from '@/lib/format';
+import { ProjectProgressHistory } from '@/pages/projects/ProjectProgressHistory';
 import { projectStatusVariant } from '@/pages/projects/projectStatus';
-import { PercentBar } from '@/pages/public/PercentBar';
+import { MoneyBar, WorkBar } from '@/components/shared/ProgressBars';
 import { formatPublicLocation } from '@/pages/public/publicLocation';
 import { PublicTimeline } from '@/pages/public/PublicTimeline';
 import { publicService } from '@/services/publicService';
@@ -88,7 +89,9 @@ export function PublicProjectPage() {
           <header className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <Badge variant={projectStatusVariant(project.status)}>{project.status}</Badge>
-              <span className="font-mono text-xs text-muted-foreground">{project.project_code}</span>
+              <span className="font-mono text-xs text-muted-foreground">
+                {project.project_code}
+              </span>
             </div>
             <h1 className="break-words text-3xl font-medium leading-tight tracking-[-0.02em]">
               {project.name}
@@ -112,17 +115,18 @@ export function PublicProjectPage() {
                     </span>
                   </p>
                   <div className="grid gap-5 sm:grid-cols-2">
-                    <PercentBar
-                      label="Budget released"
-                      value={project.financial_utilization_pct}
-                      tone="money"
+                    <MoneyBar
+                      percent={project.financial_utilization_pct}
+                      released={project.released_amount}
+                      total={project.total_budget}
+                      currency={project.currency}
                     />
-                    <PercentBar
-                      label="Work completed"
-                      value={project.physical_progress_pct}
-                      tone="work"
-                    />
+                    <WorkBar percent={project.physical_progress_pct} />
                   </div>
+                  <ProjectProgressHistory
+                    projectId={project.id}
+                    fetchHistory={publicService.progressHistory}
+                  />
                 </div>
               </Section>
 
@@ -139,7 +143,9 @@ export function PublicProjectPage() {
                           className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
                         >
                           <div className="flex min-w-0 flex-col gap-0.5">
-                            <span className="break-words text-sm font-medium">{milestone.name}</span>
+                            <span className="break-words text-sm font-medium">
+                              {milestone.name}
+                            </span>
                             <span className="text-sm text-muted-foreground">
                               Due {formatDate(milestone.due_date)}
                             </span>

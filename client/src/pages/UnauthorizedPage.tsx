@@ -2,11 +2,11 @@ import { ShieldOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
-import { DEFAULT_ROLE_ROUTE, ROLE_LABELS } from '@/lib/roles';
+import { HOME_ROUTE, ROLE_LABELS } from '@/lib/roles';
 
 export function UnauthorizedPage() {
   const { user } = useAuth();
-  const homePath = user ? DEFAULT_ROLE_ROUTE[user.role] : '/';
+  const homePath = user ? HOME_ROUTE : '/';
 
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-20 text-center">

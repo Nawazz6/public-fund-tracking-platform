@@ -13,12 +13,14 @@ from app.schemas.project import (
     AssignOfficerRequest,
     BudgetAllocationRequest,
     OfficerOption,
+    ProgressHistory,
+    ProgressPoint,
     ProjectCreateRequest,
     ProjectListResponse,
     ProjectResponse,
     ProjectUpdateRequest,
 )
-from app.services import project_service
+from app.services import progress_history, project_service
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
@@ -93,6 +95,20 @@ async def get_project(
     return await project_service.get_project_detail(
         db, project_id=project_id, current_user=current_user
     )
+
+
+@router.get("/{project_id}/progress-history", response_model=ProgressHistory)
+async def get_progress_history(
+    project_id: uuid.UUID,
+    current_user: ProjectReaderDep,
+    db: DbSessionDep,
+) -> ProgressHistory:
+    """Return money released and work done over time, for the project chart."""
+    project = await project_service.get_visible_project(
+        db, project_id=project_id, current_user=current_user
+    )
+    points = await progress_history.get_progress_history(db, project)
+    return ProgressHistory(items=[ProgressPoint.model_validate(point) for point in points])
 
 
 @router.patch("/{project_id}", response_model=ProjectResponse)

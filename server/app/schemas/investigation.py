@@ -111,6 +111,7 @@ class FindingListItem(BaseModel):
     created_at: datetime
     auditor: ProjectActorSummary
     project: FlaggedProject
+    report_ipfs_cid: str
     is_published: bool
 
 

@@ -15,6 +15,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { z } from 'zod';
 import { BudgetAmountInput } from '@/components/shared/BudgetAmountInput';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { WorkBar } from '@/components/shared/ProgressBars';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -697,18 +698,7 @@ export function ProjectMilestonesPanel({
                     </div>
 
                     <div className="flex flex-col gap-1.5">
-                      <div className="flex items-center justify-between text-xs tabular-nums">
-                        <span className="text-muted-foreground">Physical progress</span>
-                        <span className="font-medium text-foreground">
-                          {milestone.physical_progress_pct}%
-                        </span>
-                      </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full rounded-full bg-success transition-[width]"
-                          style={{ width: `${milestone.physical_progress_pct}%` }}
-                        />
-                      </div>
+                      <WorkBar percent={milestone.physical_progress_pct} />
                       {milestone.latest_progress_note ? (
                         <p className="truncate text-xs text-muted-foreground">
                           {milestone.latest_progress_note}

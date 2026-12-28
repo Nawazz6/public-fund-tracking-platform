@@ -10,6 +10,7 @@ from app.db.session import get_db
 from app.schemas.public import (
     PublicAuditSummaryList,
     PublicOverview,
+    PublicProgressHistory,
     PublicProjectDetail,
     PublicProjectList,
     PublicProjectStatus,
@@ -63,6 +64,11 @@ async def get_timeline(
     project_id: uuid.UUID, db: DbSessionDep, page: PageQuery = 1, limit: LimitQuery = 20
 ) -> PublicTimeline:
     return await public_service.get_timeline(db, project_id, page=page, limit=limit)
+
+
+@router.get("/projects/{project_id}/progress-history", response_model=PublicProgressHistory)
+async def get_progress_history(project_id: uuid.UUID, db: DbSessionDep) -> PublicProgressHistory:
+    return await public_service.get_progress_history(db, project_id)
 
 
 @router.get("/projects/{project_id}/audit-summary", response_model=PublicAuditSummaryList)
