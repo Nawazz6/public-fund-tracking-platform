@@ -2,12 +2,12 @@
 
 Run with the Server stopped: `python -m app.scripts.restore_chain`
 
-Re-anchors projects, budgets, milestones, approved amounts and completions that the contract
-is missing, using their original on-chain IDs. Safe to repeat: only differences are written.
-PostgreSQL keeps the original transaction hashes and audit trail; the replayed transactions
+Re-anchors projects, budgets, milestones, approved amounts, AI flags and completions that the
+contract is missing, using their original on-chain IDs. Safe to repeat: only differences are
+written. PostgreSQL keeps the original transaction hashes and audit trail; the replayed transactions
 are deliberately not indexed, so nothing appears twice. Contractor- and Auditor-signed events
-are not replayed because they need those users' own wallets. AI flags and audit findings
-(Phases 13 and 14) are not covered yet.
+are not replayed because they need those users' own wallets. Audit findings (Phase 14) are not
+covered yet.
 """
 
 import asyncio
@@ -28,6 +28,7 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import AppError
 from app.core.logging import configure_logging
 from app.db.session import AsyncSessionLocal, dispose_engine
+from app.models.ai_flag import AIFlag
 from app.models.enums import FundReleaseStatus, ProjectStatus
 from app.models.fund_release import FundRelease
 from app.models.milestone import Milestone
@@ -146,6 +147,25 @@ async def plan_restore(db: AsyncSession, relayer: BlockchainRelayer) -> list[Res
                     project_id=pid,
                     milestone_id=mid,
                     approved_amount=approved,
+                )
+
+        flags = (
+            await db.execute(
+                select(AIFlag)
+                .where(AIFlag.project_id == project.id, AIFlag.on_chain_id.is_not(None))
+                .order_by(AIFlag.on_chain_id)
+            )
+        ).scalars().all()
+        for flag in flags:
+            flag_id = int(flag.on_chain_id)
+            if not await asyncio.to_thread(contract.recordedFlags(flag_id).call):
+                add(
+                    f"{code}: record AI flag {flag_id} (score {flag.risk_score})",
+                    relayer.record_ai_anomaly,
+                    project_id=pid,
+                    flag_id=flag_id,
+                    risk_score=flag.risk_score,
+                    anomaly_type=flag.anomaly_types[0],
                 )
 
         if project.status == ProjectStatus.COMPLETED.value and not completed:

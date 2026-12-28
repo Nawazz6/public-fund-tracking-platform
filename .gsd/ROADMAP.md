@@ -6,7 +6,7 @@ updated: 2026-12-27T23:59:00+05:30
 
 # Roadmap
 
-> **Current Phase:** Phase 13 - AI/ML Risk and Anomaly Detection (Task 13 — Phases 0–12 ✅ Complete)
+> **Current Phase:** Phase 14 - Auditor Investigation and Government Admin Escalation (Task 14 — Phases 0–13 ✅ Complete)
 > **Status:** planning
 > **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.1)
 
@@ -87,7 +87,7 @@ updated: 2026-12-27T23:59:00+05:30
 **Objective:** Implement non-blocking PostgreSQL in-app notifications (`GET`, `read`, `read-all`), Client notification bell/drawer, and APScheduler periodic `Missed/Overdue` milestone detection.
 
 ### Phase 13: AI/ML Risk and Anomaly Detection
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 10, Phase 12
 **Objective:** Generate synthetic dataset, train/calibrate `IsolationForest` (`ml/models/isolation_forest.joblib`), implement 5 hybrid capabilities (`AI-CAP-01..05`) + explainable factors, run via `FastAPI BackgroundTasks`, and anchor `AIAnomalyRecorded` when `score >= AI_RISK_THRESHOLD`.
 

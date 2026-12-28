@@ -379,6 +379,7 @@ async def create_milestone(
         background_tasks,
         project_id=project.id,
         trigger_event="MilestoneDefined",
+        relayer=relayer,
     )
 
     loaded, _ = await _load_milestone_with_project_or_404(db, milestone.id)

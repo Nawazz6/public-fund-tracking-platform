@@ -67,3 +67,9 @@
 [2026-12-27 23:57] Implemented non-blocking notification service (savepoint-isolated inserts) wired into fund release submit/verify/approve/reject, /api/v1/notifications* APIs, in-process APScheduler overdue check, and Client NotificationBell, /notifications page, 30 s unread polling, and ?tab= project deep links with Server/Client tests; notify_ai_flag and notify_escalation helpers await their Phase 13/14 callers
 [2026-12-27 23:58] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 50 passed, Client 48 passed), plus a live browser run with two scheduler ticks (no duplicate alerts)
 [2026-12-27 23:59] Completed: Task 12 - Phase 12 — In-App Notifications and APScheduler Overdue Milestone Detection
+
+
+[2026-12-28 13:30] Started: Task 13 - Phase 13 — Hybrid AI/ML Risk and Anomaly Detection
+[2026-12-28 14:05] Implemented ml/ synthetic data + Isolation Forest training, server/app/ai features/rules/model_loader/inference, BackgroundTasks triggers, /api/v1/ai-risk/flags*, check_ai_risk preview command, AI flag support in restore_chain, and view-only Client /auditor/queue + /auditor/investigate/:flagId with tests
+[2026-12-28 14:12] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 76 passed, Client 57 passed), plus a live run on a separate Anvil chain and database
+[2026-12-28 14:12] Completed: Task 13 - Phase 13 — Hybrid AI/ML Risk and Anomaly Detection

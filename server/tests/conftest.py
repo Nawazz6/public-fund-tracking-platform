@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 from pathlib import Path
+from unittest.mock import AsyncMock
 
 import psycopg
 import pytest
@@ -11,6 +12,7 @@ from psycopg import sql
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from app.ai import hooks as ai_hooks
 from app.core.config import get_settings
 from app.db.session import build_async_engine, get_db
 from app.main import create_app
@@ -84,6 +86,14 @@ async def db_session(db_engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
         finally:
             await session.close()
             await trans.rollback()
+
+
+@pytest.fixture(autouse=True)
+def background_ai_analysis(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
+    """Stop background AI checks from opening the real database; AI tests opt back in."""
+    stub = AsyncMock()
+    monkeypatch.setattr(ai_hooks, "run_ai_analysis", stub)
+    return stub
 
 
 @pytest.fixture

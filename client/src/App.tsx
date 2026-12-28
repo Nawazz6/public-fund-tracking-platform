@@ -2,6 +2,8 @@ import { Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/layouts/AppShell';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { UsersPage } from '@/pages/admin/UsersPage';
+import { InvestigationPage } from '@/pages/auditor/InvestigationPage';
+import { RiskQueuePage } from '@/pages/auditor/RiskQueuePage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { NotificationsPage } from '@/pages/NotificationsPage';
@@ -12,10 +14,8 @@ import { PublicLandingPage } from '@/pages/PublicLandingPage';
 import { FundReleaseReviewPage } from '@/pages/releases/FundReleaseReviewPage';
 import { FundReleaseSubmitPage } from '@/pages/releases/FundReleaseSubmitPage';
 import {
-  AuditorQueuePage,
   DashboardPage,
   EscalationsPage,
-  InvestigationPage,
   PublicProjectPage,
   SettingsPage,
 } from '@/pages/screens';
@@ -63,7 +63,7 @@ export default function App() {
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={['AUDITOR']} />}>
-            <Route path="auditor/queue" element={<AuditorQueuePage />} />
+            <Route path="auditor/queue" element={<RiskQueuePage />} />
             <Route path="auditor/investigate/:flagId" element={<InvestigationPage />} />
           </Route>
 

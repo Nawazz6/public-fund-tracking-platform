@@ -14,7 +14,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
 from app.models.enums import InvestigationStatus
@@ -67,3 +67,5 @@ class AIFlag(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
+
+    project = relationship("Project")

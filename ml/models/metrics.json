@@ -1,0 +1,83 @@
+{
+  "rows": {
+    "train": 2400,
+    "validation": 800,
+    "test": 800
+  },
+  "settings": {
+    "n_estimators": 200,
+    "max_samples": 256
+  },
+  "validation_auc_model_only": 0.956,
+  "validation_by_threshold": {
+    "50": {
+      "precision": 0.733,
+      "recall": 0.887,
+      "f1": 0.803,
+      "false_positive_rate": 0.059
+    },
+    "55": {
+      "precision": 0.794,
+      "recall": 0.839,
+      "f1": 0.816,
+      "false_positive_rate": 0.04
+    },
+    "60": {
+      "precision": 0.886,
+      "recall": 0.815,
+      "f1": 0.849,
+      "false_positive_rate": 0.019
+    },
+    "65": {
+      "precision": 0.908,
+      "recall": 0.798,
+      "f1": 0.85,
+      "false_positive_rate": 0.015
+    },
+    "70": {
+      "precision": 0.956,
+      "recall": 0.702,
+      "f1": 0.809,
+      "false_positive_rate": 0.006
+    },
+    "75": {
+      "precision": 0.987,
+      "recall": 0.597,
+      "f1": 0.744,
+      "false_positive_rate": 0.001
+    },
+    "80": {
+      "precision": 1.0,
+      "recall": 0.435,
+      "f1": 0.607,
+      "false_positive_rate": 0.0
+    }
+  },
+  "threshold": 65,
+  "test_hybrid": {
+    "precision": 0.905,
+    "recall": 0.772,
+    "f1": 0.833,
+    "false_positive_rate": 0.015
+  },
+  "test_rules_only": {
+    "precision": 0.856,
+    "recall": 0.821,
+    "f1": 0.838,
+    "false_positive_rate": 0.025
+  },
+  "test_model_only": {
+    "precision": 0.925,
+    "recall": 0.301,
+    "f1": 0.454,
+    "false_positive_rate": 0.004
+  },
+  "test_flagged_share_by_scenario": {
+    "budget_overrun": 0.897,
+    "delay": 0.542,
+    "duplicate_invoice": 0.667,
+    "normal": 0.015,
+    "progress_mismatch": 0.773,
+    "spending_burst": 0.958
+  }
+}

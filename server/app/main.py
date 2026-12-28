@@ -1,3 +1,4 @@
+import asyncio
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -6,6 +7,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.ai.model_loader import load_risk_model
 from app.api.api_router import api_router
 from app.api.v1.health import router as health_router
 from app.blockchain.indexer import BlockchainEventIndexer
@@ -21,8 +23,8 @@ def _build_lifespan(cfg: Settings):
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         """Application startup and shutdown lifecycle hook.
 
-        Runs the in-process Blockchain Event Indexer (Phase 7) and the APScheduler
-        overdue milestone check (Phase 12); Phase 13 attaches the Isolation Forest loader.
+        Loads the Isolation Forest once (Phase 13), then runs the in-process Blockchain Event
+        Indexer (Phase 7) and the APScheduler overdue milestone check (Phase 12).
         """
         lifecycle_logger = get_stream_logger("app.lifecycle")
         lifecycle_logger.info("Server startup initialized (env=%s).", cfg.ENVIRONMENT)
@@ -30,6 +32,7 @@ def _build_lifespan(cfg: Settings):
         indexer: BlockchainEventIndexer | None = None
         scheduler: AsyncIOScheduler | None = None
         if cfg.ENVIRONMENT != "test":
+            await asyncio.to_thread(load_risk_model, cfg)
             try:
                 indexer = BlockchainEventIndexer(app_settings=cfg)
                 indexer.start()

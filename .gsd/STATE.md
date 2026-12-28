@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-27T23:59:00+05:30
+updated: 2026-12-28T14:12:00+05:30
 ---
 
 # Project State
@@ -7,18 +7,17 @@ updated: 2026-12-27T23:59:00+05:30
 ## Current Position
 
 **Milestone:** MVP-Prototype-v1.0
-**Phase:** Phase 13 - AI/ML Risk and Anomaly Detection (Task 13; Phases 0–12 ✅ Complete)
+**Phase:** Phase 14 - Auditor Investigation and Government Admin Escalation (Task 14; Phases 0–13 ✅ Complete)
 **Status:** planning
-**Plan:** Ready for Task 13 / Phase 13 (`Hybrid AI/ML Risk and Anomaly Detection`)
+**Plan:** Ready for Task 14 / Phase 14 (`Auditor Investigation Queue, MetaMask Findings, and Gov Admin Escalations`)
 
 ## Last Action
 
-Completed **Phase 12 / Task 12 (In-App Notifications and APScheduler Overdue Milestone Detection)**: non-blocking `server/app/notifications/service.py` wired into fund release submit/verify/approve/reject, `/api/v1/notifications*` (list, unread-count, read, read-all), `server/app/tasks/scheduler.py` (startup check + `DEADLINE_CHECK_INTERVAL_MINUTES` interval), Client `NotificationProvider`, `NotificationBell`, `/notifications`, and `?tab=` deep links. No migration was needed. `notify_ai_flag` and `notify_escalation` are tested but have no caller until Phases 13 and 14. Verified all root checks (`Contracts: 12 passing`, `Server: 50 passed`, `Client: 48 passed`).
+Completed **Phase 13 / Task 13 (Hybrid AI/ML Risk and Anomaly Detection)**: synthetic data and Isolation Forest training in `ml/`, `server/app/ai/` (features, rules, model loader, inference), `/api/v1/ai-risk/flags*`, `check_ai_risk` preview command, AI flags in `restore_chain`, and view-only Auditor pages. No migration was needed. Verified all root checks (`Contracts: 12 passing`, `Server: 76 passed`, `Client: 57 passed`) and the full flow on a separate real chain and database.
 
 ## Next Steps
 
-1. Execute **Task 13 / Phase 13** (`Hybrid AI/ML Risk and Anomaly Detection`), calling `notify_ai_flag` when a flag is created.
-2. Execute **Task 14 / Phase 14** (Auditor investigation and escalations), calling `notify_escalation` when an escalation is created.
+1. Execute **Task 14 / Phase 14** (Auditor investigation and escalations), calling `notify_escalation` when an escalation is created.
 
 ## Active Decisions
 
@@ -32,6 +31,9 @@ Completed **Phase 12 / Task 12 (In-App Notifications and APScheduler Overdue Mil
 | Error format | RFC 7807 `application/problem+json` across `AppError`, `HTTPException`, `RequestValidationError`, and catch-all `500` | 2026-12-25 | All Server APIs |
 | Overdue idempotency | Guarded `UPDATE ... WHERE status='Active' RETURNING` (each milestone returned once); no `notified_overdue_at` column | 2026-12-27 | Phases 12, 13 |
 | Local blockchain node | Anvil with saved state (`contracts/.anvil/`) replaces memory-only `hardhat node`; Hardhat stays for compile/test/deploy; `restore_chain` rebuilds a lost chain | 2026-12-28 | Phases 5–19 |
+| AI risk score | 80% rules (strongest signal leads) + 20% Isolation Forest; the model cannot flag alone; threshold 65 | 2026-12-28 | Phases 13, 14, 18 |
+| Repeat AI flags | While a flag is Open/Under Review, add one only for a new problem type or a score 10+ higher | 2026-12-28 | Phases 13, 14 |
+| AI flag API path | `/api/v1/ai-risk/flags` (Implementation Plan and TASKS), not the TRD's `/ai/flags` | 2026-12-28 | Phases 13, 14 |
 | Gov Admin alert recipients | All active Government Admins, since any of them can decide a release | 2026-12-27 | Phases 12, 14 |
 
 ## Blockers
@@ -40,8 +42,9 @@ None — PostgreSQL 16 is already live and verified on `127.0.0.1:5432/public_fu
 
 ## Concerns
 
+- Phase 14: once a flag is closed, the next check of the same unchanged problem creates a new flag. Decide whether a reviewed problem should stay quiet.
 - Keep `gravitas-native` Rule 1 in mind (read any existing file before editing it).
 
 ## Session Context
 
-Phases 0 through 12 are verified and complete. Ready to begin **Phase 13 (`Task 13`)**.
+Phases 0 through 13 are verified and complete. Ready to begin **Phase 14 (`Task 14`)**.

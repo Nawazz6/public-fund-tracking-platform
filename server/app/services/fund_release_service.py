@@ -801,6 +801,7 @@ async def verify_fund_release(
         background_tasks,
         project_id=project_uuid,
         trigger_event="OfficerVerified",
+        relayer=relayer,
     )
 
     _lifecycle_logger.info(
@@ -932,6 +933,7 @@ async def approve_fund_release(
         background_tasks,
         project_id=project_uuid,
         trigger_event="FundReleaseApproved",
+        relayer=relayer,
     )
 
     _lifecycle_logger.info(

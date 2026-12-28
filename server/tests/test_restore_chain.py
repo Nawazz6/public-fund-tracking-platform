@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.blockchain.relayer import RelayReceipt
+from app.models.ai_flag import AIFlag
 from app.models.enums import FundReleaseStatus, ProjectStatus
 from app.models.fund_release import FundRelease
 from app.models.milestone import Milestone
@@ -22,11 +23,13 @@ class FakeChain:
         self.records: dict[int, list] = {}
         self.milestones: dict[tuple[int, int], int] = {}
         self.disbursed: dict[tuple[int, int], int] = {}
+        self.flags: dict[int, tuple[int, int, str]] = {}
         self.block = 1
         view = lambda read: lambda *args: SimpleNamespace(call=lambda: read(*args))  # noqa: E731
         functions = SimpleNamespace(
             projects=view(lambda pid: tuple(self.records.get(pid, [0, 0, 0, False, False]))),
             milestoneExists=view(lambda pid, mid: (pid, mid) in self.milestones),
+            recordedFlags=view(lambda flag_id: flag_id in self.flags),
             milestoneDisbursed=view(lambda pid, mid: self.disbursed.get((pid, mid), 0)),
         )
         self.contract_client = SimpleNamespace(contract=SimpleNamespace(functions=functions))
@@ -52,6 +55,11 @@ class FakeChain:
     async def approve_fund_release(self, *, project_id, milestone_id, approved_amount):
         key = (project_id, milestone_id)
         self.disbursed[key] = self.disbursed.get(key, 0) + approved_amount
+        return self._mined()
+
+    async def record_ai_anomaly(self, *, project_id, flag_id, risk_score, anomaly_type):
+        assert flag_id not in self.flags
+        self.flags[flag_id] = (project_id, risk_score, anomaly_type)
         return self._mined()
 
     async def complete_project(self, *, project_id):
@@ -87,6 +95,14 @@ async def test_restores_an_empty_chain_once(db_session: AsyncSession, indexer: A
             _release(project, m1, contractor_id, 1, approved),
             _release(project, m1, contractor_id, 2, approved),
             _release(project, m2, contractor_id, 3, rejected),
+            AIFlag(
+                on_chain_id=77,
+                project_id=project.id,
+                trigger_event_type="FundReleaseApproved",
+                risk_score=81,
+                anomaly_types=["AI-CAP-04", "AI-CAP-01"],
+                contributing_factors=[],
+            ),
         ]
     )
     project.status = ProjectStatus.COMPLETED.value
@@ -95,10 +111,11 @@ async def test_restores_an_empty_chain_once(db_session: AsyncSession, indexer: A
 
     changes = await restore_chain(db_session, chain, indexer)
 
-    assert len(changes) == 6  # project, budget, 2 milestones, approved total, completion
+    assert len(changes) == 7  # project, budget, 2 milestones, approved total, flag, completion
     assert chain.records == {401: [100_000_000, 70_000_000, 0, True, True]}
     assert chain.milestones == {(401, 4001): 40_000_000, (401, 4002): 30_000_000}
     assert chain.disbursed == {(401, 4001): 200_100}
+    assert chain.flags == {77: (401, 81, "AI-CAP-04")}
     # Pending real events are indexed first, then replayed blocks are skipped
     indexer.sync_once.assert_awaited_once()
     indexer.set_last_indexed_block.assert_awaited_once_with(db_session, chain.block)

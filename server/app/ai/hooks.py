@@ -2,18 +2,8 @@ import uuid
 
 from fastapi import BackgroundTasks
 
-from app.core.logging import get_stream_logger
-
-_ai_logger = get_stream_logger("app.ai")
-
-
-def _noop_ai_analysis_task(project_id: uuid.UUID, trigger_event: str) -> None:
-    """Placeholder background hook replaced by hybrid AI/ML inference in Phase 13."""
-    _ai_logger.info(
-        "AI analysis hook triggered (Phase 13 placeholder): project=%s event=%s",
-        project_id,
-        trigger_event,
-    )
+from app.ai.inference import run_ai_analysis
+from app.blockchain.relayer import BlockchainRelayer
 
 
 def enqueue_project_ai_analysis(
@@ -21,8 +11,9 @@ def enqueue_project_ai_analysis(
     *,
     project_id: uuid.UUID,
     trigger_event: str,
+    relayer: BlockchainRelayer,
 ) -> None:
-    """Schedule non-blocking AI anomaly analysis for a project lifecycle event."""
+    """Schedule AI risk analysis to run after the lifecycle response has been sent."""
     if background_tasks is None:
         return
-    background_tasks.add_task(_noop_ai_analysis_task, project_id, trigger_event)
+    background_tasks.add_task(run_ai_analysis, project_id, trigger_event, relayer)

@@ -3,8 +3,8 @@
 ## Current state
 
 - Git repo on branch `main`. All design and planning documents (`docs/00-PROJECT-DEFINITION.md` through `docs/06-IMPLEMENTATION-PLAN.md`) are **APPROVED**.
-- **Phases 0 through 12 (Tasks 1 through 12) are COMPLETE and empirically verified.** Monorepo directories (`client/`, `server/`, `contracts/`, `ml/`, `data/`), Python 3.12 virtualenv (`server/.venv`), Hardhat 2.x workspace with `PublicFundTracker.sol` (`10` frozen events, `10` frozen methods, `12` passing Hardhat tests, deployed to `0x5FbDB2315678afecb367f032d93F642f64180aa3` with exported ABI manifests), Client design tokens + Radix UI primitives + custom `DatePicker` + `BudgetAmountInput` + cascading `IndiaLocationFields` + light/dark theme + `AppShell` + `PublicLayout` + `AuthProvider` + `<ProtectedRoute />` + live `/login`, `/admin/users`, `/projects`, `/projects/new`, `/projects/:id/manage` (with live Milestones, Finances & Fund Release Ledger, Evidence & IPFS, and Audit Trail tabs), `/releases/submit` (Contractor MetaMask submission + resubmission), and `/releases/review` (Officer verification + Gov Admin approval/rejection queue) + `<EvidenceUploadZone />` + `<EvidenceCard />` + `<DocumentPreviewModal />` + `WalletProvider` (`ethers.js` v6 MetaMask integration + `WalletStatusControl` + `WalletSigningModal`) + `<AuditTrailTimeline />` + `NotificationProvider` + `<NotificationBell />` (30 s unread polling) + live `/notifications` + `?tab=` deep links on `/projects/:id/manage` (`48` passing Vitest tests across `10` test files), Server foundation + PostgreSQL 16 schema (12 SQLAlchemy 2.0 ORM models + reversible Alembic migrations at `01ee3a4fe2b9`) + JWT (`PyJWT`) + `bcrypt` + live-DB RBAC + `/api/v1/auth/*` + `/api/v1/admin/users` + `/api/v1/projects*` + `/api/v1/milestones*` + `/api/v1/documents*` (`server/app/ipfs/pinata.py` supporting Pinata & offline `local` fallback) + `/api/v1/fund-releases*` (5-state Contractor -> Officer -> Gov Admin lifecycle with MetaMask receipt verification, partial releases, duplicate-active `409`, and atomic relayer rollback) + idempotent `bootstrap_admin` + `web3.py` 7.x `BlockchainRelayer`, `WalletTransactionVerifier`, in-process `BlockchainEventIndexer` in FastAPI lifespan, `GET /api/v1/projects/{id}/audit-trail`, non-blocking `server/app/notifications/service.py` + `/api/v1/notifications*`, and the in-process APScheduler overdue milestone check `server/app/tasks/scheduler.py` (`50` passing pytest tests), `docker-compose.yml`, `.gsd/` state files, and Ralph Loop files (`TASKS.md`, `prompt.md`, `progress.txt`, `.vscode/settings.json`) are initialized.
-- **Next step**: **Task 13 / Phase 13 (Hybrid AI/ML Risk and Anomaly Detection)** per `docs/06-IMPLEMENTATION-PLAN.md` §25, `.gsd/ROADMAP.md`, and `TASKS.md` (`Task 13`). Call the ready-made `notify_ai_flag` (Phase 13) and `notify_escalation` (Phase 14) helpers in `server/app/notifications/service.py`; they are tested but not called yet.
+- **Phases 0 through 13 (Tasks 1 through 13) are COMPLETE and empirically verified.** Monorepo directories (`client/`, `server/`, `contracts/`, `ml/`, `data/`), Python 3.12 virtualenv (`server/.venv`), Hardhat 2.x workspace with `PublicFundTracker.sol` (`10` frozen events, `10` frozen methods, `12` passing Hardhat tests, deployed to `0x5FbDB2315678afecb367f032d93F642f64180aa3` with exported ABI manifests), Client design tokens + Radix UI primitives + custom `DatePicker` + `BudgetAmountInput` + cascading `IndiaLocationFields` + light/dark theme + `AppShell` + `PublicLayout` + `AuthProvider` + `<ProtectedRoute />` + live `/login`, `/admin/users`, `/projects`, `/projects/new`, `/projects/:id/manage` (with live Milestones, Finances & Fund Release Ledger, Evidence & IPFS, and Audit Trail tabs), `/releases/submit` (Contractor MetaMask submission + resubmission), and `/releases/review` (Officer verification + Gov Admin approval/rejection queue) + `<EvidenceUploadZone />` + `<EvidenceCard />` + `<DocumentPreviewModal />` + `WalletProvider` (`ethers.js` v6 MetaMask integration + `WalletStatusControl` + `WalletSigningModal`) + `<AuditTrailTimeline />` + `NotificationProvider` + `<NotificationBell />` (30 s unread polling) + live `/notifications` + `?tab=` deep links on `/projects/:id/manage` + live view-only `/auditor/queue` and `/auditor/investigate/:flagId` (`57` passing Vitest tests), Server foundation + PostgreSQL 16 schema (12 SQLAlchemy 2.0 ORM models + reversible Alembic migrations at `01ee3a4fe2b9`) + JWT (`PyJWT`) + `bcrypt` + live-DB RBAC + `/api/v1/auth/*` + `/api/v1/admin/users` + `/api/v1/projects*` + `/api/v1/milestones*` + `/api/v1/documents*` (`server/app/ipfs/pinata.py` supporting Pinata & offline `local` fallback) + `/api/v1/fund-releases*` (5-state Contractor -> Officer -> Gov Admin lifecycle with MetaMask receipt verification, partial releases, duplicate-active `409`, and atomic relayer rollback) + idempotent `bootstrap_admin` + `web3.py` 7.x `BlockchainRelayer`, `WalletTransactionVerifier`, in-process `BlockchainEventIndexer` in FastAPI lifespan, `GET /api/v1/projects/{id}/audit-trail`, non-blocking `server/app/notifications/service.py` + `/api/v1/notifications*`, and the in-process APScheduler overdue milestone check `server/app/tasks/scheduler.py` + hybrid AI risk detection (`server/app/ai/`, `ml/`, `GET /api/v1/ai-risk/flags*`, run in `BackgroundTasks` after `MilestoneDefined`, `OfficerVerified` and `FundReleaseApproved`) (`76` passing pytest tests), `docker-compose.yml`, `.gsd/` state files, and Ralph Loop files (`TASKS.md`, `prompt.md`, `progress.txt`, `.vscode/settings.json`) are initialized.
+- **Next step**: **Task 14 / Phase 14 (Auditor Investigation, MetaMask Findings and Escalations)** per `docs/06-IMPLEMENTATION-PLAN.md` §26, `.gsd/ROADMAP.md`, and `TASKS.md` (`Task 14`). Extend the existing Auditor pages in `client/src/pages/auditor/`, and call the ready-made `notify_escalation` helper in `server/app/notifications/service.py`; it is tested but not called yet.
 
 ## Selected stack (approved & scaffolded baseline)
 
@@ -15,7 +15,7 @@
 | Database | PostgreSQL 16 via `docker-compose.yml` (`127.0.0.1:5432/public_fund_db`, SQLAlchemy 2.0 async + Alembic) |
 | Smart contracts (`contracts/`) | Solidity `0.8.24` (`^0.8.20`, `PublicFundTracker.sol`) + OpenZeppelin 5.x + Hardhat 2.22+ for compile/test/deploy; Anvil 1.7 as the local node with state saved in `contracts/.anvil/` (`chainId: 31337`) |
 | IPFS | Pinata API (`IPFS_STORAGE_MODE=pinata` primary; `local` fallback for offline demo safety) |
-| AI/ML (`ml/` & `server/app/ai/`) | scikit-learn (`IsolationForest`) + rule-based hybrid, in-process within Server (`BackgroundTasks`); calibrated in Phase 13 |
+| AI/ML (`ml/` & `server/app/ai/`) | scikit-learn (`IsolationForest`) + rule-based hybrid, in-process within Server (`BackgroundTasks`); scoring and calibration in `ml/README.md` |
 | Auth | JWT-based application auth (`PyJWT` HS256 + direct `bcrypt`, live DB role/status check); MetaMask wallet connection separate (Contractor & Auditor writes only) |
 
 ## Verified toolchain commands (Windows PowerShell 5.1 — do NOT chain with `&&` or `||`)
@@ -26,6 +26,8 @@ py -3.12 -m venv server\.venv
 server\.venv\Scripts\pip.exe install -r server\requirements.txt
 npm --prefix contracts install
 npm --prefix client install
+# Train the AI model (gitignored; without it the Server uses rules only)
+server\.venv\Scripts\python.exe ml\train_isolation_forest.py
 ```
 
 ### 2. Local dev services (run in separate terminals)
@@ -66,6 +68,8 @@ server\.venv\Scripts\python.exe -m ruff check server\app server\tests
 Set-Location server; .\.venv\Scripts\python.exe -m alembic upgrade head
 # Rebuild a lost local chain from PostgreSQL (Server stopped, contract deployed; from server/)
 Set-Location server; .\.venv\Scripts\python.exe -m app.scripts.restore_chain
+# Preview AI risk scores, saves nothing (from server/; --create-flags saves permanent flags)
+Set-Location server; .\.venv\Scripts\python.exe -m app.scripts.check_ai_risk
 # Bootstrap initial Platform Admin (idempotent, from server/)
 Set-Location server; .\.venv\Scripts\python.exe -m app.scripts.bootstrap_admin
 npm --prefix client run typecheck
@@ -77,7 +81,7 @@ npm --prefix client run build
 ## Local blockchain rules
 
 - `contracts/.anvil/` and the PostgreSQL database belong together: reset both or neither.
-- `restore_chain` does not cover AI flags or audit findings; extend it when Phases 13 and 14 anchor them.
+- `restore_chain` covers AI flags but not audit findings; extend it when Phase 14 anchors them.
 - The approved docs still name `npx hardhat node`; `npm --prefix contracts run node` now starts Anvil instead.
 
 ## Terminology standard

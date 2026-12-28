@@ -39,29 +39,6 @@ export function DashboardPage() {
   return <ScreenPlaceholder screen={screen} title={title} description={description} phase={16} />;
 }
 
-export function AuditorQueuePage() {
-  return (
-    <ScreenPlaceholder
-      screen="RISK-01"
-      title="Risk queue"
-      description="AI-flagged anomalies and Government Admin escalations, ordered by risk score."
-      phase={14}
-    />
-  );
-}
-
-export function InvestigationPage() {
-  const { flagId } = useParams();
-  return (
-    <ScreenPlaceholder
-      screen={`RISK-01 / ${flagId ?? ''}`}
-      title="Investigation"
-      description="Contributing factors, evidence and audit trail for one flagged case."
-      phase={14}
-    />
-  );
-}
-
 export function EscalationsPage() {
   return (
     <ScreenPlaceholder
