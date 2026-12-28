@@ -196,7 +196,7 @@ Apply these rules automatically. Track all deviations for Summary documentation.
 
 1. **If Rule 4 applies** → STOP and return checkpoint
 2. **If Rules 1-3 apply** → Fix automatically, track for Summary
-3. **If unsure which rule** → Apply Rule 4 (return checkpoint)
+3. **If unsure which rule** → If the change is easy to undo and stays within the plan's scope, fix it and track it for Summary. Apply Rule 4 (return checkpoint) only if it could be one of the structural changes listed there
 
 **Edge case guidance:**
 - "This validation is missing" → Rule 2 (security)
