@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-28T15:38:00+05:30
+updated: 2026-12-28T17:30:00+05:30
 ---
 
 # Project State
@@ -7,17 +7,17 @@ updated: 2026-12-28T15:38:00+05:30
 ## Current Position
 
 **Milestone:** MVP-Prototype-v1.0
-**Phase:** Phase 15 - Citizen Transparency Portal (Task 15; Phases 0–14 ✅ Complete)
+**Phase:** Phase 16 - Dashboards, Charts, and UI Polish (Task 16; Phases 0–15 ✅ Complete)
 **Status:** planning
-**Plan:** Ready for Task 15 / Phase 15 (`Citizen Transparency Portal`)
+**Plan:** Ready for Task 16 / Phase 16 (`Dashboards, Charts, and UI Polish`)
 
 ## Last Action
 
-Completed **Phase 14 / Task 14 (Auditor Investigation and Government Admin Escalation)**: escalations with an optional linked AI flag, Auditor case pages, one-signature `recordAuditFinding` with recovery when saving fails, finding page and alerts, and skipped-finding reporting in `restore_chain`. No migration or contract change was needed. Verified all root checks (`Contracts: 12 passing`, `Server: 86 passed`, `Client: 64 passed`) and the full flow on a separate real chain and database.
+Completed **Phase 15 / Task 15 (Citizen Transparency Portal)**: public home page with totals, search and filters, public project page with approved payments, milestones and audit results, and the Government Admin action that publishes, edits or withdraws a public summary. Migration `7c1e5d2a9f40` adds the summary fields; no contract change. Verified all root checks (`Contracts: 12 passing`, `Server: 96 passed`, `Client: 72 passed`) and a browser run on a temporary copy of the database.
 
 ## Next Steps
 
-1. Execute **Task 15 / Phase 15** (public portal and the Government Admin action that publishes an audit summary).
+1. Execute **Task 16 / Phase 16** (role dashboards, charts and UI polish).
 
 ## Active Decisions
 
@@ -36,6 +36,8 @@ Completed **Phase 14 / Task 14 (Auditor Investigation and Government Admin Escal
 | Audit case | One finding closes an AI flag and its linked escalations; escalations sent while the Auditor is signing stay Open | 2026-12-28 | Phases 14, 15 |
 | Audit report | The Auditor uploads a PDF/JPEG/PNG and types the conclusion; no generated PDF | 2026-12-28 | Phases 14, 15 |
 | AI flag API path | `/api/v1/ai-risk/flags` (Implementation Plan and TASKS), not the TRD's `/ai/flags` | 2026-12-28 | Phases 13, 14 |
+| Public payments | Each approved release amount, milestone and date is public, as is the site address (project owner decision). Requested and rejected amounts, wallets and transaction hashes stay private | 2026-12-28 | Phases 15, 16, 18 |
+| Public audit summary | The Government Admin writes separate text and can edit or withdraw it; the Auditor's conclusion and report are not shown | 2026-12-28 | Phases 15, 18 |
 | Gov Admin alert recipients | All active Government Admins, since any of them can decide a release | 2026-12-27 | Phases 12, 14 |
 
 ## Blockers
@@ -48,4 +50,4 @@ None — PostgreSQL 16 is already live and verified on `127.0.0.1:5432/public_fu
 
 ## Session Context
 
-Phases 0 through 14 are verified and complete. Ready to begin **Phase 15 (`Task 15`)**.
+Phases 0 through 15 are verified and complete. Ready to begin **Phase 16 (`Task 16`)**.

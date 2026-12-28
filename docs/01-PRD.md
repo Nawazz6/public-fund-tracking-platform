@@ -2,7 +2,7 @@
 
 **Document Type:** Product Requirements Document (PRD)
 **Project:** AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform
-**Version:** 1.1.0
+**Version:** 1.2.0
 **Status:** APPROVED
 **Date (created):** 2026-09-28
 **Date (last updated):** 2026-09-28
@@ -15,6 +15,7 @@
 
 | Version | Date | Author | Summary |
 |---|---|---|---|
+| 1.2.0 | 2026-12-28 | AI Engineering Agent | Citizen transparency (§12, FR-133, FR-135): approved fund release amounts, their milestone and the project site address are public, by project owner decision. Requested, pending and rejected amounts stay private. |
 | 1.1.0 | 2026-09-28 | AI Engineering Agent | Scope cleanup revision to defer implementation details to downstream design documents and align documentation structure. |
 | 1.0.0 | 2026-09-28 | AI Engineering Agent | Initial PRD created from approved Project Definition v0.3.0. All 29 confirmed requirements (CR-01–CR-29) incorporated. |
 
@@ -627,9 +628,9 @@ Provides views for project-level reporting: financial utilization vs. physical p
 | FR-130 | P1 | ACT-06 | The Citizen portal shall be accessible without registration or login. | Portal loads and displays projects without requiring authentication. | CR-07 |
 | FR-131 | P1 | ACT-06 | The Citizen portal shall display a list of all active and completed infrastructure projects, filterable by region and project category. | Project list renders; filters function correctly. | G-06 |
 | FR-132 | P1 | ACT-06 | Each project in the Citizen portal shall display: project name, category, region, total budget, total amount disbursed, physical progress %, and current status (Active / Completed). | Project summary card renders with the listed information. | G-06 |
-| FR-133 | P1 | ACT-06 | Each project shall have a public fund event timeline showing major non-sensitive events: project creation, major approvals, project completion. | Fund event timeline renders with correct events. | G-06 |
+| FR-133 | P1 | ACT-06 | Each project shall have a public fund event timeline showing major non-sensitive events: project creation, budget allocation, approved fund releases with their amounts, published audit findings, project completion. | Fund event timeline renders with correct events. | G-06 |
 | FR-134 | P2 | ACT-06 | Administrator-published audit summaries shall be visible on the project's public page when made available by ACT-02. | Published summaries appear on the public project page. | G-06 |
-| FR-135 | P1 | All | The Citizen portal shall never expose: user account data, internal workflow details, contractor identity, raw IPFS document links, internal AI flag details, or private fund release details. | None of the listed sensitive data is accessible from the public portal API endpoints or Client views. | CR-07 |
+| FR-135 | P1 | All | The Citizen portal shall never expose: user account data, internal workflow details, contractor identity, raw IPFS document links, internal AI flag details, or private fund release details (anything other than an approved amount, its milestone and date). | None of the listed sensitive data is accessible from the public portal API endpoints or Client views. | CR-07 |
 
 ---
 
@@ -883,12 +884,12 @@ In a production system, sensitive contractor documents would require encryption 
 
 The following data shall be accessible on the public Citizen portal without authentication:
 
-- Project name, category, region/district.
+- Project name, description, category, region/district and site address.
 - Project status (Active / Completed).
 - Total budget and total amount disbursed (financial utilization amount).
 - Physical progress % (current value, not historical breakdown).
 - Milestone names and due dates (not detailed deliverable descriptions or contractor details).
-- Major public fund event timeline: project creation, key approval milestones, project completion.
+- Major public fund event timeline: project creation, budget allocation, each approved fund release (amount, milestone and date), published audit findings, project completion.
 - Administrator-published audit summaries (where explicitly published by ACT-02).
 
 ### 12.2 Sensitive Data — Not Publicly Exposed
@@ -897,7 +898,7 @@ The following data shall **never** be exposed on the public Citizen portal:
 
 - User account data (names, email addresses, credentials).
 - Contractor identity and contact details.
-- Internal fund release request details (amounts, submission documents, rejection reasons).
+- Internal fund release request details (requested, pending or rejected amounts, submission documents, rejection reasons). Approved amounts are public.
 - IPFS document links for contractor evidence or officer reports.
 - AI flag details, risk scores, and contributing factors.
 - Auditor investigation details.

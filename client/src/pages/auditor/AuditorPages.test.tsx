@@ -108,6 +108,10 @@ const finding: FindingDetail = {
   tx_hash: TX,
   created_at: '2026-12-28T11:00:00Z',
   report_narrative: 'Payment was made before the work.',
+  is_published: false,
+  public_summary: null,
+  published_at: null,
+  publisher: null,
   report_document: report,
   project: flag.project,
   flag: { id: 'flag-1', on_chain_id: 7, risk_score: 82, status: 'Escalated Externally' },
@@ -457,5 +461,72 @@ describe('Government Admin escalations', () => {
     expect(await screen.findByText('Payment was made before the work.')).toBeInTheDocument();
     // The case page is for Auditors only
     expect(screen.queryByRole('link', { name: 'Risk score 82' })).not.toBeInTheDocument();
+  });
+
+  it('publishes, edits and withdraws the public summary of a finding', async () => {
+    vi.spyOn(investigationService, 'listFindings').mockResolvedValue({
+      items: [
+        {
+          id: 'finding-1',
+          outcome: finding.outcome,
+          created_at: finding.created_at,
+          auditor: finding.auditor,
+          project: flag.project,
+          is_published: false,
+        },
+      ],
+      total: 1,
+      page: 1,
+      limit: 20,
+    });
+    vi.spyOn(investigationService, 'getFinding').mockResolvedValue(finding);
+    const live: FindingDetail = {
+      ...finding,
+      is_published: true,
+      public_summary: 'Paid too early.',
+      published_at: '2026-12-28T12:00:00Z',
+      publisher: escalator,
+    };
+    const publish = vi
+      .spyOn(investigationService, 'publishSummary')
+      .mockRejectedValueOnce(new Error('Server busy.'))
+      .mockResolvedValue(live);
+    const withdraw = vi
+      .spyOn(investigationService, 'withdrawSummary')
+      .mockResolvedValue({ ...live, is_published: false });
+    renderAt('/escalations?tab=findings', 'GOVERNMENT_ADMIN');
+    fireEvent.click(await screen.findByRole('link', { name: 'View finding for Harbour Bridge' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Publish' }));
+    expect(screen.getByText('Write a public summary first.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Summary for citizens'), {
+      target: { value: '  Paid too early. ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    expect(publish).not.toHaveBeenCalled();
+
+    // A failed save keeps the dialog and the text, so it can be tried again
+    fireEvent.click(screen.getByRole('button', { name: 'Publish summary' }));
+    expect(await screen.findByText('Server busy.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Publish summary' }));
+    expect(await screen.findByRole('button', { name: 'Edit' })).toBeInTheDocument();
+    expect(publish).toHaveBeenLastCalledWith('finding-1', 'Paid too early.');
+    expect(screen.getByText(/by Meera Patel/)).toBeInTheDocument();
+    const publicLink = screen.getByRole('link', { name: 'View public page' });
+    expect(publicLink).toHaveAttribute('href', '/projects/proj-1');
+    expect(publicLink).toHaveAttribute('target', '_blank');
+    expect(publicLink).toHaveAttribute('rel', 'noopener noreferrer');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Withdraw' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Withdraw summary' }));
+    expect(await screen.findByLabelText('Summary for citizens')).toHaveValue('Paid too early.');
+    expect(withdraw).toHaveBeenCalledWith('finding-1');
+  });
+
+  it('lets the Auditor see the publishing status but not change it', async () => {
+    vi.spyOn(investigationService, 'getFinding').mockResolvedValue(finding);
+    renderAt('/findings/finding-1', 'AUDITOR');
+    expect(await screen.findByText('Not published')).toBeInTheDocument();
+    expect(screen.queryByText('Public summary')).not.toBeInTheDocument();
   });
 });

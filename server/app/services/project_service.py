@@ -73,7 +73,7 @@ def _assert_project_visibility(project: Project, current_user: User) -> None:
     )
 
 
-async def _compute_project_metrics(
+async def compute_project_metrics(
     db: AsyncSession,
     project_ids: list[uuid.UUID],
 ) -> dict[uuid.UUID, dict[str, object]]:
@@ -181,6 +181,18 @@ async def _compute_project_metrics(
     return metrics
 
 
+def released_and_utilization(
+    project: Project, metric: dict[str, object]
+) -> tuple[Decimal, float]:
+    """Return the amount released so far and its share of the total budget in percent."""
+    approved = Decimal(str(metric["approved_released_amount"])).quantize(Decimal("0.01"))
+    # Prefer computed SUM(approved fund releases); fall back to project.disbursed_amount if higher
+    released = max(approved, project.disbursed_amount)
+    if project.total_budget <= 0:
+        return released, 0.0
+    return released, round(float((released / project.total_budget) * Decimal("100")), 2)
+
+
 def _serialize_project(
     project: Project,
     metric: dict[str, object],
@@ -188,13 +200,7 @@ def _serialize_project(
     latest_tx_hash: str | None = None,
 ) -> ProjectResponse:
     approved_amount = Decimal(str(metric["approved_released_amount"])).quantize(Decimal("0.01"))
-    # Prefer computed SUM(approved fund releases); fall back to project.disbursed_amount if higher
-    effective_disbursed = max(approved_amount, project.disbursed_amount)
-    utilization_pct = (
-        round(float((effective_disbursed / project.total_budget) * Decimal("100")), 2)
-        if project.total_budget > 0
-        else 0.0
-    )
+    effective_disbursed, utilization_pct = released_and_utilization(project, metric)
 
     return ProjectResponse(
         id=project.id,
@@ -326,7 +332,7 @@ async def list_projects(
         )
     ).scalars().all()
 
-    metrics_map = await _compute_project_metrics(db, [p.id for p in projects])
+    metrics_map = await compute_project_metrics(db, [p.id for p in projects])
     items = [_serialize_project(p, metrics_map[p.id]) for p in projects]
     return items, total
 
@@ -339,7 +345,7 @@ async def get_project_detail(
 ) -> ProjectResponse:
     project = await _load_project_or_404(db, project_id)
     _assert_project_visibility(project, current_user)
-    metrics_map = await _compute_project_metrics(db, [project.id])
+    metrics_map = await compute_project_metrics(db, [project.id])
     return _serialize_project(project, metrics_map[project.id])
 
 
@@ -438,7 +444,7 @@ async def create_project(
         ) from exc
 
     loaded = await _load_project_or_404(db, project.id)
-    metrics_map = await _compute_project_metrics(db, [loaded.id])
+    metrics_map = await compute_project_metrics(db, [loaded.id])
     _lifecycle_logger.info(
         "Gov Admin %s created project %s (on_chain_id=%s, tx=%s).",
         actor.id,
@@ -491,7 +497,7 @@ async def update_project(
 
     await db.commit()
     loaded = await _load_project_or_404(db, project.id)
-    metrics_map = await _compute_project_metrics(db, [loaded.id])
+    metrics_map = await compute_project_metrics(db, [loaded.id])
     _lifecycle_logger.info("Gov Admin %s updated project %s.", actor.id, loaded.id)
     return _serialize_project(loaded, metrics_map[loaded.id])
 
@@ -557,7 +563,7 @@ async def allocate_project_budget(
     )
 
     loaded = await _load_project_or_404(db, project_id)
-    metrics_map = await _compute_project_metrics(db, [loaded.id])
+    metrics_map = await compute_project_metrics(db, [loaded.id])
     _lifecycle_logger.info(
         "Gov Admin %s allocated %s to project %s (status=%s, tx=%s).",
         actor.id,
@@ -608,7 +614,7 @@ async def assign_project_officer(
 
     await db.commit()
     loaded = await _load_project_or_404(db, project_id)
-    metrics_map = await _compute_project_metrics(db, [loaded.id])
+    metrics_map = await compute_project_metrics(db, [loaded.id])
     _lifecycle_logger.info(
         "Gov Admin %s assigned officer %s to project %s (status=%s).",
         actor.id,
@@ -697,7 +703,7 @@ async def complete_project(
     )
 
     loaded = await _load_project_or_404(db, project_id)
-    metrics_map = await _compute_project_metrics(db, [loaded.id])
+    metrics_map = await compute_project_metrics(db, [loaded.id])
     _lifecycle_logger.info(
         "Gov Admin %s completed project %s (tx=%s).",
         actor.id,

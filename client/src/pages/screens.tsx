@@ -1,6 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
 import { ScreenPlaceholder } from '@/components/shared/ScreenPlaceholder';
-import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import type { Role } from '@/lib/roles';
 
@@ -47,22 +45,5 @@ export function SettingsPage() {
       description="Platform-wide configuration."
       phase={16}
     />
-  );
-}
-
-export function PublicProjectPage() {
-  const { id } = useParams();
-  return (
-    <div className="flex flex-col gap-8 py-10">
-      <ScreenPlaceholder
-        screen={`PUB-02 / ${id ?? ''}`}
-        title="Project summary"
-        description="Budget, funds released, physical progress and public milestones."
-        phase={15}
-      />
-      <Button variant="link" asChild className="self-start">
-        <Link to="/">Back to all projects</Link>
-      </Button>
-    </div>
   );
 }

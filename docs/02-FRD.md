@@ -2,7 +2,7 @@
 
 **Document Type:** Functional Requirements Document (FRD)
 **Project:** AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform
-**Version:** 1.0.2
+**Version:** 1.1.0
 **Status:** APPROVED
 **Date (created):** 2026-09-28
 **Date (last updated):** 2026-12-25
@@ -20,6 +20,7 @@
 | 1.0.0 | 2026-09-28 | AI Engineering Agent | Initial FRD created from approved PRD v1.1.0 and Project Definition v0.3.0. Resolves PDQ-01 and PDQ-05. |
 | 1.0.1 | 2026-09-28 | AI Engineering Agent | Targeted correction pass: clarified blockchain consistency and failure reporting (functional behavior without implying database/blockchain atomic commits); made Server-side AI analysis execution mandatory across all eligible triggers regardless of threshold score; clarified external escalation terminology as off-platform referrals; updated notification generation to Server workflow without atomic guarantees; reinforced explicit labeling of assumptions and deferred decisions; and clarified project completion conditions resolving PDQ-05. |
 | 1.0.2 | 2026-12-25 | AI Engineering Agent | Promoted status from DRAFT to APPROVED; aligned FRD-DEF-09 delegation directly with Implementation Plan Phase 13 (`docs/06-IMPLEMENTATION-PLAN.md`) and `ml/` so no separate standalone AI/ML Design document is required. |
+| 1.1.0 | 2026-12-28 | AI Engineering Agent | Citizen portal (§23): approved fund release amounts and the site address are public, by project owner decision; resolved FRD-ASS-05 with a separate public summary written by ACT-02. |
 
 ---
 
@@ -1247,8 +1248,8 @@ All notifications are in-app only. No email or SMS.
 **Actor:** ACT-06
 **Behavior:**
 - ACT-06 can select a project to view its public detail page.
-- Displays: project name, category, region, total budget, total disbursed amount, physical progress %, milestone names and due dates, current status, major public fund event timeline.
-- Major public fund event timeline includes: project creation date, key approval milestones (aggregated, non-sensitive), project completion date.
+- Displays: project name, description, category, region, site address, total and allocated budget, total disbursed amount, physical progress %, milestone names, due dates and statuses, current status, major public fund event timeline.
+- Major public fund event timeline includes: project creation, budget allocation, each approved fund release (amount, milestone and date), published audit findings, project completion. Each entry shows its block number, not its transaction hash.
 - If ACT-02 has published an audit summary for the project, it is displayed.
 **Related PRD:** FR-132, FR-133, FR-134
 
@@ -1262,7 +1263,7 @@ All notifications are in-app only. No email or SMS.
 |---|
 | User account data (names, emails, credentials, roles) |
 | Contractor identity and contact details |
-| Internal fund release request details (amounts, submission documents, rejection reasons) |
+| Internal fund release request details (requested, pending or rejected amounts, submission documents, rejection reasons). Approved amounts are public. |
 | IPFS document links for contractor evidence or officer verification reports |
 | AI flag details, risk scores, contributing factors, anomaly type information |
 | Auditor investigation details (before formal publication) |
@@ -1277,6 +1278,7 @@ Any ACT-06 access to excluded data constitutes a functional defect.
 
 **Actor:** ACT-02 (publisher), ACT-06 (viewer)
 **ASSUMPTION / DEFERRED DECISION (FRD-ASS-05):** ACT-02 explicitly selects a completed AuditFinding record and marks it as "Publish to Public Portal." The published summary shows the finding outcome (not full internal details). The exact publishing mechanism, approval gates, and display criteria are design assumptions deferred to UI/UX Design and TRD.
+**Resolved (v1.1.0):** ACT-02 writes a separate public summary, then publishes it. The portal shows the outcome, that summary and the audit date, never the Auditor's conclusion or report. ACT-02 can edit or withdraw it later.
 **Behavior:** When ACT-02 marks a finding as published, it becomes visible on the project's public portal page. Unpublished audit findings are not visible to ACT-06.
 **Related PRD:** FR-134
 

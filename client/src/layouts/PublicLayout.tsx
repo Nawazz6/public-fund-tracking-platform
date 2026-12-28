@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { Logo } from '@/components/shared/Logo';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,8 @@ import { getStoredToken } from '@/services/api';
 
 export function PublicLayout() {
   const { isAuthenticated, logout } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  const navigationType = useNavigationType();
   const authSnapshotRef = useRef({ isAuthenticated, logout });
   authSnapshotRef.current = { isAuthenticated, logout };
 
@@ -20,6 +21,13 @@ export function PublicLayout() {
     }
   }, [pathname]);
 
+  // A new page starts at the top. Back and forward keep the browser's own position.
+  useEffect(() => {
+    if (navigationType !== 'POP' && !hash) document.documentElement.scrollTop = 0;
+    // Only a page change matters here, not a changed filter
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <a
@@ -29,14 +37,22 @@ export function PublicLayout() {
         Skip to content
       </a>
       <header className="border-b">
-        <div className="mx-auto flex h-14 w-full max-w-[1200px] items-center justify-between px-6">
+        <div className="mx-auto flex min-h-14 w-full max-w-[1200px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-6 py-2">
           <Link to="/" aria-label="Public Fund Tracker home">
             <Logo />
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-5">
+            <nav aria-label="Public">
+              <Link
+                to="/#projects"
+                className="text-sm font-medium text-subtle transition-colors hover:text-foreground"
+              >
+                Projects
+              </Link>
+            </nav>
             <ThemeToggle />
-            <Button variant="secondary" size="sm" asChild>
-              <Link to="/login">Sign in</Link>
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/login">Staff sign in</Link>
             </Button>
           </div>
         </div>
@@ -47,9 +63,9 @@ export function PublicLayout() {
       </main>
 
       <footer className="border-t">
-        <p className="mx-auto w-full max-w-[1200px] px-6 py-6 text-xs text-muted-foreground">
-          Final-year engineering demonstration. All project data shown is synthetic.
-        </p>
+        <div className="mx-auto w-full max-w-[1200px] px-6 py-6 text-xs text-muted-foreground">
+          <p>Final-year engineering demonstration. All project data shown is synthetic.</p>
+        </div>
       </footer>
     </div>
   );

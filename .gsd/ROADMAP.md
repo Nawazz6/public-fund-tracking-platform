@@ -1,14 +1,14 @@
 ---
 milestone: MVP-Prototype-v1.0
 version: 1.0.0
-updated: 2026-12-28T15:38:00+05:30
+updated: 2026-12-28T17:30:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** Phase 15 - Citizen Transparency Portal (Task 15 — Phases 0–14 ✅ Complete)
+> **Current Phase:** Phase 16 - Dashboards, Charts, and UI Polish (Task 16 — Phases 0–15 ✅ Complete)
 > **Status:** planning
-> **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.1)
+> **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.2)
 
 ## Must-Haves (from SPEC)
 
@@ -97,7 +97,7 @@ updated: 2026-12-28T15:38:00+05:30
 **Objective:** Implement Gov Admin formal escalation (`POST /api/v1/escalations`), Auditor queue & investigation detail view, and single-transaction MetaMask `recordAuditFinding` (`AuditFindingRecorded`, `flagId = 0` for non-AI escalations) verified by Server.
 
 ### Phase 15: Citizen Transparency Portal
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 8, Phase 14
 **Objective:** Implement unauthenticated `/api/v1/public/*` endpoints (strictly excluding sensitive internal data), Gov Admin "Publish Audit Summary" toggle, and public Citizen portal UI with region/category filters.
 

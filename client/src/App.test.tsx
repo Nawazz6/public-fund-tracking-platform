@@ -7,6 +7,7 @@ import { ThemeProvider } from './contexts/ThemeProvider';
 import type { Role } from './lib/roles';
 import { authService } from './services/authService';
 import { projectService } from './services/projectService';
+import { publicService } from './services/publicService';
 import type { AuthUser } from './types/auth';
 import { WalletProvider } from './wallet/WalletContext';
 
@@ -42,15 +43,29 @@ describe('App routing and authentication guards', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
+    vi.spyOn(publicService, 'overview').mockResolvedValue({
+      project_count: 0,
+      completed_count: 0,
+      totals: [],
+      regions: [],
+      categories: [],
+    });
+    vi.spyOn(publicService, 'listProjects').mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      limit: 12,
+    });
   });
 
-  it('renders the public landing page with sign-in and browse actions', () => {
+  it('renders the public landing page with staff sign-in in the top bar', () => {
     renderAt('/');
     expect(
       screen.getByRole('heading', { level: 1, name: /Follow public infrastructure money/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Browse projects' })).toHaveAttribute('href', '#projects');
-    expect(screen.getAllByRole('link', { name: 'Sign in' }).length).toBeGreaterThan(0);
+    const signIn = screen.getByRole('link', { name: 'Staff sign in' });
+    expect(screen.getByRole('banner')).toContainElement(signIn);
   });
 
   it('redirects unauthenticated users from protected routes to /login', () => {
@@ -128,7 +143,7 @@ describe('App routing and authentication guards', () => {
     expect((await screen.findAllByRole('link', { name: 'New project' })).length).toBeGreaterThan(0);
   });
 
-  it('clears the active session when returning to the homepage so Sign in asks for credentials again', async () => {
+  it('clears the active session when returning to the homepage so Staff sign in asks for credentials again', async () => {
     vi.spyOn(authService, 'logout').mockResolvedValue(undefined);
     renderAt('/dashboard', makeUser('PLATFORM_ADMIN'));
 
@@ -138,8 +153,8 @@ describe('App routing and authentication guards', () => {
       await screen.findByRole('heading', { level: 1, name: /Follow public infrastructure money/i }),
     ).toBeInTheDocument();
 
-    // Clicking Sign in must show the email/password form instead of jumping back in
-    const signInLinks = screen.getAllByRole('link', { name: 'Sign in' });
+    // Clicking Staff sign in must show the email/password form instead of jumping back in
+    const signInLinks = screen.getAllByRole('link', { name: 'Staff sign in' });
     fireEvent.click(signInLinks[0]);
     expect(await screen.findByLabelText('Email')).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toBeInTheDocument();

@@ -13,10 +13,11 @@ import { NotificationsPage } from '@/pages/NotificationsPage';
 import { ProjectCreatePage } from '@/pages/projects/ProjectCreatePage';
 import { ProjectListPage } from '@/pages/projects/ProjectListPage';
 import { ProjectManagePage } from '@/pages/projects/ProjectManagePage';
-import { PublicLandingPage } from '@/pages/PublicLandingPage';
+import { PublicLandingPage } from '@/pages/public/PublicLandingPage';
+import { PublicProjectPage } from '@/pages/public/PublicProjectPage';
 import { FundReleaseReviewPage } from '@/pages/releases/FundReleaseReviewPage';
 import { FundReleaseSubmitPage } from '@/pages/releases/FundReleaseSubmitPage';
-import { DashboardPage, PublicProjectPage, SettingsPage } from '@/pages/screens';
+import { DashboardPage, SettingsPage } from '@/pages/screens';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 
 export default function App() {

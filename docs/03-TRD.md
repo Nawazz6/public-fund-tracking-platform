@@ -2,7 +2,7 @@
 
 **Document Type:** Technical Requirements Document (TRD)  
 **Project:** AI Powered Decentralized Public Fund Tracking and Fraud Detection Platform  
-**Version:** 1.0.2  
+**Version:** 1.0.3  
 **Status:** APPROVED  
 **Date (created):** 2026-09-28  
 **Date (last updated):** 2026-12-25  
@@ -21,6 +21,7 @@
 | 1.0.0 | 2026-09-28 | AI Engineering Agent | Initial TRD created from approved PRD v1.1.0 and FRD v1.0.1. Resolves technical design questions PDQ-02, PDQ-03, PDQ-04, PDQ-08, and FRD deferred items (FRD-DEF-01 through FRD-DEF-10). Establishes technical architectures for Client, Server, PostgreSQL data model, Solidity smart contracts, hybrid signing model, blockchain event indexer, Pinata IPFS integration, AI/ML pipeline, and local dev/test environment. |
 | 1.0.1 | 2026-09-28 | AI Engineering Agent | Targeted technical consistency correction pass: clarified AI/ML design boundary, PostgreSQL-to-blockchain identifier mapping, RFC 7807 Problem Details, PostgreSQL testing terminology, FastAPI BackgroundTasks limitations, performance target status, OpenZeppelin 5.x Ownable initialization, JWT role-change authorization behavior, blockchain consistency wording, Section 2.2 AI/ML scope wording alignment, and distinct AuditFinding findingId vs. flagId on-chain identification. |
 | 1.0.2 | 2026-12-25 | AI Engineering Agent | Pre-implementation readiness pass: fixed `AuditFindingRecorded` Solidity event to 3 `indexed` parameters (`projectId`, `findingId`, `auditorWallet`) with `flagId` non-indexed to satisfy EVM 3-topic compilation limit; replaced unmaintained `python-jose` and `passlib[bcrypt]` with `PyJWT` and direct `bcrypt`; standardized Client filenames on TypeScript (`.tsx`/`.ts`); unified `.env.example` variables with Implementation Plan (`IPFS_GATEWAY_URL`, `IPFS_STORAGE_MODE` local fallback, `INDEXER_POLL_INTERVAL_SECONDS`); and routed `FRD-DEF-09` directly to Implementation Plan Phase 13 instead of a separate `AI-ML-DESIGN.md` document. |
+| 1.0.3 | 2026-12-28 | AI Engineering Agent | Citizen portal: added `public_summary`, `published_at` and `published_by` to `audit_findings`, and aligned the publish and public endpoints with the implementation. |
 
 ---
 
@@ -608,6 +609,9 @@ erDiagram
 - `report_ipfs_cid` (VARCHAR(100), NOT NULL)
 - `tx_hash` (VARCHAR(66), NOT NULL, Indexed)
 - `is_published` (BOOLEAN, DEFAULT FALSE, NOT NULL, Indexed)
+- `public_summary` (TEXT, NULL) — Written by ACT-02; required while `is_published` is true.
+- `published_at` (TIMESTAMPTZ, NULL)
+- `published_by` (UUID, References `users(id)`, NULL)
 - `created_at` (TIMESTAMPTZ, DEFAULT NOW(), NOT NULL)
 
 #### 10. `escalations`
@@ -729,14 +733,18 @@ To bridge the technical identity impedance mismatch between PostgreSQL (which us
 - `POST /api/v1/escalations`: [ACT-02] Submit formal concern to Auditor.
 - `GET /api/v1/escalations`: [ACT-02, ACT-05] List escalations.
 - `POST /api/v1/auditor/findings`: [ACT-05] Record on-chain audit finding with wallet. Anchors `AuditFindingRecorded`.
-- `POST /api/v1/auditor/findings/{id}/publish`: [ACT-02] Publish summary to public citizen portal.
+- `GET /api/v1/auditor/findings`: [ACT-02, ACT-05] List recorded findings.
+- `PATCH /api/v1/auditor/findings/{id}/publish-summary`: [ACT-02] Publish, edit or withdraw the public summary.
 
 #### Notifications & Citizen Portal
 - `GET /api/v1/notifications`: [ACT-01..ACT-05] List current user's in-app notifications.
 - `GET /api/v1/notifications/unread-count`: [ACT-01..ACT-05] Get unread badge count.
 - `PATCH /api/v1/notifications/{id}/read`: [ACT-01..ACT-05] Mark notification as read.
 - `GET /api/v1/public/projects`: [ACT-06] Public list of Active/Completed projects.
-- `GET /api/v1/public/projects/{id}`: [ACT-06] Non-sensitive project detail, public milestone timeline, published audit summaries.
+- `GET /api/v1/public/overview`: [ACT-06] Totals per currency and the filter choices.
+- `GET /api/v1/public/projects/{id}`: [ACT-06] Non-sensitive project detail and milestones.
+- `GET /api/v1/public/projects/{id}/timeline`: [ACT-06] Public fund events, including approved release amounts.
+- `GET /api/v1/public/projects/{id}/audit-summary`: [ACT-06] Published audit summaries.
 
 ---
 

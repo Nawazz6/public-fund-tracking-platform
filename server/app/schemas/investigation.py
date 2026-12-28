@@ -103,8 +103,47 @@ class FindingCreateRequest(FindingPrepareRequest):
         return value
 
 
+class FindingListItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    outcome: AuditOutcome
+    created_at: datetime
+    auditor: ProjectActorSummary
+    project: FlaggedProject
+    is_published: bool
+
+
+class FindingListResponse(BaseModel):
+    items: list[FindingListItem]
+    total: int
+    page: int
+    limit: int
+
+
+class PublishSummaryRequest(BaseModel):
+    """Publish (or edit) the public summary of a finding, or withdraw it from the public site."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    is_published: bool = True
+    public_summary: Annotated[RequiredText, Field(max_length=1000)] | None = None
+
+    @model_validator(mode="after")
+    def require_summary_only_when_publishing(self) -> "PublishSummaryRequest":
+        if self.is_published and self.public_summary is None:
+            raise ValueError("Write a public summary before publishing.")
+        if not self.is_published and self.public_summary is not None:
+            raise ValueError("A public summary cannot be changed while withdrawing it.")
+        return self
+
+
 class FindingDetail(FindingSummary):
     report_narrative: str
+    is_published: bool
+    public_summary: str | None
+    published_at: datetime | None
+    publisher: ProjectActorSummary | None
     report_document: DocumentResponse | None
     project: FlaggedProjectDetail
     flag: LinkedFlag | None

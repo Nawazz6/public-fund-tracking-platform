@@ -13,8 +13,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useAuth } from '@/hooks/useAuth';
 import { formatDateTime, truncateHex } from '@/lib/format';
+import { PublicSummaryCard } from '@/pages/escalations/PublicSummaryCard';
 import { investigationService } from '@/services/investigationService';
 import type { DocumentRecord } from '@/types/document';
+import type { FindingDetail } from '@/types/investigation';
 
 /** A recorded audit finding, for the Auditor and the Government Admin. */
 export function FindingPage() {
@@ -23,7 +25,11 @@ export function FindingPage() {
   const justRecorded = Boolean((useLocation().state as { recorded?: boolean } | null)?.recorded);
   const [previewDoc, setPreviewDoc] = useState<DocumentRecord | null>(null);
   const load = useCallback(() => investigationService.getFinding(findingId), [findingId]);
-  const { data: finding, error, reload } = useAsyncData(load, 'Failed to load this finding.');
+  const { data: loaded, error, reload } = useAsyncData(load, 'Failed to load this finding.');
+  // What the Server returned after publishing, so the page needs no second request
+  const [saved, setSaved] = useState<FindingDetail | null>(null);
+  const finding = saved?.id === findingId ? saved : loaded;
+  const isGovAdmin = user?.role === 'GOVERNMENT_ADMIN';
 
   if (error) {
     return (
@@ -66,41 +72,49 @@ export function FindingPage() {
       {flag ? <AIDisclaimer /> : null}
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <Card>
-          <CardHeader>
-            <CardTitle>{finding.outcome}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-6">
-            <p className="max-w-prose whitespace-pre-wrap break-words text-sm">
-              {finding.report_narrative}
-            </p>
-            {finding.escalation_reasons.length > 0 ? (
-              <div className="flex flex-col gap-2 border-t pt-5">
-                <h2 className="text-sm font-medium">Concern from the Government Admin</h2>
-                {finding.escalation_reasons.map((reason, index) => (
-                  <p
-                    key={index}
-                    className="max-w-prose whitespace-pre-wrap break-words text-sm text-subtle"
-                  >
-                    {reason}
-                  </p>
-                ))}
-              </div>
-            ) : null}
-            {finding.report_document ? (
-              <div className="flex flex-col gap-2 border-t pt-5">
-                <h2 className="text-sm font-medium">Audit report</h2>
-                <EvidenceCard document={finding.report_document} onPreview={setPreviewDoc} />
-              </div>
-            ) : null}
-          </CardContent>
-        </Card>
+        <div className="flex min-w-0 flex-col gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>{finding.outcome}</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-6">
+              <p className="max-w-prose whitespace-pre-wrap break-words text-sm">
+                {finding.report_narrative}
+              </p>
+              {finding.escalation_reasons.length > 0 ? (
+                <div className="flex flex-col gap-2 border-t pt-5">
+                  <h2 className="text-sm font-medium">Concern from the Government Admin</h2>
+                  {finding.escalation_reasons.map((reason, index) => (
+                    <p
+                      key={index}
+                      className="max-w-prose whitespace-pre-wrap break-words text-sm text-subtle"
+                    >
+                      {reason}
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+              {finding.report_document ? (
+                <div className="flex flex-col gap-2 border-t pt-5">
+                  <h2 className="text-sm font-medium">Audit report</h2>
+                  <EvidenceCard document={finding.report_document} onPreview={setPreviewDoc} />
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
+          {isGovAdmin ? (
+            <PublicSummaryCard key={finding.id} finding={finding} onChanged={setSaved} />
+          ) : null}
+        </div>
 
         <Card>
           <CardContent className="pt-5">
             <dl className="flex flex-col gap-4">
               <Detail label="Auditor">{finding.auditor.full_name}</Detail>
               <Detail label="Recorded on">{formatDateTime(finding.created_at)}</Detail>
+              <Detail label="Public site">
+                {finding.is_published ? 'Published' : 'Not published'}
+              </Detail>
               <Detail label="AI flag">
                 {!flag ? (
                   'None'

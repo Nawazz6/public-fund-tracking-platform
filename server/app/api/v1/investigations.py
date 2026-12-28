@@ -17,8 +17,10 @@ from app.schemas.investigation import (
     EscalationListResponse,
     FindingCreateRequest,
     FindingDetail,
+    FindingListResponse,
     FindingPrepareRequest,
     FindingPrepareResponse,
+    PublishSummaryRequest,
 )
 from app.services import ai_flag_service, investigation_service
 
@@ -102,6 +104,31 @@ async def record_finding(
     """Save a finding after verifying the Auditor's `recordAuditFinding` transaction."""
     return await investigation_service.record_finding(
         db, payload=payload, actor=auditor, verifier=verifier, ipfs_service=ipfs_service
+    )
+
+
+@router.get("/auditor/findings", response_model=FindingListResponse)
+async def list_findings(
+    _: CaseReaderDep,
+    db: DbSessionDep,
+    page: Annotated[int, Query(ge=1)] = 1,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> FindingListResponse:
+    """List recorded findings, newest first."""
+    return await investigation_service.list_findings(db, page=page, limit=limit)
+
+
+@router.patch("/auditor/findings/{finding_id}/publish-summary", response_model=FindingDetail)
+async def publish_summary(
+    finding_id: uuid.UUID,
+    payload: PublishSummaryRequest,
+    admin: GovAdminDep,
+    db: DbSessionDep,
+    ipfs_service: IPFSServiceDep,
+) -> FindingDetail:
+    """Publish, edit or withdraw what citizens can read about a finding."""
+    return await investigation_service.publish_summary(
+        db, finding_id=finding_id, payload=payload, actor=admin, ipfs_service=ipfs_service
     )
 
 

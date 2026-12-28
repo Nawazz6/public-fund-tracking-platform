@@ -1,8 +1,11 @@
-import { Building2, FileSearch, Gauge, Landmark } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { EmptyState } from '@/components/shared/EmptyState';
+import { FileSearch, Gauge, Landmark } from 'lucide-react';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { useAsyncData } from '@/hooks/useAsyncData';
+import { PublicOverviewStats } from '@/pages/public/PublicOverviewStats';
+import { PublicProjectBrowser } from '@/pages/public/PublicProjectBrowser';
+import { publicService } from '@/services/publicService';
 
 const FACTS = [
   {
@@ -23,8 +26,19 @@ const FACTS = [
 ];
 
 export function PublicLandingPage() {
+  const { hash, key } = useLocation();
+  const { data: overview, error, reload } = useAsyncData(
+    publicService.overview,
+    'Totals could not be loaded.',
+  );
+
+  // Links from other pages to "/#projects" need help, because the page is drawn after the click
+  useEffect(() => {
+    if (hash === '#projects') document.getElementById('projects')?.scrollIntoView?.();
+  }, [hash, key]);
+
   return (
-    <div className="flex flex-col gap-16 py-16 sm:py-20">
+    <div className="flex flex-col gap-12 py-12 sm:py-16">
       <section className="flex max-w-2xl flex-col gap-6">
         <h1 className="text-4xl font-medium leading-[1.1] tracking-[-0.02em] sm:text-5xl">
           Follow public infrastructure money from budget to completion
@@ -33,14 +47,21 @@ export function PublicLandingPage() {
           See how much each project was budgeted, how much has been released and how much of the work is physically
           done.
         </p>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button size="lg" asChild>
-            <a href="#projects">Browse projects</a>
-          </Button>
-          <Button size="lg" variant="secondary" asChild>
-            <Link to="/login">Sign in</Link>
-          </Button>
-        </div>
+        <Button size="lg" asChild className="self-start">
+          <a href="#projects">Browse projects</a>
+        </Button>
+      </section>
+
+      <PublicOverviewStats overview={overview} error={error} onRetry={() => void reload()} />
+
+      <section id="projects" aria-labelledby="projects-heading" className="flex scroll-mt-6 flex-col gap-4">
+        <h2 id="projects-heading" className="text-lg font-medium">
+          Projects
+        </h2>
+        <PublicProjectBrowser
+          regions={overview?.regions ?? []}
+          categories={overview?.categories ?? []}
+        />
       </section>
 
       <section aria-labelledby="how-it-works" className="flex flex-col gap-6 border-t pt-10">
@@ -56,19 +77,6 @@ export function PublicLandingPage() {
             </li>
           ))}
         </ul>
-      </section>
-
-      <section id="projects" aria-labelledby="projects-heading" className="flex scroll-mt-6 flex-col gap-4">
-        <h2 id="projects-heading" className="text-lg font-medium">
-          Projects
-        </h2>
-        <Card>
-          <EmptyState
-            icon={Building2}
-            title="No projects published yet"
-            description="Published infrastructure projects will appear here with their budget, funds released and progress."
-          />
-        </Card>
       </section>
     </div>
   );

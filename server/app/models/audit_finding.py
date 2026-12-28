@@ -25,6 +25,9 @@ class AuditFinding(Base):
     __tablename__ = "audit_findings"
     __table_args__ = (
         CheckConstraint(f"outcome IN ({_OUTCOME_VALUES})", name="valid_outcome"),
+        CheckConstraint(
+            "NOT is_published OR public_summary IS NOT NULL", name="published_has_summary"
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -65,10 +68,19 @@ class AuditFinding(Base):
     is_published: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=text("false"), index=True
     )
+    # Written by the Government Admin; the only text about a finding that citizens can read
+    public_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    published_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    published_by: Mapped[uuid.UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
     auditor = relationship("User", foreign_keys=[auditor_id])
+    publisher = relationship("User", foreign_keys=[published_by])
     project = relationship("Project")
     flag = relationship("AIFlag")

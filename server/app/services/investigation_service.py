@@ -7,6 +7,7 @@ finding closes the whole case.
 import uuid
 from collections.abc import Collection
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -38,8 +39,11 @@ from app.schemas.investigation import (
     EscalationSummary,
     FindingCreateRequest,
     FindingDetail,
+    FindingListItem,
+    FindingListResponse,
     FindingPrepareRequest,
     FindingPrepareResponse,
+    PublishSummaryRequest,
 )
 from app.services.document_service import _serialize_document
 from app.services.sequence_service import allocate_on_chain_id
@@ -507,6 +511,65 @@ async def record_finding(
     return await get_finding(db, finding_id, ipfs_service)
 
 
+async def list_findings(db: AsyncSession, *, page: int, limit: int) -> FindingListResponse:
+    """List every recorded finding, newest first."""
+    total = (await db.execute(select(func.count()).select_from(AuditFinding))).scalar_one()
+    rows = (
+        await db.execute(
+            select(AuditFinding)
+            .options(selectinload(AuditFinding.auditor), selectinload(AuditFinding.project))
+            .order_by(AuditFinding.created_at.desc(), AuditFinding.id)
+            .offset((page - 1) * limit)
+            .limit(limit)
+            .execution_options(populate_existing=True)
+        )
+    ).scalars().all()
+    return FindingListResponse(
+        items=[FindingListItem.model_validate(row) for row in rows],
+        total=total,
+        page=page,
+        limit=limit,
+    )
+
+
+async def publish_summary(
+    db: AsyncSession,
+    *,
+    finding_id: uuid.UUID,
+    payload: PublishSummaryRequest,
+    actor: User,
+    ipfs_service: IPFSStorageService,
+) -> FindingDetail:
+    """Publish, edit or withdraw the public summary of a finding (FRD-CIT-005).
+
+    The Auditor's signed conclusion never changes. Withdrawing keeps the text so it can be reused.
+    """
+    finding = (
+        await db.execute(
+            select(AuditFinding)
+            .where(AuditFinding.id == finding_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+    ).scalar_one_or_none()
+    if finding is None:
+        raise _not_found("Audit finding", "FINDING_NOT_FOUND")
+    if payload.is_published:
+        finding.public_summary = payload.public_summary
+        finding.published_at = datetime.now(UTC)
+        finding.published_by = actor.id
+    finding.is_published = payload.is_published
+    actor_id = actor.id
+    await db.commit()
+    _lifecycle_logger.info(
+        "Government Admin %s %s the public summary of finding %s.",
+        actor_id,
+        "published" if payload.is_published else "withdrew",
+        finding_id,
+    )
+    return await get_finding(db, finding_id, ipfs_service)
+
+
 async def get_finding(
     db: AsyncSession, finding_id: uuid.UUID, ipfs_service: IPFSStorageService
 ) -> FindingDetail:
@@ -517,6 +580,7 @@ async def get_finding(
                 selectinload(AuditFinding.auditor),
                 selectinload(AuditFinding.project),
                 selectinload(AuditFinding.flag),
+                selectinload(AuditFinding.publisher),
             )
             .where(AuditFinding.id == finding_id)
             .execution_options(populate_existing=True)
@@ -542,6 +606,10 @@ async def get_finding(
     return FindingDetail(
         **FindingSummary.model_validate(finding).model_dump(),
         report_narrative=finding.report_narrative,
+        is_published=finding.is_published,
+        public_summary=finding.public_summary,
+        published_at=finding.published_at,
+        publisher=finding.publisher,
         report_document=_serialize_document(document, ipfs_service) if document else None,
         project=finding.project,
         flag=finding.flag,

@@ -78,8 +78,28 @@ export interface PreparedFinding {
   report_cid: string;
 }
 
+export interface FindingListItem {
+  id: string;
+  outcome: AuditOutcome;
+  created_at: string;
+  auditor: ProjectActorSummary;
+  project: FlaggedProject;
+  is_published: boolean;
+}
+
+export interface FindingListResponse {
+  items: FindingListItem[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 export interface FindingDetail extends FindingSummary {
   report_narrative: string;
+  is_published: boolean;
+  public_summary: string | null;
+  published_at: string | null;
+  publisher: ProjectActorSummary | null;
   report_document: DocumentRecord | null;
   project: FlaggedProjectDetail;
   flag: LinkedFlag | null;

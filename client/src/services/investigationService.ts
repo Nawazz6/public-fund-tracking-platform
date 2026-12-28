@@ -5,6 +5,7 @@ import type {
   EscalationDetail,
   EscalationListResponse,
   FindingDetail,
+  FindingListResponse,
   FindingPayload,
   PreparedFinding,
   SignedFindingPayload,
@@ -50,6 +51,30 @@ export const investigationService = {
 
   async recordFinding(payload: SignedFindingPayload): Promise<FindingDetail> {
     const { data } = await apiClient.post<FindingDetail>('/api/v1/auditor/findings', payload);
+    return data;
+  },
+
+  async listFindings(page: number): Promise<FindingListResponse> {
+    const { data } = await apiClient.get<FindingListResponse>('/api/v1/auditor/findings', {
+      params: { page, limit: 20 },
+    });
+    return data;
+  },
+
+  /** Publishes the summary, or replaces the one already published. */
+  async publishSummary(findingId: string, summary: string): Promise<FindingDetail> {
+    const { data } = await apiClient.patch<FindingDetail>(
+      `/api/v1/auditor/findings/${encodeURIComponent(findingId)}/publish-summary`,
+      { is_published: true, public_summary: summary },
+    );
+    return data;
+  },
+
+  async withdrawSummary(findingId: string): Promise<FindingDetail> {
+    const { data } = await apiClient.patch<FindingDetail>(
+      `/api/v1/auditor/findings/${encodeURIComponent(findingId)}/publish-summary`,
+      { is_published: false },
+    );
     return data;
   },
 
