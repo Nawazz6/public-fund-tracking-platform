@@ -39,17 +39,6 @@ export function DashboardPage() {
   return <ScreenPlaceholder screen={screen} title={title} description={description} phase={16} />;
 }
 
-export function EscalationsPage() {
-  return (
-    <ScreenPlaceholder
-      screen="RISK-02"
-      title="Escalations"
-      description="Concerns you have formally escalated to an Auditor."
-      phase={14}
-    />
-  );
-}
-
 export function SettingsPage() {
   return (
     <ScreenPlaceholder

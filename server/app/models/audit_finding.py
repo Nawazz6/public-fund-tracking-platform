@@ -70,3 +70,5 @@ class AuditFinding(Base):
     )
 
     auditor = relationship("User", foreign_keys=[auditor_id])
+    project = relationship("Project")
+    flag = relationship("AIFlag")

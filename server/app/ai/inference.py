@@ -30,8 +30,6 @@ _ai_logger = get_stream_logger("app.ai")
 # A repeat check adds a flag only for a new problem type or a clearly higher score
 REFLAG_SCORE_INCREASE = 10
 
-_ACTIVE_STATUSES = (InvestigationStatus.OPEN.value, InvestigationStatus.UNDER_REVIEW.value)
-
 
 @dataclass(frozen=True, slots=True)
 class AnalysisResult:
@@ -51,17 +49,16 @@ async def assess_project(db: AsyncSession, project: Project) -> RiskAssessment:
 async def _is_already_flagged(
     db: AsyncSession, project_id: uuid.UUID, assessment: RiskAssessment
 ) -> bool:
-    active = (
+    # Closed flags count too: a problem an Auditor has reviewed is not raised again unchanged
+    earlier = (
         await db.execute(
-            select(AIFlag.risk_score, AIFlag.anomaly_types).where(
-                AIFlag.project_id == project_id, AIFlag.status.in_(_ACTIVE_STATUSES)
-            )
+            select(AIFlag.risk_score, AIFlag.anomaly_types).where(AIFlag.project_id == project_id)
         )
     ).all()
-    if not active:
+    if not earlier:
         return False
-    known_types = {capability for _, types in active for capability in types}
-    highest = max(score for score, _ in active)
+    known_types = {capability for _, types in earlier for capability in types}
+    highest = max(score for score, _ in earlier)
     return (
         set(assessment.anomaly_types) <= known_types
         and assessment.risk_score < highest + REFLAG_SCORE_INCREASE

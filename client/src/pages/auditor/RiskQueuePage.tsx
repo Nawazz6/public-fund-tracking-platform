@@ -1,9 +1,11 @@
-import { AlertCircle, ArrowUpRight, ShieldCheck } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AIDisclaimer } from '@/components/shared/AIDisclaimer';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { LoadError } from '@/components/shared/LoadError';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { Pagination } from '@/components/shared/Pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -23,86 +25,27 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useAsyncData } from '@/hooks/useAsyncData';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { FLAG_STATUS_VARIANT, highestSeverity, SEVERITY } from '@/pages/auditor/aiRisk';
+import { EscalationList } from '@/pages/escalations/EscalationList';
 import { aiRiskService } from '@/services/aiRiskService';
-import { extractApiError } from '@/services/api';
-import { FLAG_STATUSES, type AIFlagListResponse, type FlagStatus } from '@/types/aiRisk';
+import { FLAG_STATUSES, type FlagStatus } from '@/types/aiRisk';
 
 type StatusFilter = 'ALL' | FlagStatus;
 
-export function RiskQueuePage() {
-  const [status, setStatus] = useState<StatusFilter>('ALL');
+function FlagList({ status }: { status?: FlagStatus }) {
   const [page, setPage] = useState(1);
-  const [data, setData] = useState<AIFlagListResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const requestRef = useRef(0);
-
-  const load = useCallback(async () => {
-    const request = ++requestRef.current;
-    setError(null);
-    setData(null);
-    try {
-      const response = await aiRiskService.listFlags({
-        page,
-        status: status === 'ALL' ? undefined : status,
-      });
-      if (requestRef.current === request) setData(response);
-    } catch (err) {
-      if (requestRef.current === request) {
-        setError(extractApiError(err, 'Failed to load AI risk flags.').message);
-      }
-    }
-  }, [page, status]);
-
-  useEffect(() => {
-    void load();
-    return () => {
-      requestRef.current += 1;
-    };
-  }, [load]);
-
-  const pageCount = data ? Math.max(1, Math.ceil(data.total / data.limit)) : 1;
+  const load = useCallback(() => aiRiskService.listFlags({ page, status }), [page, status]);
+  const { data, error, reload } = useAsyncData(load, 'Failed to load AI risk flags.');
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Risk queue"
-        description="Projects the AI flagged for your review, highest risk first."
-        actions={
-          <Select
-            value={status}
-            onValueChange={(value) => {
-              setStatus(value as StatusFilter);
-              setPage(1);
-            }}
-          >
-            <SelectTrigger className="w-[200px]" aria-label="Filter by status">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">All statuses</SelectItem>
-              {FLAG_STATUSES.map((item) => (
-                <SelectItem key={item} value={item}>
-                  {item}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        }
-      />
-
       <AIDisclaimer />
-
       <Card className="overflow-hidden">
         {error ? (
-          <div role="alert" className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-            <AlertCircle className="size-6 text-danger" aria-hidden="true" />
-            <p className="text-sm text-danger">{error}</p>
-            <Button variant="secondary" size="sm" onClick={() => void load()}>
-              Try again
-            </Button>
-          </div>
+          <LoadError message={error} onRetry={() => void reload()} />
         ) : data === null ? (
           <div className="flex flex-col gap-3 p-4" aria-busy="true" aria-label="Loading flags">
             <Skeleton className="h-14" />
@@ -112,11 +55,11 @@ export function RiskQueuePage() {
         ) : data.items.length === 0 ? (
           <EmptyState
             icon={ShieldCheck}
-            title={status === 'ALL' ? 'No AI risk flags' : 'No flags with this status'}
+            title={status ? 'No flags with this status' : 'No AI risk flags'}
             description={
-              status === 'ALL'
-                ? 'Projects are checked when a milestone is created and when a fund release is verified or approved.'
-                : 'Choose another status to see more flags.'
+              status
+                ? 'Choose another status to see more flags.'
+                : 'Projects are checked when a milestone is created and when a fund release is verified or approved.'
             }
           />
         ) : (
@@ -186,30 +129,64 @@ export function RiskQueuePage() {
           </Table>
         )}
       </Card>
-
-      {data && pageCount > 1 ? (
-        <nav aria-label="Risk queue pages" className="flex items-center justify-between gap-3">
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => setPage((current) => current - 1)}
-          >
-            Previous
-          </Button>
-          <span className="text-sm tabular-nums text-muted-foreground">
-            Page {page} of {pageCount}
-          </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={page >= pageCount}
-            onClick={() => setPage((current) => current + 1)}
-          >
-            Next
-          </Button>
-        </nav>
+      {data ? (
+        <Pagination
+          label="Risk queue pages"
+          page={page}
+          total={data.total}
+          limit={data.limit}
+          onPageChange={setPage}
+        />
       ) : null}
+    </div>
+  );
+}
+
+export function RiskQueuePage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get('tab') === 'escalations' ? 'escalations' : 'flags';
+  const [filter, setFilter] = useState<StatusFilter>('ALL');
+  const status = filter === 'ALL' ? undefined : filter;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Risk queue"
+        description="Cases waiting for your review: AI flags, highest risk first, and concerns sent by the Government Admin."
+        actions={
+          <Select value={filter} onValueChange={(value) => setFilter(value as StatusFilter)}>
+            <SelectTrigger className="w-[200px]" aria-label="Filter by status">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All statuses</SelectItem>
+              {FLAG_STATUSES.map((item) => (
+                <SelectItem key={item} value={item}>
+                  {item}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        }
+      />
+      <Tabs
+        value={tab}
+        onValueChange={(value) =>
+          setSearchParams(value === 'escalations' ? { tab: value } : {}, { replace: true })
+        }
+      >
+        <TabsList>
+          <TabsTrigger value="flags">AI flags</TabsTrigger>
+          <TabsTrigger value="escalations">Escalations</TabsTrigger>
+        </TabsList>
+        {/* Keyed by filter so a new filter starts on page 1 */}
+        <TabsContent value="flags">
+          <FlagList key={filter} status={status} />
+        </TabsContent>
+        <TabsContent value="escalations">
+          <EscalationList key={filter} status={status} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

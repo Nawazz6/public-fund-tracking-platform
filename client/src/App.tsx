@@ -2,8 +2,11 @@ import { Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/layouts/AppShell';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { UsersPage } from '@/pages/admin/UsersPage';
+import { EscalationCasePage } from '@/pages/auditor/EscalationCasePage';
+import { FindingPage } from '@/pages/auditor/FindingPage';
 import { InvestigationPage } from '@/pages/auditor/InvestigationPage';
 import { RiskQueuePage } from '@/pages/auditor/RiskQueuePage';
+import { EscalationsPage } from '@/pages/escalations/EscalationsPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { NotificationsPage } from '@/pages/NotificationsPage';
@@ -13,12 +16,7 @@ import { ProjectManagePage } from '@/pages/projects/ProjectManagePage';
 import { PublicLandingPage } from '@/pages/PublicLandingPage';
 import { FundReleaseReviewPage } from '@/pages/releases/FundReleaseReviewPage';
 import { FundReleaseSubmitPage } from '@/pages/releases/FundReleaseSubmitPage';
-import {
-  DashboardPage,
-  EscalationsPage,
-  PublicProjectPage,
-  SettingsPage,
-} from '@/pages/screens';
+import { DashboardPage, PublicProjectPage, SettingsPage } from '@/pages/screens';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 
 export default function App() {
@@ -60,11 +58,13 @@ export default function App() {
 
           <Route element={<ProtectedRoute allowedRoles={['GOVERNMENT_ADMIN', 'AUDITOR']} />}>
             <Route path="escalations" element={<EscalationsPage />} />
+            <Route path="findings/:findingId" element={<FindingPage />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={['AUDITOR']} />}>
             <Route path="auditor/queue" element={<RiskQueuePage />} />
             <Route path="auditor/investigate/:flagId" element={<InvestigationPage />} />
+            <Route path="auditor/escalations/:escalationId" element={<EscalationCasePage />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={['PLATFORM_ADMIN']} />}>

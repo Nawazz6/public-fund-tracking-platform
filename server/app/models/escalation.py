@@ -57,3 +57,5 @@ class Escalation(Base):
     )
 
     escalator = relationship("User", foreign_keys=[escalated_by])
+    project = relationship("Project")
+    flag = relationship("AIFlag")

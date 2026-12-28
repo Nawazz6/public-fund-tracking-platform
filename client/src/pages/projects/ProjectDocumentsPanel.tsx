@@ -27,6 +27,8 @@ import type { Project } from '@/types/project';
 interface ProjectDocumentsPanelProps {
   project: Project;
   onFeedback?: (message: string) => void;
+  /** Hide the upload area where another form handles uploads. */
+  readOnly?: boolean;
 }
 
 type EntityFilter = 'ALL' | DocumentEntityType;
@@ -52,7 +54,11 @@ function resolveUploadEntityType(
   return null;
 }
 
-export function ProjectDocumentsPanel({ project, onFeedback }: ProjectDocumentsPanelProps) {
+export function ProjectDocumentsPanel({
+  project,
+  onFeedback,
+  readOnly = false,
+}: ProjectDocumentsPanelProps) {
   const { user } = useAuth();
   const [documents, setDocuments] = useState<DocumentRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -66,7 +72,9 @@ export function ProjectDocumentsPanel({ project, onFeedback }: ProjectDocumentsP
   const entityFilterRef = useRef<EntityFilter>(entityFilter);
   entityFilterRef.current = entityFilter;
 
-  const uploadEntityType = resolveUploadEntityType(user?.role, user?.id, project);
+  const uploadEntityType = readOnly
+    ? null
+    : resolveUploadEntityType(user?.role, user?.id, project);
 
   const fetchDocuments = useCallback(
     async (options?: { silent?: boolean; projectId?: string; filter?: EntityFilter }) => {

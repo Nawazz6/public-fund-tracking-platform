@@ -8,11 +8,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.blockchain.relayer import RelayReceipt
 from app.models.ai_flag import AIFlag
+from app.models.audit_finding import AuditFinding
 from app.models.enums import FundReleaseStatus, ProjectStatus
 from app.models.fund_release import FundRelease
 from app.models.milestone import Milestone
 from app.models.project import Project
-from app.scripts.restore_chain import RestoreError, restore_chain
+from app.scripts.restore_chain import RestoreError, count_unsigned_findings, restore_chain
 from tests.test_fund_releases import CONTRACTOR_WALLET, _seed_fund_release_fixture
 
 
@@ -29,6 +30,7 @@ class FakeChain:
         functions = SimpleNamespace(
             projects=view(lambda pid: tuple(self.records.get(pid, [0, 0, 0, False, False]))),
             milestoneExists=view(lambda pid, mid: (pid, mid) in self.milestones),
+            recordedFindings=view(lambda finding_id: finding_id == 5),
             recordedFlags=view(lambda flag_id: flag_id in self.flags),
             milestoneDisbursed=view(lambda pid, mid: self.disbursed.get((pid, mid), 0)),
         )
@@ -171,3 +173,22 @@ async def test_failure_part_way_still_skips_the_replayed_blocks(
         await restore_chain(db_session, chain, indexer)
 
     indexer.set_last_indexed_block.assert_awaited_once_with(db_session, 3)
+
+
+async def test_findings_only_the_auditor_can_sign_are_counted(db_session: AsyncSession) -> None:
+    actors, project, *_ = await _seed_fund_release_fixture(db_session)
+    db_session.add_all(
+        AuditFinding(
+            on_chain_id=number,
+            project_id=project.id,
+            auditor_id=actors["auditor"][0].id,
+            auditor_wallet=CONTRACTOR_WALLET,
+            outcome="Reviewed — No Action Required",
+            report_narrative="Checked.",
+            report_ipfs_cid="cid",
+            tx_hash="0x00",
+        )
+        for number in (5, 6)
+    )
+    await db_session.commit()
+    assert await count_unsigned_findings(db_session, FakeChain()) == 1

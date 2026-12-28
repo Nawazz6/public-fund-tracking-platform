@@ -18,6 +18,11 @@ export const FLAG_STATUS_VARIANT: Record<FlagStatus, BadgeVariant> = {
   'Escalated Externally': 'neutral',
 };
 
+/** Open and Under Review cases still need a finding. */
+export function isActiveCase(status: FlagStatus): boolean {
+  return status === 'Open' || status === 'Under Review';
+}
+
 const TRIGGER_LABELS: Record<string, string> = {
   MilestoneDefined: 'Milestone created',
   OfficerVerified: 'Officer verified a fund release',

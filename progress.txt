@@ -73,3 +73,8 @@
 [2026-12-28 14:05] Implemented ml/ synthetic data + Isolation Forest training, server/app/ai features/rules/model_loader/inference, BackgroundTasks triggers, /api/v1/ai-risk/flags*, check_ai_risk preview command, AI flag support in restore_chain, and view-only Client /auditor/queue + /auditor/investigate/:flagId with tests
 [2026-12-28 14:12] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 76 passed, Client 57 passed), plus a live run on a separate Anvil chain and database
 [2026-12-28 14:12] Completed: Task 13 - Phase 13 — Hybrid AI/ML Risk and Anomaly Detection
+
+
+[2026-12-28 15:38] Implemented Task 14 - Phase 14 — /api/v1/escalations*, start-review, /api/v1/auditor/findings* (prepare, verified save, idempotent resubmit), audit finding alerts, quiet rule for reviewed problems, skipped-finding report in restore_chain, and Client Escalations, Auditor case, finding form and finding pages with tests
+[2026-12-28 15:38] Verified root backpressure: npm run typecheck (0), npm run lint (0), npm run build (0), npm run test (0 — Contracts 12 passing, Server 86 passed, Client 64 passed), plus a live browser run on a separate Anvil chain and database, including a failed save after signing and a chain rebuild
+[2026-12-28 15:38] Completed: Task 14 - Phase 14 — Auditor Investigation and Government Admin Escalation

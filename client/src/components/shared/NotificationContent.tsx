@@ -4,6 +4,7 @@ import {
   CircleCheck,
   CircleX,
   ClipboardCheck,
+  FileCheck2,
   Flag,
   ScanSearch,
   type LucideIcon,
@@ -22,6 +23,7 @@ const EVENT_STYLES: Record<
   FUND_REJECTED: { label: 'Rejection', icon: CircleX, tone: 'bg-danger/10 text-danger' },
   AI_FLAG: { label: 'AI flag', icon: ScanSearch, tone: 'bg-ai/10 text-ai' },
   ESCALATION: { label: 'Escalation', icon: Flag, tone: 'bg-warning/10 text-warning' },
+  AUDIT_FINDING: { label: 'Audit finding', icon: FileCheck2, tone: 'bg-accent/10 text-accent' },
   MILESTONE_OVERDUE: { label: 'Overdue', icon: CalendarX2, tone: 'bg-warning/10 text-warning' },
 };
 

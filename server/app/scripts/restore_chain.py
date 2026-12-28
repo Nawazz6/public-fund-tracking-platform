@@ -6,8 +6,8 @@ Re-anchors projects, budgets, milestones, approved amounts, AI flags and complet
 contract is missing, using their original on-chain IDs. Safe to repeat: only differences are
 written. PostgreSQL keeps the original transaction hashes and audit trail; the replayed transactions
 are deliberately not indexed, so nothing appears twice. Contractor- and Auditor-signed events
-are not replayed because they need those users' own wallets. Audit findings (Phase 14) are not
-covered yet.
+are not replayed because they need those users' own wallets. Audit findings stay in PostgreSQL
+and the command reports how many the contract is missing.
 """
 
 import asyncio
@@ -29,6 +29,7 @@ from app.core.exceptions import AppError
 from app.core.logging import configure_logging
 from app.db.session import AsyncSessionLocal, dispose_engine
 from app.models.ai_flag import AIFlag
+from app.models.audit_finding import AuditFinding
 from app.models.enums import FundReleaseStatus, ProjectStatus
 from app.models.fund_release import FundRelease
 from app.models.milestone import Milestone
@@ -179,6 +180,17 @@ async def plan_restore(db: AsyncSession, relayer: BlockchainRelayer) -> list[Res
     return steps
 
 
+async def count_unsigned_findings(db: AsyncSession, relayer: BlockchainRelayer) -> int:
+    """Count saved audit findings the contract lacks; only the Auditor's wallet could sign them."""
+    recorded = relayer.contract_client.contract.functions.recordedFindings
+    finding_ids = (
+        await db.execute(
+            select(AuditFinding.on_chain_id).where(AuditFinding.on_chain_id.is_not(None))
+        )
+    ).scalars().all()
+    return sum([not await asyncio.to_thread(recorded(int(i)).call) for i in finding_ids])
+
+
 async def restore_chain(
     db: AsyncSession, relayer: BlockchainRelayer, indexer: BlockchainEventIndexer
 ) -> list[str]:
@@ -238,6 +250,7 @@ async def _run() -> int:
                 relayer,
                 BlockchainEventIndexer(client=relayer.contract_client, app_settings=cfg),
             )
+            unsigned = await count_unsigned_findings(db, relayer)
     except (RestoreError, AppError) as exc:
         print(f"[restore] Stopped: {getattr(exc, 'detail', None) or exc}")
         return 1
@@ -251,6 +264,11 @@ async def _run() -> int:
         if changes
         else "[restore] Nothing to restore; blockchain and database already match."
     )
+    if unsigned:
+        print(
+            f"[restore] Skipped {unsigned} audit finding(s): only the Auditor's wallet can sign "
+            "them. They remain in the database and the app."
+        )
     if changes:
         print(
             "[restore] Next: in MetaMask, use Settings > Developer tools > Delete activity and "

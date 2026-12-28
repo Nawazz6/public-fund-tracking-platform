@@ -187,19 +187,43 @@ async def notify_ai_flag(
 async def notify_escalation(
     db: AsyncSession,
     *,
+    escalation_id: uuid.UUID,
     project_code: str,
     project_name: str,
     reason: str,
     flag_id: uuid.UUID | None = None,
 ) -> int:
-    """Tell every active Auditor about a Government Admin escalation (called by Phase 14)."""
+    """Tell every active Auditor about a Government Admin escalation."""
     return await _deliver(
         db,
         event_type=NotificationEventType.ESCALATION,
         title="Concern escalated for audit",
         message=f"{project_code} ({project_name}) was escalated. Reason: {reason}",
-        link_url=f"/auditor/investigate/{flag_id}" if flag_id else "/auditor/queue",
+        link_url=(
+            f"/auditor/investigate/{flag_id}"
+            if flag_id
+            else f"/auditor/escalations/{escalation_id}"
+        ),
         role=UserRole.AUDITOR,
+    )
+
+
+async def notify_audit_finding(
+    db: AsyncSession,
+    *,
+    finding_id: uuid.UUID,
+    project_code: str,
+    project_name: str,
+    outcome: str,
+) -> int:
+    """Tell every active Government Admin that an Auditor concluded a case."""
+    return await _deliver(
+        db,
+        event_type=NotificationEventType.AUDIT_FINDING,
+        title="Auditor recorded a finding",
+        message=f"{project_code} ({project_name}) was investigated. Outcome: {outcome}.",
+        link_url=f"/findings/{finding_id}",
+        role=UserRole.GOVERNMENT_ADMIN,
     )
 
 

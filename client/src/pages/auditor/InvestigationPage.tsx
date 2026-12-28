@@ -1,13 +1,16 @@
-import { AlertCircle, ArrowUpRight, Sparkles } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AIDisclaimer } from '@/components/shared/AIDisclaimer';
+import { Detail } from '@/components/shared/Detail';
+import { LoadError } from '@/components/shared/LoadError';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { RiskScoreRing } from '@/components/shared/RiskScoreRing';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAsyncData } from '@/hooks/useAsyncData';
 import {
   formatCurrency,
   formatDate,
@@ -18,62 +21,35 @@ import {
 import {
   FLAG_STATUS_VARIANT,
   highestSeverity,
+  isActiveCase,
   SEVERITY,
   triggerLabel,
 } from '@/pages/auditor/aiRisk';
+import { CaseConclusion } from '@/pages/auditor/CaseConclusion';
+import { CaseEvidence } from '@/pages/auditor/CaseEvidence';
 import { aiRiskService } from '@/services/aiRiskService';
-import { extractApiError } from '@/services/api';
-import type { AIFlagDetail } from '@/types/aiRisk';
-
-function Detail({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-sm">{children}</dd>
-    </div>
-  );
-}
 
 export function InvestigationPage() {
   const { flagId = '' } = useParams();
-  const [flag, setFlag] = useState<AIFlagDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const requestRef = useRef(0);
-
   const load = useCallback(async () => {
-    const request = ++requestRef.current;
-    setError(null);
-    setFlag(null);
-    try {
-      const response = await aiRiskService.getFlag(flagId);
-      if (requestRef.current === request) setFlag(response);
-    } catch (err) {
-      if (requestRef.current === request) {
-        setError(extractApiError(err, 'Failed to load this AI risk flag.').message);
-      }
-    }
+    const flag = await aiRiskService.getFlag(flagId);
+    // Opening an active case starts its review
+    return isActiveCase(flag.status) ? aiRiskService.startReview(flagId) : flag;
   }, [flagId]);
-
-  useEffect(() => {
-    void load();
-    return () => {
-      requestRef.current += 1;
-    };
-  }, [load]);
+  const { data: flag, error, reload } = useAsyncData(load, 'Failed to load this AI risk flag.');
 
   if (error) {
     return (
-      <Card role="alert" className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-        <AlertCircle className="size-6 text-danger" aria-hidden="true" />
-        <p className="text-sm text-danger">{error}</p>
-        <div className="flex gap-2">
-          <Button variant="secondary" size="sm" onClick={() => void load()}>
-            Try again
-          </Button>
-          <Button variant="ghost" size="sm" asChild>
-            <Link to="/auditor/queue">Back to risk queue</Link>
-          </Button>
-        </div>
+      <Card>
+        <LoadError
+          message={error}
+          onRetry={() => void reload()}
+          action={
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/auditor/queue">Back to risk queue</Link>
+            </Button>
+          }
+        />
       </Card>
     );
   }
@@ -177,6 +153,38 @@ export function InvestigationPage() {
           </ul>
         </Card>
       </div>
+
+      {flag.escalations.length > 0 ? (
+        <Card>
+          <CardHeader>
+            <h2 className="text-base font-medium">Concerns from the Government Admin</h2>
+          </CardHeader>
+          <ul className="divide-y border-t">
+            {flag.escalations.map((escalation) => (
+              <li key={escalation.id} className="flex flex-col gap-2 p-5">
+                <p className="max-w-prose whitespace-pre-wrap break-words text-sm">
+                  {escalation.reason}
+                </p>
+                <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  {escalation.escalator.full_name}, {formatDateTime(escalation.created_at)}
+                  <Badge variant={FLAG_STATUS_VARIANT[escalation.status]}>
+                    {escalation.status}
+                  </Badge>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+
+      <CaseEvidence projectId={project.id} />
+      <CaseConclusion
+        status={flag.status}
+        finding={flag.finding}
+        caseRef={{ flag_id: flag.id }}
+        projectId={project.id}
+        onCaseChanged={() => void reload({ silent: true })}
+      />
     </div>
   );
 }

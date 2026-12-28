@@ -1,3 +1,4 @@
+import type { FindingSummary, LinkedEscalation } from '@/types/investigation';
 import type { ProjectCurrency, ProjectStatus } from '@/types/project';
 
 export const FLAG_STATUSES = [
@@ -18,6 +19,23 @@ export interface ContributingFactor {
   narrative: string;
 }
 
+export interface FlaggedProject {
+  id: string;
+  project_code: string;
+  name: string;
+  status: ProjectStatus;
+}
+
+export interface FlaggedProjectDetail extends FlaggedProject {
+  category: string;
+  city: string;
+  state: string;
+  currency: ProjectCurrency;
+  total_budget: string;
+  start_date: string;
+  expected_end_date: string;
+}
+
 export interface AIFlagSummary {
   id: string;
   on_chain_id: number | null;
@@ -26,22 +44,16 @@ export interface AIFlagSummary {
   contributing_factors: ContributingFactor[];
   status: FlagStatus;
   created_at: string;
-  project: { id: string; project_code: string; name: string; status: ProjectStatus };
+  project: FlaggedProject;
 }
 
 export interface AIFlagDetail extends Omit<AIFlagSummary, 'project'> {
   trigger_event_type: string;
   tx_hash: string | null;
   disclaimer: string;
-  project: AIFlagSummary['project'] & {
-    category: string;
-    city: string;
-    state: string;
-    currency: ProjectCurrency;
-    total_budget: string;
-    start_date: string;
-    expected_end_date: string;
-  };
+  project: FlaggedProjectDetail;
+  escalations: LinkedEscalation[];
+  finding: FindingSummary | null;
 }
 
 export interface AIFlagListResponse {

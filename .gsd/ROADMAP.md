@@ -1,12 +1,12 @@
 ---
 milestone: MVP-Prototype-v1.0
 version: 1.0.0
-updated: 2026-12-27T23:59:00+05:30
+updated: 2026-12-28T15:38:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** Phase 14 - Auditor Investigation and Government Admin Escalation (Task 14 — Phases 0–13 ✅ Complete)
+> **Current Phase:** Phase 15 - Citizen Transparency Portal (Task 15 — Phases 0–14 ✅ Complete)
 > **Status:** planning
 > **Canonical Blueprint:** `docs/06-IMPLEMENTATION-PLAN.md` (v1.1.1)
 
@@ -92,7 +92,7 @@ updated: 2026-12-27T23:59:00+05:30
 **Objective:** Generate synthetic dataset, train/calibrate `IsolationForest` (`ml/models/isolation_forest.joblib`), implement 5 hybrid capabilities (`AI-CAP-01..05`) + explainable factors, run via `FastAPI BackgroundTasks`, and anchor `AIAnomalyRecorded` when `score >= AI_RISK_THRESHOLD`.
 
 ### Phase 14: Auditor Investigation and Government Admin Escalation
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Depends on:** Phase 11, Phase 13
 **Objective:** Implement Gov Admin formal escalation (`POST /api/v1/escalations`), Auditor queue & investigation detail view, and single-transaction MetaMask `recordAuditFinding` (`AuditFindingRecorded`, `flagId = 0` for non-AI escalations) verified by Server.
 

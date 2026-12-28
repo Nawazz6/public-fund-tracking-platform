@@ -38,7 +38,7 @@ There is no separate feature code here: the scripts import `server/app/ai/featur
 
 3. **Rule score:** strongest signal + 15% of the others. A plain average would hide one serious problem behind clean checks.
 4. **Risk score:** 80% rule score + 20% model score, so the model alone can never create a flag.
-5. **Flag:** at `AI_RISK_THRESHOLD` (65) or above. While a flag is Open or Under Review, another is added only for a new problem type or a score at least 10 higher.
+5. **Flag:** at `AI_RISK_THRESHOLD` (65) or above. Once a project has a flag, even a closed one, another is added only for a new problem type or a score at least 10 higher.
 
 The model score is 0 for a typical training project and 100 at the 99th percentile of unusualness.
 

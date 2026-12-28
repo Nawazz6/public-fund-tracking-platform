@@ -21,7 +21,7 @@ export function TopNav() {
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const crumbs = buildBreadcrumbs(pathname);
+  const crumbs = buildBreadcrumbs(pathname, user?.role);
 
   if (!user) return null;
 

@@ -347,10 +347,10 @@ async def test_auditor_alert_helpers_for_phases_13_and_14(
     )
     assert (
         await notification_service.notify_escalation(
-            db_session, reason="Repeated invoices.", **common
+            db_session, escalation_id=flag_id, reason="Repeated invoices.", **common
         )
         == 1
     )
     by_type = {n["event_type"]: n for n in await _inbox(api_client, actors["auditor"][1])}
     assert by_type["AI_FLAG"]["link_url"] == f"/auditor/investigate/{flag_id}"
-    assert by_type["ESCALATION"]["link_url"] == "/auditor/queue"
+    assert by_type["ESCALATION"]["link_url"] == f"/auditor/escalations/{flag_id}"

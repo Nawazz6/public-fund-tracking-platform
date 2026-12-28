@@ -5,6 +5,7 @@ export type NotificationEventType =
   | 'FUND_REJECTED'
   | 'AI_FLAG'
   | 'ESCALATION'
+  | 'AUDIT_FINDING'
   | 'MILESTONE_OVERDUE';
 
 export interface AppNotification {

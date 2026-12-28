@@ -12,6 +12,7 @@ import {
   MapPin,
   Pencil,
   RefreshCw,
+  ShieldAlert,
   UserCheck,
   Wallet,
   X,
@@ -55,6 +56,7 @@ import {
   toNumber,
   truncateHex,
 } from '@/lib/format';
+import { EscalateDialog } from '@/pages/escalations/EscalateDialog';
 import { ProjectDocumentsPanel } from '@/pages/projects/ProjectDocumentsPanel';
 import { ProjectFundReleasesPanel } from '@/pages/projects/ProjectFundReleasesPanel';
 import { ProjectMilestonesPanel } from '@/pages/projects/ProjectMilestonesPanel';
@@ -163,6 +165,8 @@ export function ProjectManagePage() {
   const [completeOpen, setCompleteOpen] = useState(false);
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [completing, setCompleting] = useState(false);
+
+  const [escalateOpen, setEscalateOpen] = useState(false);
 
   const fetchProject = useCallback(async () => {
     if (!id) return;
@@ -574,6 +578,12 @@ export function ProjectManagePage() {
               >
                 <Flag aria-hidden="true" />
                 Complete project
+              </Button>
+            ) : null}
+            {project.status === 'Active' ? (
+              <Button variant="secondary" size="sm" onClick={() => setEscalateOpen(true)}>
+                <ShieldAlert aria-hidden="true" />
+                Escalate to Auditor
               </Button>
             ) : null}
           </div>
@@ -1038,6 +1048,20 @@ export function ProjectManagePage() {
           />
         </TabsContent>
       </Tabs>
+
+      {isGovAdmin ? (
+        <EscalateDialog
+          project={project}
+          open={escalateOpen}
+          onOpenChange={setEscalateOpen}
+          onEscalated={() =>
+            setFeedback({
+              tone: 'success',
+              message: 'Concern sent to the Auditor. Follow it on the Escalations page.',
+            })
+          }
+        />
+      ) : null}
 
       {/* Allocate Budget Dialog */}
       <Dialog open={budgetOpen} onOpenChange={setBudgetOpen}>
