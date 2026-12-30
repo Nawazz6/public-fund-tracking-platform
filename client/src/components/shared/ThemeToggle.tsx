@@ -1,40 +1,27 @@
-import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
-import type { Theme } from '@/contexts/theme-context';
-import { cn } from '@/lib/utils';
 
-const OPTIONS: { value: Theme; label: string; icon: LucideIcon }[] = [
-  { value: 'light', label: 'Light theme', icon: Sun },
-  { value: 'system', label: 'System theme', icon: Monitor },
-  { value: 'dark', label: 'Dark theme', icon: Moon },
-];
-
+/** Follows the device until it is used for the first time. */
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
 
   return (
-    <div role="radiogroup" aria-label="Color theme" className="inline-flex rounded-md border p-0.5">
-      {OPTIONS.map(({ value, label, icon: Icon }) => {
-        const selected = theme === value;
-        return (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            aria-label={label}
-            onClick={() => setTheme(value)}
-            className={cn(
-              'inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground',
-              'transition-[color,background-color] hover:text-foreground',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              selected && 'bg-muted text-foreground',
-            )}
-          >
-            <Icon className="size-4" aria-hidden="true" />
-          </button>
-        );
-      })}
-    </div>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isDark}
+      aria-label="Dark theme"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      className="relative inline-flex h-8 w-[60px] shrink-0 items-center justify-between rounded-full border bg-foreground/10 px-[7px] text-muted-foreground after:absolute after:-inset-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
+      {/* `theme-thumb` keeps its slide while index.css stops every other transition */}
+      <span
+        className="theme-thumb absolute left-[2px] top-[2px] size-[26px] rounded-full bg-card shadow-subtle transition-transform duration-300 dark:translate-x-7 dark:bg-foreground motion-reduce:transition-none"
+        aria-hidden="true"
+      />
+      <Sun className="relative size-4 text-foreground dark:text-muted-foreground" aria-hidden="true" />
+      <Moon className="relative size-4 dark:text-background" aria-hidden="true" />
+    </button>
   );
 }

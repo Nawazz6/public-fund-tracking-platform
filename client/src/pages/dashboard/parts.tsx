@@ -80,7 +80,7 @@ export function StatGrid({ label, items }: { label: string; items: StatItem[] })
     <ul
       aria-label={label}
       className={cn(
-        'grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-foreground/10 shadow-subtle',
+        'grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-foreground/10',
         STAT_COLUMNS[items.length],
       )}
     >

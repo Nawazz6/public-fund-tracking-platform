@@ -8,10 +8,11 @@ import {
   YAxis,
   type TooltipContentProps,
 } from 'recharts';
+import { dayTicks } from '@/components/charts/dayTicks';
 import { formatDateTime, formatPercent } from '@/lib/format';
 import type { ProgressPoint } from '@/types/project';
 
-const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 const TICK = { fill: 'rgb(var(--muted-foreground))', fontSize: 12 };
 const MONEY = 'rgb(var(--chart-money))';
 const WORK = 'rgb(var(--chart-work))';
@@ -39,12 +40,20 @@ export default function ProgressPlot({ points }: { points: ProgressPoint[] }) {
     ...point,
     time: new Date(point.at).getTime(),
   }));
-  const isShort = data[data.length - 1].time - data[0].time < TWO_DAYS_MS;
+  const start = data[0].time;
+  const end = data[data.length - 1].time;
+  const isShort = end - start < 48 * HOUR_MS;
   const formatTick = (time: number) =>
     new Intl.DateTimeFormat(
       'en-US',
       isShort
-        ? { month: 'short', day: 'numeric', hour: 'numeric' }
+        ? {
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            // A few hours need minutes too, or the same hour would repeat
+            minute: end - start < 6 * HOUR_MS ? '2-digit' : undefined,
+          }
         : { month: 'short', day: 'numeric' },
     ).format(time);
   const top = Math.max(100, ...data.map((point) => Math.ceil(point.financial_pct)));
@@ -74,6 +83,7 @@ export default function ProgressPlot({ points }: { points: ProgressPoint[] }) {
             tick={TICK}
             tickLine={false}
             axisLine={{ stroke: 'rgb(var(--foreground) / 0.18)' }}
+            ticks={isShort ? undefined : dayTicks(start, end)}
             tickCount={5}
             minTickGap={32}
           />

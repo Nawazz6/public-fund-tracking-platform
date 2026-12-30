@@ -66,6 +66,11 @@ if (typeof HTMLElement !== 'undefined') {
   }
 }
 
+// jsdom has no pointer events, and without a position the pop-ups of a bar throw when left
+window.PointerEvent ??= class extends MouseEvent {
+  readonly pointerType = 'mouse';
+} as unknown as typeof PointerEvent;
+
 // jsdom has no layout, so charts only need the observer to exist
 globalThis.ResizeObserver ??= class {
   observe = noop;

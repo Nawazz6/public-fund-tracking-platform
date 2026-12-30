@@ -4,39 +4,53 @@
 
 /*
  * Design direction
- *   Product   Public infrastructure fund tracking for officials, contractors, auditors and citizens.
- *   Character Exact, accountable, calm.
- *   World     Ledgers and audit records: graphite paper, ink, one cobalt stamp of approval.
- *   Moments   Fund figures (tabular, set large), progress bars, the blockchain audit trail.
- *   Signature Audit hashes set in mono with a bronze tint (--audit).
+ *   Product   OpenFlow: public infrastructure fund tracking for officials, contractors, auditors
+ *             and citizens.
+ *   Style     Accessible Swiss minimalism: clear type, few boxes, almost no shadow.
+ *   Public    White top bar, slate opening with a large search, warm cream ground, white cards.
+ *   Type      IBM Plex Sans. Anek Latin for page titles and large amounts inside the app.
+ *
+ * Green means "work done" and money is blue, so neither fills large areas.
  *
  * Tokens are RGB channels so Tailwind can apply opacity: rgb(var(--token) / <alpha>).
- * Layers: primitive neutrals -> semantic roles -> component classes.
+ * Text tokens reach at least 4.5:1 on background, card and muted.
  */
 @layer base {
   :root {
     color-scheme: light;
 
-    --background: 250 250 250;
+    --background: 246 247 235;
     --card: 255 255 255;
-    --sidebar: 245 245 246;
-    --muted: 244 244 245;
-    --foreground: 23 23 23;
-    --subtle: 82 82 82;
-    --muted-foreground: 115 115 115;
+    --sidebar: 238 241 226;
+    --muted: 234 238 224;
+    --foreground: 36 59 83;
+    --subtle: 61 80 100;
+    --muted-foreground: 82 97 111;
 
-    --primary: 23 23 23;
-    --primary-foreground: 250 250 250;
+    --primary: 36 59 83;
+    --primary-foreground: 246 247 235;
 
-    --accent: 36 87 197;
-    --accent-foreground: 255 255 255;
+    --accent: 36 59 83;
+    --accent-foreground: 246 247 235;
 
-    --success: 21 128 61;
-    --warning: 180 83 9;
-    --danger: 220 38 38;
+    --hero: 36 59 83;
+    --hero-foreground: 246 247 235;
+    --link: 36 87 197;
+
+    /* The logo looks the same in both themes, and like public/favicon.svg */
+    --brand: 36 59 83;
+    --brand-money: 91 141 240;
+    --brand-work: 48 172 119;
+
+    --sage-soft: 221 229 216;
+    --sage-line: 107 133 105;
+
+    --success: 17 110 52;
+    --warning: 154 69 8;
+    --danger: 185 28 28;
     --danger-foreground: 255 255 255;
-    --ai: 109 79 196;
-    --audit: 138 106 31;
+    --ai: 101 71 188;
+    --audit: 116 87 20;
 
     /* Money and work keep these colors in every chart and bar */
     --chart-money: 36 87 197;
@@ -46,33 +60,46 @@
   .dark {
     color-scheme: dark;
 
-    --background: 20 20 21;
-    --card: 25 25 27;
-    --sidebar: 15 15 16;
-    --muted: 35 35 37;
-    --foreground: 237 237 237;
-    --subtle: 161 161 166;
-    --muted-foreground: 133 133 139;
+    --background: 17 27 38;
+    --card: 24 37 51;
+    --sidebar: 13 21 30;
+    --muted: 33 48 64;
+    --foreground: 246 247 235;
+    --subtle: 190 201 203;
+    --muted-foreground: 156 171 182;
 
-    --primary: 237 237 237;
-    --primary-foreground: 20 20 21;
+    --primary: 246 247 235;
+    --primary-foreground: 17 27 38;
 
-    --accent: 111 155 255;
-    --accent-foreground: 10 14 25;
+    --accent: 185 203 181;
+    --accent-foreground: 17 27 38;
+
+    --hero: 28 46 66;
+    --hero-foreground: 246 247 235;
+    --link: 138 174 248;
+
+    --sage-soft: 44 62 58;
+    --sage-line: 122 146 119;
 
     --success: 76 195 138;
     --warning: 240 180 41;
-    --danger: 229 72 77;
+    --danger: 245 120 122;
     --danger-foreground: 20 11 12;
-    --ai: 169 149 240;
+    --ai: 177 159 243;
     --audit: 212 176 106;
 
     --chart-money: 91 141 240;
     --chart-work: 47 163 108;
   }
 
+  /* The public website stands on a warmer cream than the workspace. */
+  :root:not(.dark) .public-site {
+    --background: 245 241 233;
+    --muted: 236 231 221;
+  }
+
   * {
-    border-color: rgb(var(--foreground) / 0.1);
+    border-color: rgb(var(--foreground) / 0.15);
   }
 
   html {
@@ -86,6 +113,27 @@
     line-height: 20px;
   }
 
+  h1 {
+    font-family: 'Anek Latin Variable', 'IBM Plex Sans', ui-sans-serif, sans-serif;
+  }
+
+  /* Slightly narrow, like the lettering on Indian road signs */
+  h1,
+  .font-display {
+    font-stretch: 88%;
+  }
+
+  /* Links share the slate of the text, so a sage underline marks them. */
+  a.text-accent {
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--sage-line));
+    text-underline-offset: 4px;
+  }
+
+  a.text-accent:hover {
+    text-decoration-color: currentColor;
+  }
+
   svg.lucide {
     stroke-width: 1.5;
   }
@@ -95,7 +143,7 @@
   }
 
   /* Theme switches must not animate every themed property at once. */
-  [data-theme-switching] *,
+  [data-theme-switching] *:not(.theme-thumb),
   [data-theme-switching] *::before,
   [data-theme-switching] *::after {
     transition: none !important;
@@ -182,4 +230,18 @@
     opacity: 0;
     transform: translateY(4px) scale(0.96);
   }
+}
+
+/* Carries a color to both edges of the window. PublicLayout clips what sticks out. */
+.edge-to-edge {
+  position: relative;
+  isolation: isolate;
+}
+
+.edge-to-edge::before {
+  content: '';
+  position: absolute;
+  inset: 0 -100vmax;
+  z-index: -1;
+  background-color: var(--edge);
 }

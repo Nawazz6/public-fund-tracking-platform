@@ -14,7 +14,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col bg-sidebar">
       <div className="flex h-14 shrink-0 items-center border-b px-5">
-        <NavLink to="/" onClick={onNavigate} aria-label="Public Fund Tracker home">
+        <NavLink to="/" onClick={onNavigate} aria-label="OpenFlow home">
           <Logo />
         </NavLink>
       </div>
@@ -31,7 +31,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                     'group flex h-9 items-center gap-2.5 rounded-md border border-transparent px-3 text-sm font-medium',
                     'transition-[color,background-color,border-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     isActive
-                      ? 'border-border bg-card text-foreground shadow-subtle'
+                      ? 'bg-sage-soft text-foreground'
                       : 'text-subtle hover:bg-foreground/5 hover:text-foreground',
                   )
                 }

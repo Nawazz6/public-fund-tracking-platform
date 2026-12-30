@@ -39,6 +39,7 @@ async def list_projects(
     region: TextQuery = None,
     category: TextQuery = None,
     status: PublicProjectStatus | None = None,
+    overdue: bool = False,
     page: PageQuery = 1,
     limit: LimitQuery = 12,
 ) -> PublicProjectList:
@@ -49,6 +50,7 @@ async def list_projects(
         region=region,
         category=category,
         status=status,
+        overdue=overdue,
         page=page,
         limit=limit,
     )

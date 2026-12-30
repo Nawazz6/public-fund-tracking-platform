@@ -20,6 +20,7 @@ export interface PublicProject {
   released_amount: string;
   financial_utilization_pct: number;
   physical_progress_pct: number;
+  overdue_milestone_count: number;
 }
 
 export interface PublicProjectList {
@@ -69,7 +70,9 @@ export interface PublicAuditSummary {
 export interface PublicOverview {
   project_count: number;
   completed_count: number;
+  overdue_project_count: number;
   totals: { currency: ProjectCurrency; total_budget: string; released_amount: string }[];
+  cities: string[];
   regions: string[];
   categories: string[];
 }
@@ -79,5 +82,6 @@ export interface PublicProjectFilters {
   region?: string;
   category?: string;
   status?: PublicProjectStatus;
+  overdue?: true;
   page: number;
 }

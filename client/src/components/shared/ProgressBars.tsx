@@ -9,18 +9,22 @@ interface BarRowProps {
   share: string;
   tone: 'money' | 'work';
   segments: TrackSegment[];
+  /** Leaves out the color square, where the label sits right on its own bar. */
+  plain?: boolean;
 }
 
-function BarRow({ label, amount, share, tone, segments }: BarRowProps) {
+function BarRow({ label, amount, share, tone, segments, plain }: BarRowProps) {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center justify-between gap-x-3 text-sm">
         <span className="flex items-center gap-2 text-subtle">
-          <span
-            data-bar={tone}
-            className="bar-tone size-3 shrink-0 rounded-[3px]"
-            aria-hidden="true"
-          />
+          {plain ? null : (
+            <span
+              data-bar={tone}
+              className="bar-tone size-3 shrink-0 rounded-[3px]"
+              aria-hidden="true"
+            />
+          )}
           {label}
         </span>
         <span className="whitespace-nowrap tabular-nums">
@@ -45,15 +49,17 @@ interface MoneyBarProps {
   released: string;
   total: string;
   currency: ProjectCurrency;
+  plain?: boolean;
 }
 
 /** How much of a project's budget was released. */
-export function MoneyBar({ percent, released, total, currency }: MoneyBarProps) {
+export function MoneyBar({ percent, released, total, currency, plain }: MoneyBarProps) {
   const amount = formatCurrency(released, currency);
   const left = Math.max(0, 100 - percent);
   return (
     <BarRow
       label="Money released"
+      plain={plain}
       amount={amount}
       share={formatPercent(percent)}
       tone="money"
@@ -78,11 +84,12 @@ export function MoneyBar({ percent, released, total, currency }: MoneyBarProps) 
 }
 
 /** How much of the work is done. Work has no cost of its own, so only the share is shown. */
-export function WorkBar({ percent }: { percent: number }) {
+export function WorkBar({ percent, plain }: { percent: number; plain?: boolean }) {
   const left = Math.max(0, 100 - percent);
   return (
     <BarRow
       label="Work done"
+      plain={plain}
       share={formatPercent(percent)}
       tone="work"
       segments={[

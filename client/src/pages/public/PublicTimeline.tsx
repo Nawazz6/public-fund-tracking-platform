@@ -64,7 +64,7 @@ export function PublicTimeline({ projectId }: { projectId: string }) {
         {data.items.map((event, index) => {
           const { label, icon: Icon } = EVENTS[event.event_type];
           return (
-            <li key={`${event.block_number}-${index}`} className="group flex gap-4">
+            <li key={`${event.block_number}-${index}`} className="group flex gap-3">
               <div className="flex flex-col items-center" aria-hidden="true">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full border bg-card">
                   <Icon className="size-4 text-accent" />
@@ -73,7 +73,7 @@ export function PublicTimeline({ projectId }: { projectId: string }) {
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5 pb-6 pt-1.5 group-last:pb-0">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <h3 className="text-sm font-medium">{label}</h3>
+                  <h3 className="text-base font-medium">{label}</h3>
                   <time
                     dateTime={event.occurred_at}
                     className="text-sm tabular-nums text-muted-foreground"
@@ -81,10 +81,10 @@ export function PublicTimeline({ projectId }: { projectId: string }) {
                     {formatDate(event.occurred_at)}
                   </time>
                 </div>
-                <p className="break-words text-sm tabular-nums text-subtle">
+                <p className="break-words text-base tabular-nums text-subtle">
                   {describe(event, data.currency)}
                 </p>
-                <p className="text-xs tabular-nums text-muted-foreground">
+                <p className="text-sm tabular-nums text-muted-foreground">
                   Recorded on the blockchain, block {event.block_number}
                 </p>
               </div>

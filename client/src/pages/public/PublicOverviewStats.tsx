@@ -5,11 +5,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatCurrency } from '@/lib/format';
 import type { PublicOverview } from '@/types/public';
 
-function Stat({ label, children }: { label: string; children: ReactNode }) {
+function Stat({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 bg-card p-5">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="flex flex-col break-words text-2xl font-medium leading-8 tabular-nums">
+    <div className="flex min-w-0 items-center justify-between gap-4 px-3 py-3 sm:flex-col-reverse sm:justify-end sm:gap-1 sm:px-4 sm:py-1 sm:text-center">
+      <dt className="flex flex-wrap items-baseline gap-x-3 sm:justify-center text-base text-subtle">
+        {label}
+        {note ? <span className="text-sm text-muted-foreground">{note}</span> : null}
+      </dt>
+      <dd className="flex max-w-full flex-col break-words text-right text-2xl font-medium leading-9 sm:text-center sm:text-3xl tabular-nums">
         {children}
       </dd>
     </div>
@@ -31,25 +34,38 @@ export function PublicOverviewStats({ overview, error, onRetry }: PublicOverview
       </Card>
     );
   }
-  if (!overview) return <Skeleton className="h-24" aria-label="Loading totals" />;
+  if (!overview) {
+    return (
+      <Card className="p-6">
+        <Skeleton className="h-[60px]" aria-label="Loading totals" />
+      </Card>
+    );
+  }
   if (overview.project_count === 0) return null;
+  const active = overview.project_count - overview.completed_count;
   return (
-    <dl
-      aria-label="All public projects"
-      className="grid gap-px overflow-hidden rounded-lg border bg-foreground/10 shadow-subtle sm:grid-cols-2 lg:grid-cols-4"
-    >
-      <Stat label="Projects">{overview.project_count}</Stat>
-      <Stat label="Completed">{overview.completed_count}</Stat>
-      <Stat label="Total budget">
-        {overview.totals.map((row) => (
-          <span key={row.currency}>{formatCurrency(row.total_budget, row.currency)}</span>
-        ))}
-      </Stat>
-      <Stat label="Released so far">
-        {overview.totals.map((row) => (
-          <span key={row.currency}>{formatCurrency(row.released_amount, row.currency)}</span>
-        ))}
-      </Stat>
-    </dl>
+    <Card className="shadow-floating">
+      <dl
+        aria-label="All public projects"
+        className="grid divide-y px-2 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:py-5"
+      >
+        <Stat label="Total budget">
+          {overview.totals.map((row) => (
+            <span key={row.currency}>{formatCurrency(row.total_budget, row.currency)}</span>
+          ))}
+        </Stat>
+        <Stat label="Money released">
+          {overview.totals.map((row) => (
+            <span key={row.currency}>{formatCurrency(row.released_amount, row.currency)}</span>
+          ))}
+        </Stat>
+        <Stat
+          label="Public projects"
+          note={`${active} active • ${overview.completed_count} completed`}
+        >
+          {overview.project_count}
+        </Stat>
+      </dl>
+    </Card>
   );
 }

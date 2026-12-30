@@ -538,7 +538,7 @@ export function ProjectManagePage() {
       <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[28px] font-medium leading-tight">{project.name}</h1>
+            <h1 className="text-3xl font-semibold leading-tight">{project.name}</h1>
             <Badge variant={projectStatusVariant(project.status)}>{project.status}</Badge>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">

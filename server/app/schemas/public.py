@@ -34,6 +34,7 @@ class PublicProject(BaseModel):
     released_amount: Decimal
     financial_utilization_pct: float
     physical_progress_pct: float
+    overdue_milestone_count: int
 
 
 class PublicProjectList(BaseModel):
@@ -104,6 +105,8 @@ class PublicOverview(BaseModel):
 
     project_count: int
     completed_count: int
+    overdue_project_count: int
     totals: list[PublicCurrencyTotal]
+    cities: list[str]
     regions: list[str]
     categories: list[str]

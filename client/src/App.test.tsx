@@ -46,7 +46,9 @@ describe('App routing and authentication guards', () => {
     vi.spyOn(publicService, 'overview').mockResolvedValue({
       project_count: 0,
       completed_count: 0,
+      overdue_project_count: 0,
       totals: [],
+      cities: [],
       regions: [],
       categories: [],
     });
@@ -58,13 +60,13 @@ describe('App routing and authentication guards', () => {
     });
   });
 
-  it('renders the public landing page with staff sign-in in the top bar', () => {
+  it('renders the public landing page with search and sign-in in the top bar', () => {
     renderAt('/');
     expect(
-      screen.getByRole('heading', { level: 1, name: /Follow public infrastructure money/i }),
+      screen.getByRole('heading', { level: 1, name: /Follow public money/i }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Browse projects' })).toHaveAttribute('href', '#projects');
-    const signIn = screen.getByRole('link', { name: 'Staff sign in' });
+    expect(screen.getByRole('searchbox', { name: 'Search projects' })).toBeInTheDocument();
+    const signIn = screen.getByRole('link', { name: 'Sign in' });
     expect(screen.getByRole('banner')).toContainElement(signIn);
   });
 
@@ -107,7 +109,9 @@ describe('App routing and authentication guards', () => {
       });
     });
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Portfolio overview' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Portfolio overview' }),
+    ).toBeInTheDocument();
   });
 
   it('shows role-based navigation for an authenticated Auditor and blocks admin routes', () => {
@@ -121,7 +125,9 @@ describe('App routing and authentication guards', () => {
   it('renders 403 Unauthorized when a role accesses a restricted route', () => {
     renderAt('/admin/users', makeUser('CONTRACTOR'));
     expect(screen.getByText('403 Forbidden')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Access restricted' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Access restricted' }),
+    ).toBeInTheDocument();
   });
 
   it('prevents Platform Admin from accessing project financial routes (PDQ-07)', () => {
@@ -139,22 +145,25 @@ describe('App routing and authentication guards', () => {
     renderAt('/projects', makeUser('GOVERNMENT_ADMIN'));
     const nav = screen.getByRole('navigation', { name: 'Primary' });
     expect(within(nav).getByRole('link', { name: 'Approvals' })).toBeInTheDocument();
-    expect(within(nav).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: 'Projects' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     expect((await screen.findAllByRole('link', { name: 'New project' })).length).toBeGreaterThan(0);
   });
 
-  it('clears the active session when returning to the homepage so Staff sign in asks for credentials again', async () => {
+  it('clears the active session when returning to the homepage so Sign in asks for credentials again', async () => {
     vi.spyOn(authService, 'logout').mockResolvedValue(undefined);
     renderAt('/dashboard', makeUser('PLATFORM_ADMIN'));
 
     // Leave authenticated workspace via the sidebar logo link back to '/'
-    fireEvent.click(screen.getByRole('link', { name: 'Public Fund Tracker home' }));
+    fireEvent.click(screen.getByRole('link', { name: 'OpenFlow home' }));
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Follow public infrastructure money/i }),
+      await screen.findByRole('heading', { level: 1, name: /Follow public money/i }),
     ).toBeInTheDocument();
 
-    // Clicking Staff sign in must show the email/password form instead of jumping back in
-    const signInLinks = screen.getAllByRole('link', { name: 'Staff sign in' });
+    // Clicking Sign in must show the email/password form instead of jumping back in
+    const signInLinks = screen.getAllByRole('link', { name: 'Sign in' });
     fireEvent.click(signInLinks[0]);
     expect(await screen.findByLabelText('Email')).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
@@ -181,10 +190,13 @@ describe('App routing and authentication guards', () => {
 
   it('switches the theme and persists it', () => {
     renderAt('/', null);
-    fireEvent.click(screen.getByRole('radio', { name: 'Dark theme' }));
+    const toggle = screen.getByRole('switch', { name: 'Dark theme' });
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    expect(toggle).toBeChecked();
     expect(document.documentElement).toHaveClass('dark');
     expect(localStorage.getItem('pft-theme')).toBe('dark');
-    fireEvent.click(screen.getByRole('radio', { name: 'Light theme' }));
+    fireEvent.click(toggle);
     expect(document.documentElement).not.toHaveClass('dark');
   });
 });

@@ -1,15 +1,23 @@
 import { cn } from '@/lib/utils';
 
-export function Logo({ className, showWordmark = true }: { className?: string; showWordmark?: boolean }) {
+export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <svg viewBox="0 0 20 20" className="size-5 text-accent" fill="none" aria-hidden="true">
-        <rect x="1.5" y="1.5" width="17" height="17" rx="4" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M5.5 7h9M5.5 10h9M5.5 13h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      {/* Same drawing as public/favicon.svg: a record with its money and work lines */}
+      <svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden="true">
+        <rect width="32" height="32" rx="7" className="fill-brand" />
+        <g strokeWidth="3" strokeLinecap="round">
+          <path d="M8.5 10h15" className="stroke-white" />
+          <path d="M8.5 16h15" className="stroke-brand-money" />
+          <path d="M8.5 22h8" className="stroke-brand-work" />
+        </g>
       </svg>
-      {showWordmark ? (
-        <span className="text-base font-medium leading-none text-foreground">Public Fund Tracker</span>
-      ) : null}
+      <span className="flex flex-col">
+        <span className="text-lg font-semibold leading-5 text-foreground">OpenFlow</span>
+        <span className="whitespace-nowrap text-xs leading-4 text-muted-foreground">
+          - Public Fund Tracker
+        </span>
+      </span>
     </span>
   );
 }

@@ -23,6 +23,24 @@ const config: Config = {
           DEFAULT: channel('accent'),
           foreground: channel('accent-foreground'),
         },
+        hero: {
+          DEFAULT: channel('hero'),
+          foreground: channel('hero-foreground'),
+        },
+        link: channel('link'),
+        brand: {
+          DEFAULT: channel('brand'),
+          money: channel('brand-money'),
+          work: channel('brand-work'),
+        },
+        chart: {
+          money: channel('chart-money'),
+          work: channel('chart-work'),
+        },
+        sage: {
+          soft: channel('sage-soft'),
+          line: channel('sage-line'),
+        },
         success: channel('success'),
         warning: channel('warning'),
         danger: {
@@ -31,11 +49,12 @@ const config: Config = {
         },
         ai: channel('ai'),
         audit: channel('audit'),
-        border: 'rgb(var(--foreground) / 0.1)',
-        input: 'rgb(var(--foreground) / 0.18)',
+        border: 'rgb(var(--foreground) / 0.15)',
+        input: 'rgb(var(--foreground) / 0.3)',
         ring: channel('accent'),
       },
       fontFamily: {
+        display: ['"Anek Latin Variable"', '"IBM Plex Sans"', 'ui-sans-serif', 'sans-serif'],
         sans: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },

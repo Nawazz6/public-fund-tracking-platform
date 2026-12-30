@@ -15,6 +15,7 @@ from app.models.document import Document
 from app.models.enums import FundReleaseStatus, ProjectStatus
 from app.models.escalation import Escalation
 from app.models.fund_release import FundRelease
+from app.models.milestone import Milestone
 from app.models.progress import ProjectProgress
 from app.models.project import Project
 from tests.test_fund_releases import CONTRACTOR_WALLET, RELAYER_WALLET, _seed_fund_release_fixture
@@ -37,6 +38,7 @@ PROJECT_KEYS = {
     "released_amount",
     "financial_utilization_pct",
     "physical_progress_pct",
+    "overdue_milestone_count",
 }
 
 
@@ -407,6 +409,36 @@ async def test_list_filters_search_and_pages(portal: Portal, db_session: AsyncSe
     for bad in ({"limit": 51}, {"page": 0}, {"search": "\x00"}):
         res = await portal.client.get("/api/v1/public/projects", params=bad)
         assert res.status_code == 422
+
+
+async def test_overdue_projects_are_counted_and_filtered(
+    portal: Portal, db_session: AsyncSession
+) -> None:
+    late = await _add_project(db_session, portal)
+    draft = await _add_project(db_session, portal, name="Secret Draft", status="Draft")
+    for project, status in ((late, "Missed/Overdue"), (late, "Active"), (draft, "Missed/Overdue")):
+        db_session.add(
+            Milestone(
+                project_id=project.id,
+                name="Walls",
+                deliverable_description="Build the walls.",
+                due_date=date(2026, 6, 15),
+                budget_portion=Decimal("1000.00"),
+                status=status,
+            )
+        )
+    await db_session.commit()
+
+    listed = (await portal.client.get("/api/v1/public/projects")).json()["items"]
+    counts = {item["name"]: item["overdue_milestone_count"] for item in listed}
+    assert counts == {"Village Clinic": 1, portal.project.name: 0}
+    only_late = await portal.client.get("/api/v1/public/projects", params={"overdue": "true"})
+    assert [item["name"] for item in only_late.json()["items"]] == ["Village Clinic"]
+    detail = await portal.client.get(f"/api/v1/public/projects/{late.id}")
+    assert detail.json()["overdue_milestone_count"] == 1
+    overview = (await portal.client.get("/api/v1/public/overview")).json()
+    assert overview["overdue_project_count"] == 1
+    assert overview["cities"] == ["Kochi", "Pune"]
 
 
 async def test_overview_keeps_currencies_apart(portal: Portal, db_session: AsyncSession) -> None:

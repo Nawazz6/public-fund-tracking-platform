@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import AppError
 from app.models.audit_finding import AuditFinding
 from app.models.blockchain_event import BlockchainEvent
-from app.models.enums import FundReleaseStatus, ProjectStatus
+from app.models.enums import FundReleaseStatus, MilestoneStatus, ProjectStatus
 from app.models.fund_release import FundRelease
 from app.models.milestone import Milestone
 from app.models.project import Project
@@ -32,6 +32,10 @@ from app.services.progress_history import get_progress_history as load_progress_
 from app.services.project_service import compute_project_metrics, released_and_utilization
 
 _IS_PUBLIC = Project.status.in_([status.value for status in PublicProjectStatus])
+_IS_OVERDUE = Milestone.status == MilestoneStatus.MISSED_OVERDUE.value
+_HAS_OVERDUE = (
+    select(Milestone.id).where(Milestone.project_id == Project.id, _IS_OVERDUE).exists()
+)
 
 # Public event -> the one amount citizens can see. Requests, Officer checks, rejections and AI
 # flags are left out; audit findings are added only once they are published.
@@ -60,7 +64,9 @@ async def _load_public_project(db: AsyncSession, project_id: uuid.UUID) -> Proje
     return project
 
 
-def _public_fields(project: Project, metric: dict[str, object]) -> dict[str, object]:
+def _public_fields(
+    project: Project, metric: dict[str, object], overdue_milestones: int
+) -> dict[str, object]:
     released, utilization = released_and_utilization(project, metric)
     return {
         "id": project.id,
@@ -76,6 +82,7 @@ def _public_fields(project: Project, metric: dict[str, object]) -> dict[str, obj
         "released_amount": released,
         "financial_utilization_pct": utilization,
         "physical_progress_pct": metric["physical_progress_pct"],
+        "overdue_milestone_count": overdue_milestones,
     }
 
 
@@ -105,6 +112,12 @@ async def get_overview(db: AsyncSession) -> PublicOverview:
         )
     ).all()
 
+    overdue_projects = (
+        await db.execute(
+            select(func.count()).select_from(Project).where(_IS_PUBLIC, _HAS_OVERDUE)
+        )
+    ).scalar_one()
+
     async def choices(column) -> list[str]:
         return list(
             (
@@ -117,10 +130,12 @@ async def get_overview(db: AsyncSession) -> PublicOverview:
     return PublicOverview(
         project_count=sum(row[1] for row in rows),
         completed_count=sum(row[2] for row in rows),
+        overdue_project_count=overdue_projects,
         totals=[
             PublicCurrencyTotal(currency=row[0], total_budget=row[3], released_amount=row[4])
             for row in rows
         ],
+        cities=await choices(Project.city),
         regions=await choices(Project.region_district),
         categories=await choices(Project.category),
     )
@@ -133,6 +148,7 @@ async def list_projects(
     region: str | None,
     category: str | None,
     status: PublicProjectStatus | None,
+    overdue: bool,
     page: int,
     limit: int,
 ) -> PublicProjectList:
@@ -143,6 +159,8 @@ async def list_projects(
         conditions.append(Project.region_district == region)
     if category:
         conditions.append(Project.category == category)
+    if overdue:
+        conditions.append(_HAS_OVERDUE)
     if search and (term := search.strip()):
         searchable = (
             Project.name,
@@ -168,10 +186,22 @@ async def list_projects(
             .execution_options(populate_existing=True)
         )
     ).scalars().all()
-    metrics = await compute_project_metrics(db, [project.id for project in projects])
+    project_ids = [project.id for project in projects]
+    metrics = await compute_project_metrics(db, project_ids)
+    overdue_counts = {
+        row.project_id: row.overdue
+        for row in await db.execute(
+            select(Milestone.project_id, func.count().label("overdue"))
+            .where(Milestone.project_id.in_(project_ids), _IS_OVERDUE)
+            .group_by(Milestone.project_id)
+        )
+    }
     return PublicProjectList(
         items=[
-            PublicProject(**_public_fields(project, metrics[project.id])) for project in projects
+            PublicProject(
+                **_public_fields(project, metrics[project.id], overdue_counts.get(project.id, 0))
+            )
+            for project in projects
         ],
         total=total,
         page=page,
@@ -190,7 +220,11 @@ async def get_project(db: AsyncSession, project_id: uuid.UUID) -> PublicProjectD
         )
     ).all()
     return PublicProjectDetail(
-        **_public_fields(project, metrics[project.id]),
+        **_public_fields(
+            project,
+            metrics[project.id],
+            sum(row.status == MilestoneStatus.MISSED_OVERDUE.value for row in milestones),
+        ),
         description=project.description,
         site_address=project.site_address,
         allocated_budget=project.allocated_budget,
